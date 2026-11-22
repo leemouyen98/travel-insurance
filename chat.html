@@ -246,6 +246,8 @@ body{
 .note-block b{color:var(--label);font-weight:600}
 .note-block p{margin:0}
 .note-block .note-link{display:block;margin-top:.55rem}
+.note-block a{text-decoration:none}
+.note-block a:hover{text-decoration:underline}
 
 .stepper-card{
   background:var(--bg-elevated);border:none;box-shadow:0 0 0 .5px var(--separator);border-radius:var(--r);
@@ -994,7 +996,7 @@ async function showPlans(){
       </div>
       <div class="note-block">
         <p>Domestic cover applies to accidental causes only, not illness.</p>
-        <p class="note-link">T&amp;C applied. <a href="/assets/Explorer.pdf" target="_blank" rel="noopener" style="color:var(--brass)">Refer Explorer brochure</a></p>
+        <p class="note-link">T&amp;C applied. <a href="/assets/Explorer.pdf" target="_blank" rel="noopener" style="color:var(--brass)">Refer Explorer brochure</a>. (<a href="/assets/TMExplorer-FAQ.pdf" target="_blank" rel="noopener" style="color:var(--brass)">Common FAQ</a>)</p>
       </div>`);
     return;
   }
@@ -1034,7 +1036,7 @@ async function showPlans(){
       <p><b>Lounge Access:</b> a complimentary Mastercard airport lounge pass if your flight's delayed. <a href="https://flightdelaylounge.mastercard.com/tokiomarine/content/faq" target="_blank" rel="noopener" style="color:var(--brass)">FAQ</a></p>
       <p><b>CFAR</b> (Cancel For Any Reason): recover 75% of flight &amp; accommodation expenses, up to RM5,000. <a href="/assets/Explorer.pdf#page=8" target="_blank" rel="noopener" style="color:var(--brass)">See example</a></p>
       <p><b>Extreme Activities:</b> scuba diving, skiing &amp; similar.</p>
-      <p class="note-link">T&amp;C applied. <a href="/assets/Explorer.pdf" target="_blank" rel="noopener" style="color:var(--brass)">Refer Explorer brochure</a></p>
+      <p class="note-link">T&amp;C applied. <a href="/assets/Explorer.pdf" target="_blank" rel="noopener" style="color:var(--brass)">Refer Explorer brochure</a>. (<a href="/assets/TMExplorer-FAQ.pdf" target="_blank" rel="noopener" style="color:var(--brass)">Common FAQ</a>)</p>
     </div>`);
 }
 // Selecting a card just highlights it and reveals its own Confirm button —
