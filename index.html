@@ -482,6 +482,14 @@ body{
   padding:1.5rem;text-align:center;cursor:pointer;transition:background var(--ease);
 }
 .upload-zone:hover{background:var(--surface-2)}
+/* Back from the banking app: point at the upload box */
+.upload-nudge{margin:0 0 .6rem;padding:.7rem 1rem;border-radius:var(--r-sm);background:var(--gold-dim);color:var(--text);font-size:.9rem;font-weight:600}
+#uploadSection.nudge .upload-zone{box-shadow:0 0 0 2px var(--accent);animation:nudge-pulse 1.1s ease-out 2}
+@keyframes nudge-pulse{
+  from{box-shadow:0 0 0 2px var(--accent),0 0 0 0 color-mix(in srgb,var(--accent) 40%,transparent)}
+  to{box-shadow:0 0 0 2px var(--accent),0 0 0 14px transparent}
+}
+@media(prefers-reduced-motion:reduce){#uploadSection.nudge .upload-zone{animation:none}}
 .upload-icon{display:flex;justify-content:center;margin-bottom:.5rem;color:var(--accent)}
 .upload-icon svg{width:26px;height:26px}
 .upload-text{font-size:.88rem;color:var(--text);font-weight:500}
@@ -627,6 +635,20 @@ body{
 .area-label{margin-top:1.1rem}
 
 /* ── Nominee: one tap to reuse a fellow traveller ── */
+/* ── Couple shortcut: name each other as nominee ── */
+.couple-card{background:var(--surface);box-shadow:0 0 0 1px var(--border);border-radius:var(--r-sm);padding:1rem 1.1rem .85rem;margin-bottom:.75rem}
+.couple-q{font-size:.95rem;font-weight:650;color:var(--text)}
+.couple-sub{font-size:.85rem;color:var(--text-2);margin:.2rem 0 .7rem;line-height:1.45}
+.couple-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.couple-yes{
+  min-height:44px;padding:0 1.15rem;border:none;border-radius:999px;cursor:pointer;
+  background:var(--gold-fill);color:var(--on-fill);font-family:inherit;font-size:.88rem;font-weight:600;
+}
+.couple-no{
+  min-height:44px;padding:0 .9rem;border:none;background:none;cursor:pointer;
+  color:var(--text-2);font-family:inherit;font-size:.88rem;text-decoration:underline;text-underline-offset:2px;
+}
+.couple-no:hover{color:var(--text)}
 .nom-quick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.1rem 0 .7rem}
 .nom-quick:empty{display:none}
 .nom-quick-label{width:100%;font-size:.8rem;color:var(--text-2)}
@@ -723,6 +745,8 @@ body{
   .large-title-avatar{width:64px;height:64px}
   .large-title-name{font-size:1.9rem}
   .hero-title{font-size:1.7rem}
+  /* A wider, shorter crop so the form starts on the first screen */
+  .hero-img{aspect-ratio:5/2;object-position:center 30%}
   .panel-title{font-size:1.7rem}
   .plans-grid{gap:.9rem}
   .plan-card{padding:1.4rem 1.1rem}
@@ -850,9 +874,9 @@ body{
         <div class="stepper-desc" id="adultDesc">Age 30 days – 70 years</div>
       </div>
       <div class="stepper-ctrl">
-        <button class="stp-btn" id="adultMinus" onclick="adj('adults',-1)">−</button>
-        <span class="stp-val" id="adultVal">1</span>
-        <button class="stp-btn" onclick="adj('adults',1)">+</button>
+        <button type="button" class="stp-btn" id="adultMinus" onclick="adj('adults',-1)" aria-label="One adult fewer">−</button>
+        <span class="stp-val" id="adultVal" aria-live="polite">1</span>
+        <button type="button" class="stp-btn" onclick="adj('adults',1)" aria-label="One adult more">+</button>
       </div>
     </div>
     <div class="stepper-row" id="seniorRow">
@@ -861,9 +885,9 @@ body{
         <div class="stepper-desc">Age 71 – 85 years</div>
       </div>
       <div class="stepper-ctrl">
-        <button class="stp-btn" id="seniorMinus" onclick="adj('seniors',-1)">−</button>
-        <span class="stp-val" id="seniorVal">0</span>
-        <button class="stp-btn" onclick="adj('seniors',1)">+</button>
+        <button type="button" class="stp-btn" id="seniorMinus" onclick="adj('seniors',-1)" aria-label="One senior fewer">−</button>
+        <span class="stp-val" id="seniorVal" aria-live="polite">0</span>
+        <button type="button" class="stp-btn" onclick="adj('seniors',1)" aria-label="One senior more">+</button>
       </div>
     </div>
     <div class="stepper-row" id="childRow" style="display:none">
@@ -872,9 +896,9 @@ body{
         <div class="stepper-desc">Age 30 days – 23 years (family plan)</div>
       </div>
       <div class="stepper-ctrl">
-        <button class="stp-btn" id="childMinus" onclick="adj('children',-1)">−</button>
-        <span class="stp-val" id="childVal">0</span>
-        <button class="stp-btn" onclick="adj('children',1)">+</button>
+        <button type="button" class="stp-btn" id="childMinus" onclick="adj('children',-1)" aria-label="One child fewer">−</button>
+        <span class="stp-val" id="childVal" aria-live="polite">0</span>
+        <button type="button" class="stp-btn" onclick="adj('children',1)" aria-label="One child more">+</button>
       </div>
     </div>
   </div>
@@ -916,11 +940,11 @@ body{
     <label class="label">Travel Dates <span class="req">*</span></label>
     <div class="two-col">
       <div>
-        <label class="label">Departure</label>
+        <label class="label" for="dateFrom">Departure</label>
         <input type="date" class="af-input" id="dateFrom" onchange="onDate()">
       </div>
       <div>
-        <label class="label">Return</label>
+        <label class="label" for="dateTo">Return</label>
         <input type="date" class="af-input" id="dateTo" onchange="onDate()">
       </div>
     </div>
@@ -931,7 +955,7 @@ body{
     <label class="label">Policy Period <span class="req">*</span></label>
     <div class="two-col">
       <div>
-        <label class="label">Start Date</label>
+        <label class="label" for="annualStart">Start Date</label>
         <input type="date" class="af-input" id="annualStart" onchange="onAnnualStart()">
       </div>
       <div>
@@ -1031,6 +1055,16 @@ body{
       </div>
     </div>
 
+    <!-- Shown for two adults on an Individual / Group policy once both names are in -->
+    <div class="couple-card" id="coupleCard" hidden>
+      <div class="couple-q">Travelling with your spouse?</div>
+      <p class="couple-sub">We'll make each of you the other's nominee, 100%. You can change it below.</p>
+      <div class="couple-actions">
+        <button type="button" class="couple-yes" onclick="nameEachOther()">Yes, name each other</button>
+        <button type="button" class="couple-no" onclick="dismissCouple()">No</button>
+      </div>
+    </div>
+
     <div class="accordion" id="accNominee">
       <div class="acc-head" onclick="togAcc('accNominee')">
         <span class="acc-title"><svg class="acc-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20c0-4 4-6.2 8-6.2s8 2.2 8 6.2v.5H4v-.5z"/></svg>Nominees <span class="opt-tag">Optional</span></span>
@@ -1096,7 +1130,8 @@ body{
   <!-- Upload slip -->
   <div id="uploadSection" style="display:none" class="field">
     <label class="label">Payment Slip <span class="req">*</span></label>
-    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+    <div class="upload-nudge" id="uploadNudge" role="status" hidden>Paid? Upload your receipt here.</div>
+    <div class="upload-zone" onclick="openSlipPicker()">
       <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M12 4l-4 4M12 4l4 4"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg></div>
       <div class="upload-text">Tap to upload payment slip</div>
       <div class="upload-hint">JPG, PNG or PDF, max 5MB</div>
@@ -1272,6 +1307,7 @@ function renderWizardTurnstile(){
     sitekey:TURNSTILE_SITEKEY,
     action:'submit_application',
     theme:'auto',
+    size:'flexible', // fills the column instead of a fixed 300px box, so it fits narrow phones
     callback:(token)=>{ wizardTurnstileToken=token; updateSubmitState(); },
     'expired-callback':()=>{ wizardTurnstileToken=''; updateSubmitState(); }
   });
@@ -1335,21 +1371,33 @@ function validateStep(n){
     }
   }
   if(n===3){
-    const missingNric=[];
-    let firstBadInput=null;
+    const missingNric=[],missingRel=[];
+    let firstBadInput=null,firstBadRel=null;
     document.querySelectorAll('#nomineeContainer .nom-block').forEach(block=>{
       const nid=block.id.replace('nom-block-','');
       const name=document.getElementById(`nom-name-${nid}`)?.value?.trim();
       const nricEl=document.getElementById(`nom-nric-${nid}`);
       const nric=nricEl?.value?.trim();
+      const relEl=document.getElementById(`nom-rel-${nid}`);
       if(name&&!nric){
         missingNric.push(name);
         nricEl.classList.add('err');
         if(!firstBadInput)firstBadInput=nricEl;
       }
+      // Henry needs the relationship to key the nominee into the insurer's system
+      if(name&&relEl&&!relEl.value){
+        missingRel.push(name);
+        relEl.classList.add('err');
+        if(!firstBadRel)firstBadRel=relEl;
+      }
     });
+    if(missingNric.length||missingRel.length)document.getElementById('accNominee').classList.add('open');
     if(missingNric.length){
       showFieldError(firstBadInput,`Please enter NRIC for nominee: ${missingNric.join(', ')}.`);
+      return false;
+    }
+    if(missingRel.length){
+      showFieldError(firstBadRel,`Please choose the relationship for nominee: ${missingRel.join(', ')}.`);
       return false;
     }
   }
@@ -2378,8 +2426,42 @@ function onUpload(el){
   if(!el.files.length)return;
   document.getElementById('uploadName').textContent=el.files[0].name;
   document.getElementById('uploadPreview').style.display='flex';
+  clearUploadNudge();
   updateSubmitState();
 }
+
+// ═══════════ BACK FROM THE BANKING APP ═══════════
+// People leave this page to pay in their banking app or eWallet. When they come back,
+// take them straight to the upload box so the receipt is the obvious next thing.
+let leftToPayAt=0,slipPickerAt=0;
+function hasSlip(){return !!document.getElementById('file-input').files.length;}
+function awaitingSlip(){
+  return cur===4&&!hasSlip()&&document.getElementById('uploadSection').style.display==='block'
+    &&!document.getElementById('successScreen').classList.contains('active');
+}
+function openSlipPicker(){
+  slipPickerAt=Date.now(); // the photo picker can hide the page too; that's not a trip to the bank
+  document.getElementById('file-input').click();
+}
+function nudgeUpload(){
+  const sec=document.getElementById('uploadSection');
+  document.getElementById('uploadNudge').hidden=false;
+  sec.classList.remove('nudge');void sec.offsetWidth;sec.classList.add('nudge'); // replay the pulse
+  window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY-170,behavior:'smooth'});
+}
+function clearUploadNudge(){
+  document.getElementById('uploadNudge').hidden=true;
+  document.getElementById('uploadSection').classList.remove('nudge');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    leftToPayAt=awaitingSlip()&&Date.now()-slipPickerAt>2000?Date.now():0;
+    return;
+  }
+  // Away long enough to have opened another app, not just a glance at a notification
+  if(leftToPayAt&&Date.now()-leftToPayAt>4000&&awaitingSlip())nudgeUpload();
+  leftToPayAt=0;
+});
 
 // ═══════════ REVIEW ═══════════
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2587,6 +2669,49 @@ function refreshNomineeQuick() {
           `<button type="button" class="dest-chip nom-chip" data-ti="${ti}" data-from="${o.oid}">+ ${esc(o.name)}</button>`).join('')
       : '';
   });
+  refreshCoupleCard();
+}
+// Two adults on an Individual / Group policy are often a couple. One tap makes each the
+// other's nominee as Spouse, 100%. Family policies already guess relationships per chip.
+let coupleDismissed = false;
+function coupleIds() {
+  if (S.policyType === 'family') return null;
+  const ids = travellerIds();
+  if (ids.length !== 2 || ids.some(id => id[0] === 'c')) return null;
+  return ids.every(id => (document.getElementById(`name-${id}`)?.value || '').trim()) ? ids : null;
+}
+function nomineeBlockFor(ti, name) {
+  return [...document.querySelectorAll(`#nomList-${ti} .nom-block`)].find(b =>
+    (document.getElementById(`nom-name-${b.id.replace('nom-block-', '')}`)?.value || '').trim().toLowerCase() === name.toLowerCase());
+}
+function refreshCoupleCard() {
+  const card = document.getElementById('coupleCard');
+  if (!card) return;
+  const ids = coupleIds();
+  const done = ids && ids.every((id, ti) => nomineeBlockFor(ti, document.getElementById(`name-${ids[1 - ti]}`).value.trim()));
+  card.hidden = !ids || coupleDismissed || !!done;
+}
+function nameEachOther() {
+  const ids = coupleIds();
+  if (!ids) return;
+  ids.forEach((id, ti) => {
+    const other = ids[1 - ti];
+    const otherName = document.getElementById(`name-${other}`).value.trim();
+    let block = nomineeBlockFor(ti, otherName);
+    if (!block) { addNomineeFrom(ti, other); block = document.getElementById(`nom-block-${nomineeIds}`); }
+    const rel = document.getElementById(`nom-rel-${block.id.replace('nom-block-', '')}`);
+    if (rel && !rel.value) rel.value = 'Spouse';
+  });
+  const acc = document.getElementById('accNominee');
+  acc.classList.add('open');
+  refreshCoupleCard();
+  scheduleDraftSave();
+  // Show the two filled-in nominees, clear of the sticky header
+  window.scrollTo({ top: acc.getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' });
+}
+function dismissCouple() {
+  coupleDismissed = true;
+  refreshCoupleCard();
 }
 function guessRelationship(forId, fromId) {
   if (S.policyType !== 'family') return ''; // friends on a group policy: let them choose
@@ -2609,6 +2734,12 @@ function addNomineeFrom(ti, fromId) {
 document.getElementById('nomineeContainer').addEventListener('click', e => {
   const chip = e.target.closest('.nom-chip');
   if (chip) addNomineeFrom(+chip.dataset.ti, chip.dataset.from);
+});
+document.getElementById('nomineeContainer').addEventListener('change', e => {
+  if (e.target.matches('select.err') && e.target.value) e.target.classList.remove('err');
+});
+document.getElementById('nomineeContainer').addEventListener('input', e => {
+  if (e.target.matches('[id^="nom-name-"]')) refreshCoupleCard();
 });
 
 function renumberNominees(ti) {
@@ -3026,6 +3157,9 @@ function restoreDraft(d){
   // dates have since passed stops at step 1 with the usual error.
   const target=Math.min(Math.max(d.step||1,1),4);
   for(let n=2;n<=target;n++){goStep(n);if(cur!==n)break;}
+  // Safari can reload a page left open while paying in the banking app. If they were on
+  // the payment step minutes ago, they're most likely back with a receipt.
+  if(cur===4&&Date.now()-d.savedAt<30*60*1000&&awaitingSlip())setTimeout(nudgeUpload,400);
   scheduleDraftSave();
 }
 setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
