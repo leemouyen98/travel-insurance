@@ -1409,6 +1409,7 @@ const STEP_LABELS=['Trip','Plan','Traveller Details','Review & Pay'];
 function goStep(n){
   if(n<1)return;
   if(n>cur&&!validateStep(cur))return;
+  const prev=cur;
   document.getElementById('step-'+cur).classList.remove('active');
   cur=n;
   document.getElementById('step-'+cur).classList.add('active');
@@ -1416,8 +1417,63 @@ function goStep(n){
   if(n===2)renderPlans();
   if(n===3)renderStep3();
   if(n===4){renderReview();if(!wizardTurnstileRendered)renderWizardTurnstile();}
+  syncStepUrl(n,prev);
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
+// ═══════════ STEP ADDRESSES ═══════════
+// Each step gets its own address (/plan, /details, /payment, then /done), so the phone's Back
+// button goes back a step instead of leaving the form, and page analytics can see each step.
+// The browser's history is kept in step with the form: moving forward adds an entry, moving back
+// (the ‹ button or an Edit link) returns to the entry already there rather than stacking new ones.
+const STEP_PATH=['','/','/plan','/details','/payment'];
+const STEP_TITLE=['',document.title,'Choose your plan · Tokio Marine Explorer','Traveller details · Tokio Marine Explorer','Review & pay · Tokio Marine Explorer'];
+const NAV_SID=Math.random().toString(36).slice(2); // tells this page load's entries apart from a previous load's
+let navStack=[1],navPos=0,navExpectPop=0,navFromHistory=false,navDone=false;
+if('scrollRestoration' in history)history.scrollRestoration='manual'; // goStep scrolls to the top itself
+// Always open on the first step: a reload or shared link on /plan starts the form from the beginning
+history.replaceState({tmStep:1,i:0,sid:NAV_SID},'',STEP_PATH[1]+location.search);
+
+function stepEntry(n,i){return{tmStep:n,i,sid:NAV_SID};}
+function syncStepUrl(n,prev){
+  if(navFromHistory||n===prev)return;
+  document.title=STEP_TITLE[n];
+  if(n>prev){
+    navStack.length=navPos+1;navStack.push(n);navPos++;
+    history.pushState(stepEntry(n,navPos),'',STEP_PATH[n]+location.search);
+    return;
+  }
+  // Going back: step back through history to where this step already is
+  for(let j=navPos-1;j>=0;j--){
+    if(navStack[j]===n){navExpectPop++;history.go(j-navPos);navPos=j;return;}
+  }
+  navStack[navPos]=n;
+  history.replaceState(stepEntry(n,navPos),'',STEP_PATH[n]+location.search);
+}
+
+addEventListener('popstate',e=>{
+  if(navExpectPop>0){navExpectPop--;return;}            // our own step back; already shown
+  if(navDone){location.replace(STEP_PATH[1]);return;}  // Back after submitting starts a fresh form
+  const st=e.state;
+  if(!st||!st.tmStep)return;
+  if(st.sid===NAV_SID)navPos=st.i;
+  else{navStack=[st.tmStep];navPos=0;}
+  const target=st.tmStep;
+  if(target===cur)return;
+  navFromHistory=true;
+  try{
+    if(target<cur)goStep(target);
+    else for(let n=cur+1;n<=target;n++){goStep(n);if(cur!==n)break;} // Forward still checks each step
+  }finally{navFromHistory=false;}
+  document.title=STEP_TITLE[cur];
+  if(cur!==target){ // something on this step needs fixing first: return the address to this step
+    for(let j=navPos-1;j>=0;j--){
+      if(navStack[j]===cur){navExpectPop++;history.go(j-navPos);navPos=j;return;}
+    }
+    navStack[navPos]=cur;
+    history.replaceState(stepEntry(cur,navPos),'',STEP_PATH[cur]+location.search);
+  }
+});
 
 // ═══════════ TURNSTILE (bot protection on submit) ═══════════
 const TURNSTILE_SITEKEY='0x4AAAAAAExNY-ahjB2s2iFX';
@@ -2450,7 +2506,7 @@ function travBlock(idx,type,id,ti){
 // ═══════════ AGE / ELIGIBILITY CROSS-CHECK ═══════════
 // Catches a traveller counted under the wrong age band (e.g. a senior counted as an
 // adult), which would otherwise silently price them off the wrong rate table row.
-// Mirrors chat.html's ageFromParts/eligibilityIssue so both widgets agree.
+// Age and eligibility rules for each traveller.
 function ageFromParts(year,month,day){
   if(!year||!month||!day)return null;
   const today=new Date();
@@ -3308,6 +3364,9 @@ async function doSubmit(){
     }
     // Success
     showSuccess(data.ref);
+    navDone=true;
+    document.title='Application submitted · Tokio Marine Explorer';
+    history.pushState({tmDone:1},'','/done'+location.search);
     clearDraft(true);
     document.getElementById('step-4').classList.remove('active');
     document.querySelector('.nav-wrap').style.display='none';
