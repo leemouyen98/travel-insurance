@@ -466,7 +466,14 @@ body{
   box-shadow:inset 0 0 0 1.5px var(--border-light);color:var(--text);font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;
 }
 .pf-copy:hover{background:var(--bg)}
-.pay-how{margin:.7rem 0 0;font-size:.85rem;color:var(--text-2);line-height:1.55}
+.pay-steps{list-style:none;counter-reset:pay-step;margin:.8rem 0 0;padding:0;display:grid;gap:.55rem}
+.pay-steps li{counter-increment:pay-step;display:flex;align-items:flex-start;gap:.65rem;font-size:.88rem;color:var(--text-2);line-height:1.5}
+.pay-steps li::before{
+  content:counter(pay-step);flex-shrink:0;display:grid;place-items:center;width:1.45rem;height:1.45rem;margin-top:.02rem;
+  border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--border-light);
+  color:var(--text);font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.pay-steps strong{color:var(--text);font-weight:600}
 .qr-download svg{width:16px;height:16px;flex-shrink:0}
 
 /* ── Upload ── */
@@ -490,12 +497,14 @@ body{
 .declaration{
   display:flex;align-items:flex-start;gap:.75rem;
   padding:1rem 1.1rem;background:var(--surface);border:none;box-shadow:0 0 0 1px var(--border);
-  border-radius:var(--r-sm);margin:1.2rem 0;
+  border-radius:var(--r-sm);margin:1.2rem 0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:box-shadow var(--ease),background var(--ease);
 }
-.declaration input[type=checkbox]{flex-shrink:0;width:20px;height:20px;margin-top:2px;accent-color:var(--gold);cursor:pointer}
+.declaration:has(input:checked){box-shadow:0 0 0 1.5px var(--gold)}
+.declaration input[type=checkbox]{flex-shrink:0;width:22px;height:22px;margin-top:1px;accent-color:var(--gold);cursor:pointer}
 .declaration-text{font-size:.88rem;color:var(--text-2);line-height:1.6}
-.declaration-text p{margin-bottom:.5rem}
-.declaration-text p:last-child{margin-bottom:0}
+.declaration-text>span{display:block;margin-bottom:.5rem}
+.declaration-text>span:last-child{margin-bottom:0}
 .declaration-text strong{color:var(--text);font-weight:600}
 
 /* ── Buttons ── */
@@ -611,6 +620,10 @@ body{
 .dest-result{font-size:.88rem;color:var(--green);font-weight:600;margin-top:.6rem}
 .dest-result.warn{color:var(--text-2);font-weight:400}
 .dest-result:empty{display:none}
+.dest-change{
+  padding:.35rem .2rem;margin:-.35rem 0 -.35rem .15rem;border:none;background:none;cursor:pointer;
+  font:inherit;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;
+}
 .area-label{margin-top:1.1rem}
 
 /* ── Nominee: one tap to reuse a fellow traveller ── */
@@ -873,6 +886,8 @@ body{
     <input type="text" class="input" id="destSearch" list="destList" placeholder="Search another country" autocomplete="off" enterkeyhint="done">
     <datalist id="destList"></datalist>
     <div class="dest-result" id="destResult" aria-live="polite"></div>
+    <!-- Folded away once the countries decide the area; "Change area" opens it again -->
+    <div id="areaPicker">
     <div class="label area-label">Coverage area</div>
     <div class="area-grid" id="areaGrid" role="radiogroup" aria-label="Coverage area">
       <div class="area-opt" data-area="D" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('D',this)" onkeydown="onOptKey(event)">
@@ -893,6 +908,7 @@ body{
       </div>
     </div>
     <div class="hint">Pick the area that covers your destination. Not sure? <a href="https://wa.me/60126123540" target="_blank" rel="noopener" style="color:var(--accent)">WhatsApp Henry</a>.</div>
+    </div>
   </div>
 
   <!-- Dates -->
@@ -985,20 +1001,20 @@ body{
   <div class="card">
     <div class="card-label">Contact & Policy Delivery</div>
     <div class="field">
-      <label class="label">Email Address <span class="req">*</span></label>
-      <input type="email" class="input" id="emailInput" placeholder="e.g. name@email.com">
+      <label class="label" for="emailInput">Email Address <span class="req">*</span></label>
+      <input type="email" class="input" id="emailInput" placeholder="e.g. name@email.com" autocomplete="email">
     </div>
     <div class="field">
-      <label class="label">Mobile Number <span class="req">*</span></label>
-      <input type="tel" class="input" id="phoneInput" placeholder="e.g. 012 345 6789">
+      <label class="label" for="phoneInput">Mobile Number <span class="req">*</span></label>
+      <input type="tel" class="input" id="phoneInput" placeholder="e.g. 012 345 6789" autocomplete="tel">
     </div>
     <div class="field">
-      <label class="label">Home Address <span class="req">*</span></label>
-      <textarea class="input" rows="2" id="addressInput" placeholder="Street, city, postcode, state"></textarea>
+      <label class="label" for="addressInput">Home Address <span class="req">*</span></label>
+      <textarea class="input" rows="2" id="addressInput" placeholder="Street, city, postcode, state" autocomplete="street-address"></textarea>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label class="label">Occupation <span class="req">*</span></label>
-      <input type="text" class="input" id="occInput" placeholder="e.g. Engineer, Business Owner, Teacher…">
+      <label class="label" for="occInput">Occupation <span class="req">*</span></label>
+      <input type="text" class="input" id="occInput" placeholder="e.g. Engineer, Business Owner, Teacher…" autocomplete="organization-title">
     </div>
   </div>
 
@@ -1092,14 +1108,15 @@ body{
   </div>
 
   <!-- Declaration -->
-  <div class="declaration">
+  <!-- The whole box is the label, so a tap anywhere on the text ticks it -->
+  <label class="declaration" for="declaration">
     <input type="checkbox" id="declaration">
-    <div class="declaration-text">
-      <p><strong>Application:</strong> Details are accurate. Cover only begins once payment is received. Henry Lee is my appointed advisor.</p>
-      <p><strong>Health:</strong> No Insured Person has, in the past 6 months, been hospitalised, given a terminal prognosis, or diagnosed with any mental illness. Pre-existing conditions aren't covered.</p>
-      <p><strong>Data (PDPA):</strong> I consent to my personal data being shared with Tokio Marine and related parties to arrange this policy.</p>
-    </div>
-  </div>
+    <span class="declaration-text">
+      <span><strong>Application:</strong> Details are accurate. Cover only begins once payment is received. Henry Lee is my appointed advisor.</span>
+      <span><strong>Health:</strong> No Insured Person has, in the past 6 months, been hospitalised, given a terminal prognosis, or diagnosed with any mental illness. Pre-existing conditions aren't covered.</span>
+      <span><strong>Data (PDPA):</strong> I consent to my personal data being shared with Tokio Marine and related parties to arrange this policy.</span>
+    </span>
+  </label>
 
   <!-- Error banner -->
   <div class="err-banner" id="errBanner"></div>
@@ -1437,7 +1454,8 @@ function onOptKey(e){
 // area is chosen for them: the highest area any of those countries needs.
 const AREA1_COUNTRIES=['Australia','Bangladesh','Brunei','Cambodia','China','Hong Kong','India','Indonesia','Japan','South Korea','North Korea','Laos','Macau','Maldives','Mongolia','Myanmar','New Zealand','Pakistan','Philippines','Singapore','Sri Lanka','Taiwan','Thailand','Vietnam'];
 const AREA3_COUNTRIES=['United States','Canada','Nepal','Tibet'];
-const POPULAR_DESTS=[['Japan','Japan'],['South Korea','Korea'],['China','China'],['Thailand','Thailand'],['Australia','Australia'],['Saudi Arabia','Saudi Arabia'],['Europe','Europe'],['United Kingdom','UK'],['United States','USA'],['Malaysia','Within Malaysia']];
+// [value, chip label]. Chips use the same names as the result line, review page and email.
+const POPULAR_DESTS=[['Japan','Japan'],['South Korea','South Korea'],['China','China'],['Thailand','Thailand'],['Australia','Australia'],['Saudi Arabia','Saudi Arabia'],['Europe','Europe'],['United Kingdom','United Kingdom'],['United States','United States'],['Malaysia','Within Malaysia']];
 const DEST_ALIASES={usa:'United States',us:'United States',america:'United States',uk:'United Kingdom',britain:'United Kingdom',england:'United Kingdom',
   scotland:'United Kingdom',london:'United Kingdom',korea:'South Korea',seoul:'South Korea',uae:'United Arab Emirates',dubai:'United Arab Emirates',
   mecca:'Saudi Arabia',makkah:'Saudi Arabia',madinah:'Saudi Arabia',umrah:'Saudi Arabia',hajj:'Saudi Arabia',bali:'Indonesia',tokyo:'Japan',
@@ -1446,6 +1464,7 @@ const DEST_ALIASES={usa:'United States',us:'United States',america:'United State
 const AREA_RANK={D:0,'1':1,'2':2,'3':3};
 const AREA_NAME={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'};
 let DEST_NAMES=[];
+let areaPickerOpen=false; // true once someone taps "Change area", until they change the countries
 
 function areaForPlace(p){
   if(p==='Malaysia')return 'D';
@@ -1474,6 +1493,17 @@ function renderDest(){
     :abroad.length===1?`✓ ${abroad[0]} is in ${AREA_NAME[area]}.`
     :abroad.length<=3?`✓ ${AREA_NAME[area]} covers ${abroad.slice(0,-1).join(', ')} and ${abroad[abroad.length-1]}.`
     :`✓ ${AREA_NAME[area]} covers all ${abroad.length} places.`;
+  // The countries have chosen the area, so the four area cards fold away
+  const folded=!!area&&!areaPickerOpen;
+  document.getElementById('areaPicker').hidden=folded;
+  if(folded)res.insertAdjacentHTML('beforeend',' <button type="button" class="dest-change" onclick="openAreaPicker()">Change area</button>');
+}
+function openAreaPicker(){
+  areaPickerOpen=true;
+  renderDest();
+  const sel=document.querySelector('.area-opt.sel')||document.querySelector('.area-opt');
+  sel.focus({preventScroll:true});
+  document.getElementById('areaPicker').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function applyDest(){
   renderDest();
@@ -1483,6 +1513,7 @@ function applyDest(){
 function toggleDest(d){
   const i=S.destinations.indexOf(d);
   if(i>=0)S.destinations.splice(i,1);else S.destinations.push(d);
+  areaPickerOpen=false;
   applyDest();
 }
 // Finds a country from what was typed: an exact name, a nickname (UK, Dubai, Umrah), or
@@ -1504,8 +1535,12 @@ function addSearchedDest(){
   if(hit){
     if(!S.destinations.includes(hit))S.destinations.push(hit);
     input.value='';
+    areaPickerOpen=false;
     applyDest();
   }else{
+    // The message points to the area cards, so make sure they're showing
+    areaPickerOpen=true;
+    document.getElementById('areaPicker').hidden=false;
     const res=document.getElementById('destResult');
     res.className='dest-result warn';
     res.textContent=`Couldn't find "${typed}". Pick the area below, or WhatsApp Henry.`;
@@ -1977,18 +2012,18 @@ function travBlock(idx,type,id,ti){
   return`<div class="trav-block">
     <div class="trav-title" id="trav-title-${id}" data-num="${idx}" data-type="${type}">Traveller ${idx} · ${type}</div>
     <div class="field">
-      <label class="label">Full Name <span class="req">*</span></label>
-      <input type="text" class="input" id="name-${id}" placeholder="As per NRIC / Passport"
+      <label class="label" for="name-${id}">Full Name <span class="req">*</span></label>
+      <input type="text" class="input" id="name-${id}" placeholder="As per NRIC / Passport"${idx===1?' autocomplete="name"':''}
         oninput="syncTravName('${id}',${ti})">
     </div>
     <div class="field">
-      <label class="label">Country</label>
+      <label class="label" for="country-${id}">Country</label>
       <select class="input" id="country-${id}" onchange="onCountryChange('${id}')">
         ${COUNTRY_OPTIONS}
       </select>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label class="label">NRIC / Passport <span class="req">*</span></label>
+      <label class="label" for="nric-${id}">NRIC / Passport <span class="req">*</span></label>
       <input type="text" class="input" id="nric-${id}" placeholder="000000-00-0000" maxlength="14"
         oninput="onIDInput(this,'${id}')" onblur="onIDBlur(this,'${id}')">
       <div class="autofill-row" id="autofill-${id}">
@@ -2312,16 +2347,21 @@ function selPay(method,el){
   const field=(label,value,copy)=>`<div class="pay-field"><div><div class="pf-label">${label}</div><div class="pf-val">${value}</div></div>${
     copy?`<button type="button" class="pf-copy" onclick="copyPayNumber('${copy}',this)" aria-label="Copy ${label.toLowerCase()}">Copy</button>`:''}</div>`;
   const amountField=field('Amount',`RM ${amount}`,amount);
-  const qrHow=!IS_PHONE
-    ?`Scan the QR code below with your phone's banking app or eWallet and pay RM ${amount}. Then upload the receipt below.`
-    :(IS_IPHONE?'Press and hold the QR code below and tap <strong>Save to Photos</strong>. ':'Tap <strong>Download QR</strong> below. ')
-      +`Then open your banking app, go to DuitNow QR, choose the saved image from your photos and pay RM ${amount}. Screenshot the receipt and upload it below.`;
+  // One action per numbered step, so people can follow along while switching apps
+  const steps=list=>`<ol class="pay-steps">${list.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>`;
+  const pay=`<strong>RM ${amount}</strong>`;
+  const receipt='Screenshot the receipt and upload it below.';
+  const qrSteps=!IS_PHONE
+    ?[`Scan the QR code below with your phone's banking app or eWallet.`,`Pay ${pay}.`,receipt]
+    :[IS_IPHONE?'Press and hold the QR code below, then tap <strong>Save to Photos</strong>.':'Tap <strong>Download QR</strong> below.',
+      'Open your banking app and go to <strong>DuitNow QR</strong>.',
+      `Choose the saved QR from your photos and pay ${pay}.`,receipt];
   const inst={
-    duitnow:amountField+`<p class="pay-how">${qrHow}</p>`,
+    duitnow:amountField+steps(qrSteps),
     tng:amountField+field('Phone no.',PAY_TO.tng.number,PAY_TO.tng.copy)+field('Name',PAY_TO.tng.to)
-      +`<p class="pay-how">Open Touch 'n Go eWallet, tap Transfer and send RM ${amount} to this number. Screenshot the receipt and upload it below.</p>`,
+      +steps(["Open Touch 'n Go eWallet and tap <strong>Transfer</strong>.",`Send ${pay} to the number above.`,receipt]),
     bank:amountField+field('Account no.',PAY_TO.bank.number,PAY_TO.bank.copy)+field('Name',PAY_TO.bank.to)
-      +`<p class="pay-how">Open your banking app and transfer RM ${amount} to this account. Screenshot the receipt and upload it below.</p>`,
+      +steps(['Open your banking app.',`Transfer ${pay} to the account above.`,receipt]),
   };
   const pi=document.getElementById('payInst');
   pi.style.display='block';
