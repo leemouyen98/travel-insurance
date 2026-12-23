@@ -251,6 +251,59 @@ body{
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 @media(max-width:460px){.two-col{grid-template-columns:1fr}}
 
+/* ── Travel dates: two summary boxes and one calendar for the whole range ── */
+.date-pair{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.date-box{
+  display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;min-height:62px;padding:.6rem .9rem;
+  background:var(--surface-2);border:none;border-radius:var(--r-sm);box-shadow:0 0 0 1px transparent;
+  font-family:inherit;text-align:left;color:var(--text);cursor:pointer;transition:box-shadow var(--ease);
+}
+.db-label{font-size:.75rem;font-weight:500;color:var(--text-2)}
+.db-val{font-size:.97rem;color:var(--text-3);line-height:1.3}
+.date-box.filled{box-shadow:0 0 0 1px var(--green-border)}
+.date-box.filled .db-val{color:var(--text);font-weight:600}
+.date-box.active{box-shadow:0 0 0 2px var(--gold)}
+.date-box.err{box-shadow:0 0 0 2px var(--red)}
+.date-box:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#dateDays:empty{display:none}
+.cal{
+  --cal-band:color-mix(in srgb,var(--gold-fill) 11%,transparent);
+  margin-top:.65rem;padding:.85rem .6rem .6rem;background:var(--surface);border-radius:var(--r);
+  box-shadow:0 0 0 1px var(--border),var(--shadow-card);
+}
+.cal-prompt{margin:0 .4rem .5rem;font-size:.88rem;font-weight:600;color:var(--text)}
+.cal-body{position:relative}
+.cal-months{display:grid;grid-template-columns:1fr;gap:1.75rem}
+.cal.two .cal-months{grid-template-columns:1fr 1fr}
+.cal-title{height:40px;line-height:40px;text-align:center;font-size:.92rem;font-weight:600;color:var(--text)}
+.cal-nav{
+  position:absolute;top:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border:none;border-radius:50%;background:transparent;color:var(--text);font-size:1.5rem;line-height:1;cursor:pointer;font-family:inherit;
+}
+#calPrev{left:0}
+#calNext{right:0}
+.cal-nav:hover{background:var(--surface-2)}
+.cal-nav:disabled{opacity:.25;cursor:default;background:none}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.cal-dow{padding:.2rem 0 .35rem;text-align:center;font-size:.72rem;font-weight:500;color:var(--text-3)}
+.cal-day{
+  height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:none;background:transparent;
+  font-family:inherit;font-size:.92rem;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.cal-day span{width:min(40px,100%);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background-color .12s,color .12s}
+.cal-day:disabled{color:var(--text-3);opacity:.45;cursor:default}
+.cal-day.today span{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cal-day.in{background:var(--cal-band)}
+.cal-day.start.span-r{background:linear-gradient(90deg,transparent 50%,var(--cal-band) 50%)}
+.cal-day.end.span-l{background:linear-gradient(90deg,var(--cal-band) 50%,transparent 50%)}
+.cal-day.start span,.cal-day.end span{background:var(--gold-fill);color:var(--on-fill);font-weight:600}
+.cal-day.end.preview span{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--text)}
+@media(hover:hover){.cal-day:not(:disabled):not(.start):not(.end):hover span{box-shadow:inset 0 0 0 1.5px var(--text)}}
+.cal-day:focus{outline:none}
+.cal-day:focus-visible span{outline:2px solid var(--accent);outline-offset:1px}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;margin-top:.5rem;padding:.5rem .4rem 0;border-top:1px solid var(--border);font-size:.85rem;color:var(--text-2)}
+.cal-done{min-height:40px;padding:0 1.25rem;border:none;border-radius:999px;background:var(--gold-fill);color:var(--on-fill);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+
 /* ── Area selector ── */
 .area-grid{display:flex;flex-direction:column;gap:.55rem;margin-bottom:.5rem}
 .area-opt{
@@ -942,17 +995,29 @@ body{
     </div>
   </div>
 
-  <!-- Dates -->
+  <!-- Dates: one calendar, tap departure then return -->
   <div class="field" id="dateSection">
-    <label class="label">Travel Dates <span class="req">*</span></label>
-    <div class="two-col">
-      <div>
-        <label class="label" for="dateFrom">Departure</label>
-        <input type="date" class="af-input" id="dateFrom" onchange="onDate()">
+    <span class="label" id="datesLabel">Travel Dates <span class="req">*</span></span>
+    <input type="hidden" id="dateFrom"><input type="hidden" id="dateTo">
+    <div class="date-pair" role="group" aria-labelledby="datesLabel">
+      <button type="button" class="date-box" id="dateFromBtn" onclick="openCal('from')" aria-expanded="false" aria-controls="calPanel">
+        <span class="db-label">Departure</span><span class="db-val" id="dateFromVal">Add date</span>
+      </button>
+      <button type="button" class="date-box" id="dateToBtn" onclick="openCal('to')" aria-expanded="false" aria-controls="calPanel">
+        <span class="db-label">Return</span><span class="db-val" id="dateToVal">Add date</span>
+      </button>
+    </div>
+    <div class="hint" id="dateDays">Trips up to 180 days.</div>
+    <div class="cal" id="calPanel" hidden>
+      <p class="cal-prompt" id="calPrompt" aria-live="polite"></p>
+      <div class="cal-body">
+        <button type="button" class="cal-nav" id="calPrev" onclick="calShift(-1)" aria-label="Previous month">&#8249;</button>
+        <button type="button" class="cal-nav" id="calNext" onclick="calShift(1)" aria-label="Next month">&#8250;</button>
+        <div class="cal-months" id="calMonths"></div>
       </div>
-      <div>
-        <label class="label" for="dateTo">Return</label>
-        <input type="date" class="af-input" id="dateTo" onchange="onDate()">
+      <div class="cal-foot">
+        <span id="calSummary" aria-live="polite"></span>
+        <button type="button" class="cal-done" id="calDone" onclick="closeCal(true)" hidden>Done</button>
       </div>
     </div>
   </div>
@@ -1397,23 +1462,23 @@ function validateStep(n){
       return false;
     }
     if(S.tripType==='single'&&(!S.dateFrom||!S.dateTo)){
-      const toEl=document.getElementById('dateTo'),fromEl=document.getElementById('dateFrom');
-      if(!S.dateFrom)fromEl.classList.add('err'); if(!S.dateTo)toEl.classList.add('err');
+      if(!S.dateFrom)document.getElementById('dateFromBtn').classList.add('err');
+      if(!S.dateTo)document.getElementById('dateToBtn').classList.add('err');
       showFieldError(document.getElementById('dateSection'),'Please select both your departure and return dates.');
       return false;
     }
     if(S.tripType==='single'&&S.dateFrom&&S.dateFrom<todayStr){
-      document.getElementById('dateFrom').classList.add('err');
+      document.getElementById('dateFromBtn').classList.add('err');
       showFieldError(document.getElementById('dateSection'),'Departure date cannot be in the past.');
       return false;
     }
     if(S.tripType==='single'&&S.days<1){
-      document.getElementById('dateTo').classList.add('err');
+      document.getElementById('dateToBtn').classList.add('err');
       showFieldError(document.getElementById('dateSection'),'Return date must be after departure date.');
       return false;
     }
     if(S.tripType==='single'&&S.days>180){
-      document.getElementById('dateTo').classList.add('err');
+      document.getElementById('dateToBtn').classList.add('err');
       showFieldError(document.getElementById('dateSection'),"Trip length exceeds the maximum 180 consecutive days covered under this Policy. Please WhatsApp Henry for a custom arrangement.");
       return false;
     }
@@ -1486,8 +1551,8 @@ function setTripType(type,btn){
   const isAnnual=type==='annual';
   document.getElementById('dateSection').style.display=isAnnual?'none':'block';
   document.getElementById('annualDateSection').style.display=isAnnual?'block':'none';
-  if(isAnnual){S.days=365;}
-  else{S.days=0;S.annualStart='';S.annualEnd='';}
+  if(isAnnual){S.days=365;if(CAL.open)closeCal();}
+  else{S.days=S.dateFrom&&S.dateTo?daysBetween(S.dateFrom,S.dateTo):0;S.annualStart='';S.annualEnd='';syncDateBoxes();}
   calcPremium();
 }
 
@@ -1691,32 +1756,195 @@ function selArea(area,el){
 }
 
 // ═══════════ DATES ═══════════
-const todayStr=new Date().toISOString().split('T')[0];
-document.getElementById('dateFrom').min=todayStr;
-document.getElementById('dateTo').min=todayStr;
+// Dates are handled as local YYYY-MM-DD strings. toISOString() would give yesterday's date
+// in Malaysia between midnight and 8am, so it isn't used for them.
+function isoDay(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function parseDay(s){return new Date(s+'T00:00:00');}
+function addDays(s,n){const d=parseDay(s);d.setDate(d.getDate()+n);return isoDay(d);}
+function daysBetween(a,b){return Math.round((parseDay(b)-parseDay(a))/86400000)+1;} // inclusive, as the premium counts them
+const todayStr=isoDay(new Date());
+const MAX_TRIP_DAYS=180; // max consecutive days per Trip (policy wording, Section C)
 document.getElementById('annualStart').min=todayStr;
 
 function onDate(){
-  const fromEl=document.getElementById('dateFrom');
-  const toEl=document.getElementById('dateTo');
+  const fromEl=document.getElementById('dateFrom'),toEl=document.getElementById('dateTo');
   S.dateFrom=fromEl.value;
   S.dateTo=toEl.value;
-  fromEl.classList.toggle('filled',!!S.dateFrom);
-  toEl.classList.toggle('filled',!!S.dateTo);
-  toEl.min=S.dateFrom||todayStr;
-  if(S.dateFrom){
-    // Max 180 consecutive days per Trip (policy wording, Section C)
-    const maxReturn=new Date(S.dateFrom+'T00:00:00');
-    maxReturn.setDate(maxReturn.getDate()+179);
-    toEl.max=maxReturn.toISOString().slice(0,10);
-    if(S.dateTo&&S.dateTo>toEl.max){S.dateTo='';toEl.value='';toEl.classList.remove('filled');}
-  }
-  if(S.dateFrom&&S.dateTo){
-    const d1=new Date(S.dateFrom),d2=new Date(S.dateTo);
-    S.days=Math.max(0,Math.ceil((d2-d1)/86400000)+1);
-  }
+  if(S.dateFrom&&S.dateTo&&(S.dateTo<S.dateFrom||S.dateTo>addDays(S.dateFrom,MAX_TRIP_DAYS-1))){S.dateTo='';toEl.value='';}
+  S.days=S.dateFrom&&S.dateTo?daysBetween(S.dateFrom,S.dateTo):0;
+  syncDateBoxes();
+  if(CAL.open)paintCal();
   calcPremium();
 }
+
+// ── One calendar for the whole trip: tap departure, then return ──
+// Replaces two separate native pickers, so the trip is seen as one range with its length.
+const CAL={open:false,end:'from',view:null,hover:''};
+const CAL_TWO=matchMedia('(min-width:700px)');   // two months side by side where there's room
+const CAN_HOVER=matchMedia('(hover:hover)');
+const longDay=s=>parseDay(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const boxDay=s=>parseDay(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const weekday=s=>parseDay(s).toLocaleDateString('en-GB',{weekday:'short'});
+const shortDay=s=>parseDay(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const monthStart=s=>{const d=parseDay(s);return new Date(d.getFullYear(),d.getMonth(),1);};
+const dayWord=n=>`${n} day${n!==1?'s':''}`;
+
+function setDates(from,to){
+  document.getElementById('dateFrom').value=from||'';
+  document.getElementById('dateTo').value=to||'';
+  onDate();
+}
+
+function syncDateBoxes(){
+  [['from',S.dateFrom],['to',S.dateTo]].forEach(([end,val])=>{
+    const key=end==='from'?'dateFrom':'dateTo';
+    const btn=document.getElementById(key+'Btn');
+    // "Departure · Mon" over "28 Dec 2026": the weekday sits with the label so the date fits on one line
+    btn.querySelector('.db-label').textContent=(end==='from'?'Departure':'Return')+(val?` · ${weekday(val)}`:'');
+    document.getElementById(key+'Val').textContent=val?boxDay(val):'Add date';
+    btn.classList.toggle('filled',!!val);
+    btn.classList.toggle('active',CAL.open&&CAL.end===end);
+    btn.setAttribute('aria-expanded',CAL.open?'true':'false');
+    if(val)btn.classList.remove('err');
+  });
+  document.getElementById('dateDays').textContent=CAL.open?'':S.days?`${dayWord(S.days)} of cover`:'Trips up to 180 days.';
+}
+
+function openCal(end){
+  if(CAL.open&&CAL.end===end){closeCal();return;}
+  if(end==='to'&&!S.dateFrom)end='from';
+  CAL.end=end;CAL.hover='';
+  const wasOpen=CAL.open;
+  CAL.open=true;
+  if(!wasOpen)CAL.view=monthStart((end==='to'&&S.dateTo)||S.dateFrom||todayStr);
+  document.getElementById('calPanel').hidden=false;
+  renderCal();
+  syncDateBoxes();
+  if(!wasOpen)requestAnimationFrame(()=>document.getElementById('calPanel').scrollIntoView({behavior:'smooth',block:'nearest'}));
+}
+
+function closeCal(returnFocus){
+  const panel=document.getElementById('calPanel');
+  const hadFocus=panel.contains(document.activeElement);
+  CAL.open=false;CAL.hover='';
+  panel.hidden=true;
+  syncDateBoxes();
+  if(returnFocus||hadFocus)document.getElementById(CAL.end==='from'?'dateFromBtn':'dateToBtn').focus({preventScroll:true});
+}
+
+function calShift(dir){
+  const min=monthStart(todayStr);
+  const v=new Date(CAL.view.getFullYear(),CAL.view.getMonth()+dir,1);
+  CAL.view=v<min?min:v;
+  renderCal();
+}
+
+// Builds the month grids; paintCal() then marks the range, so hovering doesn't rebuild anything.
+function renderCal(){
+  const two=CAL_TWO.matches;
+  document.getElementById('calPanel').classList.toggle('two',two);
+  const dows=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span class="cal-dow" aria-hidden="true">${d}</span>`).join('');
+  let html='';
+  for(let m=0;m<(two?2:1);m++){
+    const first=new Date(CAL.view.getFullYear(),CAL.view.getMonth()+m,1);
+    const lead=(first.getDay()+6)%7; // weeks start on Monday
+    const dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    let cells='<span></span>'.repeat(lead);
+    for(let d=1;d<=dim;d++){
+      const iso=isoDay(new Date(first.getFullYear(),first.getMonth(),d));
+      cells+=`<button type="button" class="cal-day" data-d="${iso}" tabindex="-1"><span>${d}</span></button>`;
+    }
+    html+=`<div class="cal-month"><div class="cal-title">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div><div class="cal-grid">${dows}${cells}</div></div>`;
+  }
+  document.getElementById('calMonths').innerHTML=html;
+  document.getElementById('calPrev').disabled=CAL.view<=monthStart(todayStr);
+  paintCal();
+}
+
+function paintCal(){
+  const from=S.dateFrom,to=S.dateTo,picking=CAL.end;
+  const maxTo=from?addDays(from,MAX_TRIP_DAYS-1):'';
+  // While choosing a return date on a computer, the range follows the pointer
+  const preview=picking==='to'&&from&&CAN_HOVER.matches&&CAL.hover&&CAL.hover>=from&&CAL.hover<=maxTo?CAL.hover:'';
+  const end=preview||to;
+  const days=[...document.querySelectorAll('#calMonths .cal-day')];
+  const focusDay=[picking==='to'?(to||from):from,todayStr].find(d=>d&&days.some(b=>b.dataset.d===d&&!(d<todayStr)))
+    ||days.find(b=>b.dataset.d>=todayStr)?.dataset.d;
+  days.forEach(b=>{
+    const d=b.dataset.d;
+    const off=d<todayStr||(picking==='to'&&from&&d>maxTo);
+    b.disabled=off;
+    b.classList.toggle('today',d===todayStr);
+    b.classList.toggle('start',d===from);
+    b.classList.toggle('end',!!end&&d===end);
+    b.classList.toggle('preview',!!preview&&d===end&&d!==to);
+    b.classList.toggle('span-r',d===from&&!!end&&end>from);
+    b.classList.toggle('span-l',!!end&&d===end&&end>from);
+    b.classList.toggle('in',!!(from&&end&&d>from&&d<end));
+    b.tabIndex=d===focusDay?0:-1;
+    b.setAttribute('aria-pressed',d===from||d===to?'true':'false');
+    b.setAttribute('aria-label',longDay(d)+(d===from?', departure':'')+(d===to?', return':''));
+  });
+  document.getElementById('calPrompt').textContent=picking==='from'
+    ?'Tap your departure date'
+    :to?'Tap a day to change your return date':`Departing ${shortDay(from)}. Now tap your return date.`;
+  const shown=from&&end?daysBetween(from,end):0;
+  document.getElementById('calSummary').textContent=shown?`${dayWord(shown)} of cover`:`Trips up to ${MAX_TRIP_DAYS} days`;
+  document.getElementById('calDone').hidden=!(from&&to);
+}
+
+function pickDay(d){
+  if(CAL.end==='from'||!S.dateFrom||d<S.dateFrom){
+    // New departure: keep the return date if the trip still fits, then go on to the return date
+    const keep=S.dateTo&&S.dateTo>=d&&S.dateTo<=addDays(d,MAX_TRIP_DAYS-1)?S.dateTo:'';
+    CAL.end='to';
+    setDates(d,keep);
+  }else{
+    CAL.hover='';
+    setDates(S.dateFrom,d);
+    // A moment to see the range fill in before the calendar folds away
+    setTimeout(()=>{if(CAL.open&&S.dateTo===d)closeCal();},260);
+  }
+}
+
+(function initCal(){
+  const months=document.getElementById('calMonths');
+  months.addEventListener('click',e=>{
+    const b=e.target.closest('.cal-day');
+    if(b&&!b.disabled)pickDay(b.dataset.d);
+  });
+  months.addEventListener('pointerover',e=>{
+    const b=e.target.closest('.cal-day');
+    const d=b&&!b.disabled?b.dataset.d:'';
+    if(e.pointerType!=='mouse'||d===CAL.hover)return;
+    CAL.hover=d;paintCal();
+  });
+  months.addEventListener('pointerleave',()=>{if(CAL.hover){CAL.hover='';paintCal();}});
+  // Arrow keys move by day and week, Page Up/Down by month, Escape folds the calendar
+  document.getElementById('calPanel').addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();closeCal(true);return;}
+    const b=e.target.closest?.('.cal-day');
+    if(!b)return;
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+    let target='';
+    if(step)target=addDays(b.dataset.d,step);
+    else if(e.key==='PageUp'||e.key==='PageDown'){
+      const d=parseDay(b.dataset.d);d.setMonth(d.getMonth()+(e.key==='PageDown'?1:-1));target=isoDay(d);
+    }else return;
+    e.preventDefault();
+    if(target<todayStr)return;
+    let el=months.querySelector(`.cal-day[data-d="${target}"]`);
+    if(!el){
+      // Off the visible months: going forward, the target's month becomes the last one shown
+      const m=monthStart(target);
+      CAL.view=target>b.dataset.d&&CAL_TWO.matches?new Date(m.getFullYear(),m.getMonth()-1,1):m;
+      renderCal();el=months.querySelector(`.cal-day[data-d="${target}"]`);
+    }
+    if(el&&!el.disabled){months.querySelectorAll('.cal-day').forEach(x=>x.tabIndex=-1);el.tabIndex=0;el.focus();}
+  });
+  CAL_TWO.addEventListener('change',()=>{if(CAL.open)renderCal();});
+  syncDateBoxes();
+})();
 
 function onAnnualStart(){
   const inp=document.getElementById('annualStart');
