@@ -1418,6 +1418,7 @@ function goStep(n){
   if(n===3)renderStep3();
   if(n===4){renderReview();if(!wizardTurnstileRendered)renderWizardTurnstile();}
   syncStepUrl(n,prev);
+  if(n>prev)countStep(STEP_COUNT_NAME[n]);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1474,6 +1475,24 @@ addEventListener('popstate',e=>{
     history.replaceState(stepEntry(cur,navPos),'',STEP_PATH[cur]+location.search);
   }
 });
+
+// ═══════════ STEP COUNTER ═══════════
+// Tells the site's own server when this visit first reaches each step, so we can see where
+// people stop (functions/api/step.ts keeps a daily count per step). Only the step's name is
+// sent, once per step per browser tab: no names, details or cookies. Being the site's own
+// address, ad blockers and browser privacy settings don't stop it the way they stop analytics.
+const STEP_COUNT_NAME=['','opened','plan','details','payment'];
+function countStep(step){
+  let sent=[];
+  try{sent=JSON.parse(sessionStorage.getItem('tmStepsCounted')||'[]');}catch(e){}
+  if(sent.includes(step))return;
+  sent.push(step);
+  try{sessionStorage.setItem('tmStepsCounted',JSON.stringify(sent));}catch(e){}
+  const body=JSON.stringify({step});
+  try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/step',body))return;}catch(e){}
+  fetch('/api/step',{method:'POST',body,keepalive:true}).catch(()=>{});
+}
+countStep('opened');
 
 // ═══════════ TURNSTILE (bot protection on submit) ═══════════
 const TURNSTILE_SITEKEY='0x4AAAAAAExNY-ahjB2s2iFX';
@@ -3365,6 +3384,7 @@ async function doSubmit(){
     // Success
     showSuccess(data.ref);
     navDone=true;
+    countStep('submitted');
     document.title='Application submitted · Tokio Marine Explorer';
     history.pushState({tmDone:1},'','/done'+location.search);
     clearDraft(true);

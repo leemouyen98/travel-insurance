@@ -1,3 +1,10 @@
 name = "travel-insurance"
 compatibility_date = "2026-03-11"
 pages_build_output_dir = "."
+
+# Daily counts of how many visits reach each step of the form (no personal details).
+# Written by functions/api/step.ts.
+[[d1_databases]]
+binding = "STATS"
+database_name = "travel-insurance-stats"
+database_id = "02758c73-0674-49f7-b15c-09705e607db9"
