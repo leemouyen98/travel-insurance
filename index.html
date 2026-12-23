@@ -330,19 +330,11 @@ body{
 .fy{color:var(--green);flex-shrink:0;margin-top:1px}
 .fn{color:var(--text-3);flex-shrink:0;margin-top:1px}
 
-/* ── Coverage table ── */
-.cov-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.9rem}
-.cov-table th{
-  padding:.45rem .5rem;border-bottom:.5px solid var(--border);
-  font-size:.66rem;font-weight:600;color:var(--text-2);
-  text-align:right;
-}
-.cov-table th:first-child{text-align:left}
-.cov-table td{padding:.55rem .5rem;border-bottom:.5px solid var(--border);color:var(--text-2);text-align:right}
-.cov-table td:first-child{text-align:left;color:var(--text)}
-.cov-table tr.hl td{background:var(--gold-dim)}
-.cov-na{color:var(--text-3)}
-.cov-link{font-size:.75rem;color:var(--text-2);margin-top:.65rem}
+/* ── About the benefits (the plan cards already compare the tiers) ── */
+.cov-link{font-size:.85rem;color:var(--text-2);line-height:1.55;margin-top:.65rem}
+.cov-link:first-of-type{margin-top:0}
+.plan-fam-note{font-size:.78rem;color:var(--text-2);text-align:left;margin-top:.6rem;padding-top:.55rem;border-top:1px solid var(--border);line-height:1.45}
+.plan-fam-note b{color:var(--text);font-weight:600}
 .cov-link a{color:var(--accent);text-decoration:none}
 .cov-link a:hover{text-decoration:underline}
 
@@ -590,8 +582,41 @@ body{
   text-shadow:0 2px 12px rgba(0,0,0,.4);
 }
 
-/* ── Product video ── */
-.video-section{margin-bottom:2rem}
+/* ── Product video: a one-line link until tapped, then the player ── */
+.video-section{margin-bottom:1.75rem}
+.video-launch{
+  display:flex;align-items:center;gap:.85rem;width:100%;padding:.55rem;border:none;cursor:pointer;
+  background:var(--surface);box-shadow:0 0 0 1px var(--border);border-radius:var(--r-sm);
+  text-align:left;font-family:inherit;color:var(--text);transition:background-color var(--ease);
+}
+.video-launch:hover{background:var(--surface-2)}
+.video-thumb{position:relative;flex-shrink:0;width:96px;height:54px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.video-play{position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:flex;align-items:center;justify-content:center}
+.video-play svg{width:13px;height:13px;margin-left:2px}
+.video-text{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.video-title{font-size:.9rem;font-weight:600;line-height:1.3}
+.video-sub{font-size:.78rem;color:var(--text-2)}
+
+/* ── Destinations: tap or search countries, the area follows ── */
+.dest-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.6rem}
+.dest-chip{
+  min-height:44px;padding:0 1rem;border:none;border-radius:999px;cursor:pointer;
+  background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--border-light);color:var(--text);
+  font-family:inherit;font-size:.88rem;font-weight:500;transition:background-color var(--ease),box-shadow var(--ease);
+}
+.dest-chip:hover{background:var(--surface-2)}
+.dest-chip.on{background:var(--gold-fill);color:var(--on-fill);box-shadow:none}
+.dest-chip.on:hover{background:var(--gold-fill)}
+.dest-result{font-size:.88rem;color:var(--green);font-weight:600;margin-top:.6rem}
+.dest-result.warn{color:var(--text-2);font-weight:400}
+.dest-result:empty{display:none}
+.area-label{margin-top:1.1rem}
+
+/* ── Nominee: one tap to reuse a fellow traveller ── */
+.nom-quick{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.1rem 0 .7rem}
+.nom-quick:empty{display:none}
+.nom-quick-label{width:100%;font-size:.8rem;color:var(--text-2)}
 .video-wrap{position:relative;padding-bottom:56.25%;height:0;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--border)}
 .video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 
@@ -772,14 +797,12 @@ body{
     </div>
   </div>
 
-  <!-- Product video -->
-  <div class="video-section">
-    <div class="video-wrap">
-      <iframe src="https://www.youtube.com/embed/Rrm4uBH7mvk"
-        title="All-New Tokio Marine Explorer"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen loading="lazy" tabindex="-1"></iframe>
-    </div>
+  <!-- Product video: a small link until tapped, so the form starts higher up the page -->
+  <div class="video-section" id="videoSection">
+    <button type="button" class="video-launch" onclick="playVideo()">
+      <span class="video-thumb"><img src="https://i.ytimg.com/vi/Rrm4uBH7mvk/mqdefault.jpg" alt="" width="96" height="54" loading="lazy"><span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span>
+      <span class="video-text"><span class="video-title">Watch: All-New Tokio Marine Explorer</span><span class="video-sub">Video · plays here</span></span>
+    </button>
   </div>
 
   <div class="panel-heading">
@@ -803,7 +826,7 @@ body{
       <button class="tgl-btn active" onclick="setPolicyType('individual',this)">Individual / Group</button>
       <button class="tgl-btn" onclick="setPolicyType('family',this)">Family</button>
     </div>
-    <div class="annual-note" id="familyNote">Family Plan covers 2 adults (parent/legal guardian, age 18–70) plus any number of legal or legally adopted children aged <strong>30 days–23 years</strong>. Total family sum insured is <strong>3× the individual limits</strong> shown in the coverage table.</div>
+    <div class="annual-note" id="familyNote">Family Plan covers 2 adults (parent/legal guardian, age 18–70) plus any number of legal or legally adopted children aged <strong>30 days–23 years</strong>. The whole family can claim up to <strong>3× each individual limit</strong> in total; each plan shows the family totals.</div>
   </div>
 
   <!-- Travellers -->
@@ -843,23 +866,28 @@ body{
     </div>
   </div>
 
-  <!-- Coverage Area -->
+  <!-- Coverage Area: pick countries (chips or search) and the area is chosen for you -->
   <div class="field">
-    <label class="label">Coverage Area <span class="req">*</span></label>
+    <label class="label" for="destSearch">Where are you going? <span class="req">*</span></label>
+    <div class="dest-chips" id="destChips" role="group" aria-label="Popular destinations"></div>
+    <input type="text" class="input" id="destSearch" list="destList" placeholder="Search another country" autocomplete="off" enterkeyhint="done">
+    <datalist id="destList"></datalist>
+    <div class="dest-result" id="destResult" aria-live="polite"></div>
+    <div class="label area-label">Coverage area</div>
     <div class="area-grid" id="areaGrid" role="radiogroup" aria-label="Coverage area">
-      <div class="area-opt" data-area="D" role="radio" aria-checked="false" tabindex="0" onclick="selArea('D',this)" onkeydown="onOptKey(event)">
+      <div class="area-opt" data-area="D" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('D',this)" onkeydown="onOptKey(event)">
         <div class="area-opt-head"><span class="area-pill a-D">Domestic</span></div>
         <span class="area-opt-desc">Within Malaysia.</span>
       </div>
-      <div class="area-opt" data-area="1" role="radio" aria-checked="false" tabindex="0" onclick="selArea('1',this)" onkeydown="onOptKey(event)">
+      <div class="area-opt" data-area="1" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('1',this)" onkeydown="onOptKey(event)">
         <div class="area-opt-head"><span class="area-pill a-1">Area 1</span></div>
         <span class="area-opt-desc">Australia, Bangladesh, Brunei, Cambodia, China, Hong Kong, India, Indonesia, Japan, Korea, Laos, Macau, Maldives, Mongolia, Myanmar, New Zealand, Pakistan, Philippines, Singapore, Sri Lanka, Taiwan, Thailand and Vietnam.</span>
       </div>
-      <div class="area-opt" data-area="2" role="radio" aria-checked="false" tabindex="0" onclick="selArea('2',this)" onkeydown="onOptKey(event)">
+      <div class="area-opt" data-area="2" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('2',this)" onkeydown="onOptKey(event)">
         <div class="area-opt-head"><span class="area-pill a-2">Area 2</span></div>
         <span class="area-opt-desc">Worldwide excluding Malaysia, USA, Canada, Nepal and Tibet.</span>
       </div>
-      <div class="area-opt" data-area="3" role="radio" aria-checked="false" tabindex="0" onclick="selArea('3',this)" onkeydown="onOptKey(event)">
+      <div class="area-opt" data-area="3" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('3',this)" onkeydown="onOptKey(event)">
         <div class="area-opt-head"><span class="area-pill a-3">Area 3</span></div>
         <span class="area-opt-desc">Worldwide, except Malaysia. Includes USA, Canada, Nepal and Tibet.</span>
       </div>
@@ -929,28 +957,13 @@ body{
   </div>
 
   <div class="card">
-    <div class="card-label">Coverage Highlights</div>
-    <table class="cov-table">
-      <thead>
-        <tr>
-          <th>Benefit</th>
-          <th>Basic</th>
-          <th>Essential</th>
-          <th>Deluxe</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Accidental Death</td><td>RM350k</td><td>RM550k</td><td>RM550k</td></tr>
-        <tr><td>Medical Expenses</td><td>RM750k</td><td>RM1M</td><td>RM1M</td></tr>
-        <tr><td>Lounge Access</td><td class="cov-na">—</td><td>✓</td><td>✓</td></tr>
-        <tr class="hl"><td>Cancel for Any Reason (CFAR)</td><td class="cov-na">—</td><td class="cov-na">—</td><td>up to RM5k</td></tr>
-        <tr><td>Extreme Activities</td><td class="cov-na">—</td><td class="cov-na">—</td><td>✓</td></tr>
-      </tbody>
-    </table>
+    <div class="card-label">About the benefits</div>
+    <div id="tierNotes">
+      <div class="cov-link"><strong>Lounge Access</strong> (Essential &amp; Deluxe): <a href="https://flightdelaylounge.mastercard.com/tokiomarine/content/faq" target="_blank" rel="noopener">Mastercard Flight Delay Lounge FAQ</a></div>
+      <div class="cov-link"><strong>CFAR</strong> (Cancel For Any Reason, Deluxe): recover 75% of flight &amp; accommodation expenses, up to RM5,000. <a href="/assets/Explorer.pdf#page=8" target="_blank" rel="noopener">See example</a></div>
+      <div class="cov-link"><strong>Extreme Activities</strong> (Deluxe): scuba diving, skiing &amp; similar.</div>
+    </div>
     <div class="cov-link">Full list of benefits in the <a href="/assets/Explorer.pdf" target="_blank" rel="noopener">Explorer brochure</a>. (<a href="/assets/TMExplorer-FAQ.pdf" target="_blank" rel="noopener">Common FAQ</a>)</div>
-    <div class="cov-link">Lounge Access (Essential &amp; Deluxe): <a href="https://flightdelaylounge.mastercard.com/tokiomarine/content/faq" target="_blank" rel="noopener">Mastercard Flight Delay Lounge FAQ</a></div>
-    <div class="cov-link">CFAR (Cancel For Any Reason): recover 75% of flight &amp; accommodation expenses, up to RM5,000. <a href="/assets/Explorer.pdf#page=8" target="_blank" rel="noopener">See example</a></div>
-    <div class="cov-link">Extreme Activities: scuba diving, skiing &amp; similar.</div>
   </div>
 
   <div class="nav-btns">
@@ -979,14 +992,10 @@ body{
       <label class="label">Mobile Number <span class="req">*</span></label>
       <input type="tel" class="input" id="phoneInput" placeholder="e.g. 012 345 6789">
     </div>
-    <div class="field" style="margin-bottom:0">
+    <div class="field">
       <label class="label">Home Address <span class="req">*</span></label>
       <textarea class="input" rows="2" id="addressInput" placeholder="Street, city, postcode, state"></textarea>
     </div>
-  </div>
-
-  <!-- Occupation -->
-  <div class="card">
     <div class="field" style="margin-bottom:0">
       <label class="label">Occupation <span class="req">*</span></label>
       <input type="text" class="input" id="occInput" placeholder="e.g. Engineer, Business Owner, Teacher…">
@@ -1207,6 +1216,7 @@ const S={
   tripType:'single',policyType:'individual',
   adults:1,seniors:0,children:0,
   area:'',
+  destinations:[], // countries tapped or searched on step 1 (the area is derived from them)
   dateFrom:'',dateTo:'',days:0,
   annualStart:'',annualEnd:'',
   plan:'essential',
@@ -1422,6 +1432,115 @@ function syncStepperUI(key){
 function onOptKey(e){
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.currentTarget.click(); }
 }
+// ═══════════ DESTINATIONS → COVERAGE AREA ═══════════
+// Clients think in countries, not areas. They tap or search where they're going and the
+// area is chosen for them: the highest area any of those countries needs.
+const AREA1_COUNTRIES=['Australia','Bangladesh','Brunei','Cambodia','China','Hong Kong','India','Indonesia','Japan','South Korea','North Korea','Laos','Macau','Maldives','Mongolia','Myanmar','New Zealand','Pakistan','Philippines','Singapore','Sri Lanka','Taiwan','Thailand','Vietnam'];
+const AREA3_COUNTRIES=['United States','Canada','Nepal','Tibet'];
+const POPULAR_DESTS=[['Japan','Japan'],['South Korea','Korea'],['China','China'],['Thailand','Thailand'],['Australia','Australia'],['Saudi Arabia','Saudi Arabia'],['Europe','Europe'],['United Kingdom','UK'],['United States','USA'],['Malaysia','Within Malaysia']];
+const DEST_ALIASES={usa:'United States',us:'United States',america:'United States',uk:'United Kingdom',britain:'United Kingdom',england:'United Kingdom',
+  scotland:'United Kingdom',london:'United Kingdom',korea:'South Korea',seoul:'South Korea',uae:'United Arab Emirates',dubai:'United Arab Emirates',
+  mecca:'Saudi Arabia',makkah:'Saudi Arabia',madinah:'Saudi Arabia',umrah:'Saudi Arabia',hajj:'Saudi Arabia',bali:'Indonesia',tokyo:'Japan',
+  osaka:'Japan',bangkok:'Thailand',phuket:'Thailand',beijing:'China',shanghai:'China',hk:'Hong Kong',holland:'Netherlands',paris:'France',
+  europe:'Europe',sabah:'Malaysia',sarawak:'Malaysia',langkawi:'Malaysia',penang:'Malaysia'};
+const AREA_RANK={D:0,'1':1,'2':2,'3':3};
+const AREA_NAME={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'};
+let DEST_NAMES=[];
+
+function areaForPlace(p){
+  if(p==='Malaysia')return 'D';
+  if(AREA1_COUNTRIES.includes(p))return '1';
+  if(AREA3_COUNTRIES.includes(p))return '3';
+  return '2'; // Area 2 is the whole world apart from Malaysia, USA, Canada, Nepal and Tibet
+}
+function tripArea(places){
+  if(!places.length)return null;
+  const abroad=places.filter(p=>p!=='Malaysia');
+  if(!abroad.length)return 'D';
+  return abroad.map(areaForPlace).sort((a,b)=>AREA_RANK[b]-AREA_RANK[a])[0];
+}
+function renderDest(){
+  const extra=S.destinations.filter(d=>!POPULAR_DESTS.some(([v])=>v===d)).map(d=>[d,d]);
+  document.getElementById('destChips').innerHTML=POPULAR_DESTS.concat(extra).map(([v,l])=>{
+    const on=S.destinations.includes(v);
+    return `<button type="button" class="dest-chip${on?' on':''}" aria-pressed="${on}" data-dest="${esc(v)}">${esc(l)}</button>`;
+  }).join('');
+  const res=document.getElementById('destResult');
+  const area=tripArea(S.destinations);
+  const abroad=S.destinations.filter(p=>p!=='Malaysia');
+  res.className='dest-result';
+  res.textContent=!area?''
+    :area==='D'?'✓ Trips within Malaysia use the Domestic plan.'
+    :abroad.length===1?`✓ ${abroad[0]} is in ${AREA_NAME[area]}.`
+    :abroad.length<=3?`✓ ${AREA_NAME[area]} covers ${abroad.slice(0,-1).join(', ')} and ${abroad[abroad.length-1]}.`
+    :`✓ ${AREA_NAME[area]} covers all ${abroad.length} places.`;
+}
+function applyDest(){
+  renderDest();
+  const area=tripArea(S.destinations);
+  if(area)selArea(area,document.querySelector(`.area-opt[data-area="${area}"]`));
+}
+function toggleDest(d){
+  const i=S.destinations.indexOf(d);
+  if(i>=0)S.destinations.splice(i,1);else S.destinations.push(d);
+  applyDest();
+}
+// Finds a country from what was typed: an exact name, a nickname (UK, Dubai, Umrah), or
+// the only country starting with it ("jap" → Japan, but "united" is ambiguous).
+function findDest(text){
+  const q=text.trim().toLowerCase();
+  if(!q)return null;
+  if(DEST_ALIASES[q])return DEST_ALIASES[q];
+  const exact=DEST_NAMES.find(n=>n.toLowerCase()===q);
+  if(exact)return exact;
+  const starts=DEST_NAMES.filter(n=>n.toLowerCase().startsWith(q));
+  return starts.length===1?starts[0]:null;
+}
+function addSearchedDest(){
+  const input=document.getElementById('destSearch');
+  const typed=input.value.trim();
+  if(!typed)return;
+  const hit=findDest(typed);
+  if(hit){
+    if(!S.destinations.includes(hit))S.destinations.push(hit);
+    input.value='';
+    applyDest();
+  }else{
+    const res=document.getElementById('destResult');
+    res.className='dest-result warn';
+    res.textContent=`Couldn't find "${typed}". Pick the area below, or WhatsApp Henry.`;
+  }
+}
+// Picking an area card by hand overrides the countries
+function pickArea(area,el){
+  if(S.destinations.length){S.destinations=[];renderDest();}
+  selArea(area,el);
+}
+function setupDestinations(){
+  // Country names come from the traveller nationality list, plus places it doesn't name
+  DEST_NAMES=[...new Set([...COUNTRY_OPTIONS.matchAll(/<option value="[A-Z]{2}"[^>]*>([^<]+)<\/option>/g)].map(m=>m[1]).concat(['Tibet']))].sort();
+  document.getElementById('destList').innerHTML=DEST_NAMES.map(n=>`<option value="${esc(n)}">`).join('');
+  document.getElementById('destChips').addEventListener('click',e=>{
+    const chip=e.target.closest('.dest-chip');
+    if(chip)toggleDest(chip.dataset.dest);
+  });
+  const input=document.getElementById('destSearch');
+  input.addEventListener('change',addSearchedDest);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSearchedDest();}});
+  // A suggestion picked from the list goes in straight away. Plain typing waits for Enter
+  // or leaving the field, so "Niger" isn't added on the way to typing "Nigeria".
+  input.addEventListener('input',e=>{
+    if((!e.inputType||e.inputType==='insertReplacementText')&&DEST_NAMES.includes(input.value))addSearchedDest();
+  });
+  renderDest();
+}
+
+// ═══════════ PRODUCT VIDEO ═══════════
+function playVideo(){
+  document.getElementById('videoSection').innerHTML=`<div class="video-wrap"><iframe src="https://www.youtube.com/embed/Rrm4uBH7mvk?autoplay=1&rel=0"
+    title="All-New Tokio Marine Explorer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+}
+
 function selArea(area,el){
   S.area=area;
   document.querySelectorAll('.area-opt').forEach(o=>{o.classList.remove('sel');o.setAttribute('aria-checked','false');});
@@ -1584,12 +1703,15 @@ function renderPlans(){
           <li><span class="fy feat-icon">✓</span>RM50k Medical Expenses</li>
           <li><span class="fy feat-icon">✓</span>RM500k Emergency Medical Evacuation</li>
         </ul>
+        ${familyNote(['RM50k Medical Expenses','RM200k Personal Accident Cover'])}
       </div>`;
     document.getElementById('cfarNote').style.display='none';
+    document.getElementById('tierNotes').style.display='none';
     return;
   }
 
   document.getElementById('plansGrid').className='plans-grid';
+  document.getElementById('tierNotes').style.display='';
   const reco=recommendPlan();
   document.getElementById('planSubnote').textContent=reco
     ?`Prices shown are calculated for your specific trip. We'd recommend ${cap(reco.key)} for this one.`
@@ -1608,8 +1730,23 @@ function renderPlans(){
           return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${txt}</li>`;
         }).join('')}
       </ul>
+      ${familyNote(p.feats)}
     </div>`).join('');
   updateCfarNote();
+}
+
+// Family plan: the whole family can claim up to 3× each individual limit (Explorer FAQ),
+// so a family card shows those totals next to the per-person limits it lists.
+function familyNote(feats){
+  if(S.policyType!=='family')return '';
+  const triple=f=>{
+    const m=f.match(/^RM([\d.]+)(k|M)\b/);if(!m)return '';
+    const k=parseFloat(m[1])*(m[2]==='M'?1000:1)*3;
+    return k>=1000?`RM${+(k/1000).toFixed(2)}M`:`RM${k}k`;
+  };
+  const med=feats.find(f=>/Medical Expenses/.test(f)),acc=feats.find(f=>/Accidental Death|Personal Accident/.test(f));
+  const parts=[med&&`${triple(med)} medical`,acc&&`${triple(acc)} ${/Accidental Death/.test(acc)?'accidental death':'personal accident'}`].filter(Boolean);
+  return parts.length?`<div class="plan-fam-note"><b>Family total:</b> up to ${parts.join(', ')}</div>`:'';
 }
 
 function updateCfarNote(){
@@ -1638,17 +1775,8 @@ function renderTravBlocks(){
   document.getElementById('travBlocks').innerHTML=html;
 }
 
-function travBlock(idx,type,id,ti){
-  return`<div class="trav-block">
-    <div class="trav-title" id="trav-title-${id}" data-num="${idx}" data-type="${type}">Traveller ${idx} · ${type}</div>
-    <div class="field">
-      <label class="label">Full Name <span class="req">*</span></label>
-      <input type="text" class="input" id="name-${id}" placeholder="As per NRIC / Passport"
-        oninput="syncTravName('${id}',${ti})">
-    </div>
-    <div class="field">
-      <label class="label">Country</label>
-      <select class="input" id="country-${id}" onchange="onCountryChange('${id}')">
+// Nationality list for each traveller, also the source of country names for the destination search
+const COUNTRY_OPTIONS=`
         <option value="MY" selected>Malaysia</option>
         <option value="SG">Singapore</option>
         <option disabled>──────────</option>
@@ -1843,7 +1971,20 @@ function travBlock(idx,type,id,ti){
         <option value="VN">Vietnam</option>
         <option value="YE">Yemen</option>
         <option value="ZM">Zambia</option>
-        <option value="ZW">Zimbabwe</option>
+        <option value="ZW">Zimbabwe</option>`;
+
+function travBlock(idx,type,id,ti){
+  return`<div class="trav-block">
+    <div class="trav-title" id="trav-title-${id}" data-num="${idx}" data-type="${type}">Traveller ${idx} · ${type}</div>
+    <div class="field">
+      <label class="label">Full Name <span class="req">*</span></label>
+      <input type="text" class="input" id="name-${id}" placeholder="As per NRIC / Passport"
+        oninput="syncTravName('${id}',${ti})">
+    </div>
+    <div class="field">
+      <label class="label">Country</label>
+      <select class="input" id="country-${id}" onchange="onCountryChange('${id}')">
+        ${COUNTRY_OPTIONS}
       </select>
     </div>
     <div class="field" style="margin-bottom:0">
@@ -2110,6 +2251,7 @@ function syncTravName(id, ti) {
   // Update nominee section header (only visible when multiple travellers)
   const nomHeader = document.getElementById(`nom-header-${ti}`);
   if (nomHeader) nomHeader.textContent = name || `Traveller ${ti + 1}`;
+  refreshNomineeQuick();
 }
 
 // ═══════════ FOR OTHER TOGGLE ═══════════
@@ -2237,7 +2379,9 @@ function renderReview(){
     :(S.dateFrom&&S.dateTo?`${fmtRange(S.dateFrom,S.dateTo)} (${S.days} day${S.days!==1?'s':''})`:'');
   const cover=(S.tripType==='annual'?'Annual':'Single trip')+' · '+(S.policyType==='family'?'Family':S.adults>=2?'Group':'Individual');
   const flights=collectFlights().map(f=>[f.departureFlightNumber,f.departureDate].filter(Boolean).join(' · '));
-  const trip=row('Destination',esc(AREA_REVIEW[S.area]||''))+row('Dates',esc(dates))+row('Cover',esc(cover))
+  const dests=S.destinations.filter(p=>p!=='Malaysia');
+  const destination=dests.length?`${dests.join(', ')} · ${AREA_NAME[S.area]}`:(AREA_REVIEW[S.area]||'');
+  const trip=row('Destination',esc(destination))+row('Dates',esc(dates))+row('Cover',esc(cover))
     +row('Travellers',esc(paxStr()))+(flights.length?row('Flights',flights.map(esc).join('<br>')):'');
 
   const nominees=collectNominees();
@@ -2334,6 +2478,7 @@ function renderNomineeSections() {
     sec.innerHTML = `
       ${total > 1 ? `<div class="nominee-section-header" id="nom-header-${t.index}">${t.label}</div>` : ''}
       <div class="nom-list" id="nomList-${t.index}"></div>
+      <div class="nom-quick" id="nomQuick-${t.index}"></div>
       <div class="nom-alloc-bar">
         <span id="nomAllocText-${t.index}">0% allocated</span>
         <span id="nomAllocRem-${t.index}">100% remaining</span>
@@ -2384,7 +2529,47 @@ function removeNominee(nid, ti) {
   if (el) el.remove();
   renumberNominees(ti);
   updateNomAlloc(ti);
+  refreshNomineeQuick();
 }
+
+// One tap to name a fellow traveller as nominee: fills in their name and ID, guesses the
+// relationship on a Family policy, and gives them 100% when they're the only nominee.
+function refreshNomineeQuick() {
+  const ids = travellerIds();
+  ids.forEach((id, ti) => {
+    const box = document.getElementById(`nomQuick-${ti}`);
+    if (!box) return;
+    const taken = [...document.querySelectorAll(`#nomList-${ti} [id^="nom-name-"]`)].map(e => e.value.trim().toLowerCase());
+    const others = ids.map((oid, oi) => ({ oid, oi, name: (document.getElementById(`name-${oid}`)?.value || '').trim() }))
+      .filter(o => o.oi !== ti && o.name && !taken.includes(o.name.toLowerCase()));
+    box.innerHTML = others.length
+      ? '<span class="nom-quick-label">Add a fellow traveller:</span>' + others.map(o =>
+          `<button type="button" class="dest-chip nom-chip" data-ti="${ti}" data-from="${o.oid}">+ ${esc(o.name)}</button>`).join('')
+      : '';
+  });
+}
+function guessRelationship(forId, fromId) {
+  if (S.policyType !== 'family') return ''; // friends on a group policy: let them choose
+  const pair = forId[0] + fromId[0];
+  return { aa: 'Spouse', ca: 'Parent', ac: 'Child', cc: 'Sibling' }[pair] || '';
+}
+function addNomineeFrom(ti, fromId) {
+  const first = !document.querySelector(`#nomList-${ti} .nom-block`);
+  addNominee(ti);
+  const nid = nomineeIds;
+  const set = (k, v) => { const el = document.getElementById(`nom-${k}-${nid}`); if (el && v) el.value = v; };
+  set('name', document.getElementById(`name-${fromId}`)?.value.trim());
+  set('nric', document.getElementById(`nric-${fromId}`)?.value.trim());
+  set('rel', guessRelationship(travellerIds()[ti], fromId));
+  if (first) set('alloc', '100');
+  updateNomAlloc(ti);
+  refreshNomineeQuick();
+  scheduleDraftSave();
+}
+document.getElementById('nomineeContainer').addEventListener('click', e => {
+  const chip = e.target.closest('.nom-chip');
+  if (chip) addNomineeFrom(+chip.dataset.ti, chip.dataset.from);
+});
 
 function renumberNominees(ti) {
   const list = document.getElementById(`nomList-${ti}`);
@@ -2575,6 +2760,7 @@ async function doSubmit(){
       insuranceType:S.tripType,
       policyType:S.policyType,
       coverageArea:AREA_API[S.area]||S.area,
+      destinations:S.destinations.filter(p=>p!=='Malaysia').join(', '),
       departureDate:S.tripType==='annual'?fmtDate(S.annualStart):S.dateFrom?fmtDate(S.dateFrom):'',
       returnDate:S.tripType==='annual'?fmtDate(S.annualEnd):S.dateTo?fmtDate(S.dateTo):'',
       selectedPlan:S.plan
@@ -2716,6 +2902,7 @@ function renderStep3(){
     document.getElementById('accNominee').classList.add('open');
   }
   pendingDraft=null;
+  refreshNomineeQuick();
 }
 
 function buildDraft(){
@@ -2723,7 +2910,7 @@ function buildDraft(){
   return{
     savedAt:Date.now(),step:cur,
     S:{tripType:S.tripType,policyType:S.policyType,adults:S.adults,seniors:S.seniors,children:S.children,
-       area:S.area,dateFrom:S.dateFrom,dateTo:S.dateTo,annualStart:S.annualStart,plan:S.plan,payMethod:S.payMethod},
+       area:S.area,destinations:S.destinations,dateFrom:S.dateFrom,dateTo:S.dateTo,annualStart:S.annualStart,plan:S.plan,payMethod:S.payMethod},
     trav:Object.keys(captureTravellerFields()).length?captureTravellerFields():(pendingDraft?.trav||{}),
     contact:{email:v('emailInput'),phone:v('phoneInput'),address:v('addressInput'),occ:v('occInput')},
     flights:[...document.querySelectorAll('#flightList .flight-block')].map(b=>({
@@ -2759,8 +2946,9 @@ function draftSummary(d){
   const s=d.S;
   const n=(c,w)=>c?`${c} ${w}${c>1?(w==='child'?'ren':'s'):''}`:'';
   const pax=[n(s.adults,'adult'),n(s.seniors,'senior'),n(s.children,'child')].filter(Boolean).join(', ');
-  const area={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'}[s.area]||'';
-  const dates=s.tripType==='annual'?'Annual cover':(s.dateFrom&&s.dateTo?`${fmtDate(s.dateFrom)} – ${fmtDate(s.dateTo)}`:'');
+  const places=(s.destinations||[]).filter(p=>p!=='Malaysia');
+  const area=places.length?places.join(', '):({D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'}[s.area]||'');
+  const dates=s.tripType==='annual'?'Annual cover':(s.dateFrom&&s.dateTo?fmtRange(s.dateFrom,s.dateTo):'');
   return[pax,area,dates].filter(Boolean).join(' · ');
 }
 function restoreDraft(d){
@@ -2770,6 +2958,8 @@ function restoreDraft(d){
   if(s.policyType==='family')setPolicyType('family',tgl('setPolicyType','family'));
   S.adults=s.adults;S.seniors=s.seniors;S.children=s.children;
   syncStepperUI();
+  S.destinations=Array.isArray(s.destinations)?s.destinations:[];
+  renderDest();
   if(s.area){const el=document.querySelector(`.area-opt[data-area="${s.area}"]`);if(el)selArea(s.area,el);}
   if(s.tripType==='annual'){
     if(s.annualStart){document.getElementById('annualStart').value=s.annualStart;onAnnualStart();}
@@ -2798,6 +2988,7 @@ function restoreDraft(d){
   for(let n=2;n<=target;n++){goStep(n);if(cur!==n)break;}
   scheduleDraftSave();
 }
+setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
 (function initDraft(){
   const d=loadDraft();
   if(!d)return;

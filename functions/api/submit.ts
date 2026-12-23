@@ -314,6 +314,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       row("Trip Type",     fmt(INSURANCE_TYPE_LABELS, payload.product.insuranceType)),
       row("Policy Type",   fmt(POLICY_TYPE_LABELS, payload.product.policyType)),
       row("Coverage Area", fmt(COVERAGE_AREA_LABELS, payload.product.coverageArea)),
+      // Countries the client tapped or searched on the form (optional; the chat flow has none)
+      payload.product.destinations ? row("Destinations", String(payload.product.destinations).slice(0, 300)) : "",
       isAnnual
         ? row("Policy Start", String(payload.product.departureDate || "—"))
         : row("Departure",    String(payload.product.departureDate || "—")),
