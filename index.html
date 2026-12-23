@@ -195,13 +195,15 @@ body{
 /* ── Sticky pill ── */
 .premium-pill{
   position:sticky;top:calc(64px + .6rem);z-index:20;
-  display:flex;align-items:center;justify-content:space-between;
+  align-items:center;justify-content:space-between;
   background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
   border:none;box-shadow:0 0 0 1px var(--border),0 8px 24px -12px rgba(0,0,0,.25);border-radius:50px;
   padding:.55rem 1.1rem;margin-bottom:1.75rem;gap:1rem;
-  opacity:0;transform:translateY(-6px);transition:opacity .3s var(--ease),transform .3s var(--ease);pointer-events:none;
+  display:none;
 }
-.premium-pill.visible{opacity:1;transform:none;pointer-events:auto}
+/* Takes no space until there's a price to show, so step 1 starts right under the nav */
+.premium-pill.visible{display:flex;animation:pillIn .3s var(--ease)}
+@keyframes pillIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .pill-left{display:flex;flex-direction:column;gap:1px}
 .pill-plan{font-size:.75rem;color:var(--text-2);font-weight:500}
 .pill-pax{font-size:.68rem;color:var(--text-3)}
@@ -621,6 +623,21 @@ body{
 .success-info.sos{background:var(--indigo-dim);border:none;color:var(--text-2)}
 .success-info.sos b{color:var(--indigo)}
 
+/* ── Resume saved application ── */
+.resume-card{background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card);border-radius:var(--r);padding:1.3rem 1.4rem 1rem;margin-bottom:1.75rem}
+.resume-title{font-family:var(--font-display);font-size:1.25rem;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+.resume-text{font-size:.9rem;color:var(--text-2);margin:.35rem 0 1rem;line-height:1.5}
+.resume-actions{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.resume-fresh{
+  background:none;border:none;color:var(--text-2);font-family:inherit;font-size:.88rem;
+  min-height:44px;padding:0 1rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+}
+.resume-fresh:hover{color:var(--text)}
+
+/* ── What's still needed before Submit ── */
+.submit-hint{font-size:.85rem;color:var(--text-2);text-align:center;margin-top:.75rem;line-height:1.5}
+.submit-hint:empty{display:none}
+
 /* ── Footer ── */
 .site-footer{
   margin-top:3rem;padding:1.4rem 0;border-top:.5px solid var(--border);
@@ -707,6 +724,16 @@ body{
     </div>
   </div>
 
+  <!-- Saved application on this device (filled in by initDraft) -->
+  <div class="resume-card" id="resumeCard" hidden>
+    <div class="resume-title">Welcome back</div>
+    <p class="resume-text" id="resumeText"></p>
+    <div class="resume-actions">
+      <button type="button" class="btn-primary" id="resumeBtn">Continue where you left off</button>
+      <button type="button" class="resume-fresh" id="resumeFresh">Start over</button>
+    </div>
+  </div>
+
   <!-- Hero image -->
   <div class="hero">
     <img src="/assets/explorer.jpg" class="hero-img" alt="Travel with Tokio Marine Explorer">
@@ -754,7 +781,7 @@ body{
     <div class="stepper-row">
       <div>
         <div class="stepper-name">Adults</div>
-        <div class="stepper-desc">Age 30 days – 70 years</div>
+        <div class="stepper-desc" id="adultDesc">Age 30 days – 70 years</div>
       </div>
       <div class="stepper-ctrl">
         <button class="stp-btn" id="adultMinus" onclick="adj('adults',-1)">−</button>
@@ -1053,6 +1080,7 @@ body{
   <div id="turnstileBox" style="margin-bottom:1rem"></div>
   <div class="nav-btns">
     <button class="btn-primary" id="submitBtn" onclick="doSubmit()" disabled>Submit Application</button>
+    <p class="submit-hint" id="submitHint" aria-live="polite"></p>
   </div>
 </div>
 
@@ -1137,6 +1165,15 @@ function stampDutyAmount(base, isDomestic) {
   return afterSST >= 150 ? 10 : 0;
 }
 
+// What an all-in price already includes, e.g. "incl. RM10 stamp duty" — empty when
+// nothing is added (international premium under RM150 has no stamp duty).
+function taxInclNote(base, isDomestic) {
+  const parts = [];
+  if (isDomestic) parts.push('8% SST');
+  if (stampDutyAmount(base, isDomestic) > 0) parts.push('RM10 stamp duty');
+  return parts.length ? 'incl. ' + parts.join(' & ') : '';
+}
+
 // 5% group discount: 2+ adults, individual/group policy only (not family)
 function applyGroupDiscount(base) {
   const eligible = S.policyType !== 'family' && S.adults >= 2;
@@ -1172,7 +1209,7 @@ function goStep(n){
   document.getElementById('step-'+cur).classList.add('active');
   updateNav();
   if(n===2)renderPlans();
-  if(n===3){renderTravBlocks();renderNomineeSections();}
+  if(n===3)renderStep3();
   if(n===4){renderReview();if(!wizardTurnstileRendered)renderWizardTurnstile();}
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1189,8 +1226,8 @@ function renderWizardTurnstile(){
     sitekey:TURNSTILE_SITEKEY,
     action:'submit_application',
     theme:'auto',
-    callback:(token)=>{ wizardTurnstileToken=token; document.getElementById('submitBtn').disabled=false; },
-    'expired-callback':()=>{ wizardTurnstileToken=''; document.getElementById('submitBtn').disabled=true; }
+    callback:(token)=>{ wizardTurnstileToken=token; updateSubmitState(); },
+    'expired-callback':()=>{ wizardTurnstileToken=''; updateSubmitState(); }
   });
 }
 
@@ -1308,6 +1345,7 @@ function setPolicyType(type,btn){
   document.getElementById('childRow').style.display=isFamily?'flex':'none';
   document.getElementById('seniorRow').style.display=isFamily?'none':'flex';
   document.getElementById('familyNote').style.display=isFamily?'block':'none';
+  document.getElementById('adultDesc').textContent=isFamily?'Parent or guardian, age 18–70':'Age 30 days – 70 years';
   if(isFamily){
     S.seniors=0;
     if(S.adults<1)S.adults=1; // family always needs a parent/legal guardian
@@ -1469,7 +1507,7 @@ function calcPremium(){
   box.style.display='flex';
   document.getElementById('pboxAmount').textContent='RM '+S.totals.essential.toFixed(2);
   document.getElementById('pboxNote').textContent=paxStr()+(S.tripType==='single'?` · ${S.days} day${S.days!==1?'s':''}`:'  · Annual');
-  document.getElementById('pboxSub').textContent=isDomestic?'Essential · incl. 8% SST + stamp duty':'Essential · incl. stamp duty';
+  document.getElementById('pboxSub').textContent='Essential · '+(taxInclNote(S.premiums.essential,isDomestic)||'total payable');
   document.getElementById('pillAmount').textContent='RM '+S.totals[S.plan].toFixed(2);
   document.getElementById('pillPax').textContent=paxStr();
 }
@@ -1506,7 +1544,10 @@ function planLabel(){
 
 function renderPlans(){
   const groupEligible = S.policyType !== 'family' && S.adults >= 2;
-  const discountNote = groupEligible ? '5% group discount, ' : '';
+  // Cards show the all-in price (the same number as the price bar and the total payable),
+  // with what it includes underneath.
+  const priceNote = key => [paxStr(), groupEligible ? '5% group discount' : '', taxInclNote(S.premiums[key], S.area === 'D')]
+    .filter(Boolean).join(' · ');
 
   if(S.area==='D'){
     document.getElementById('planSubnote').textContent='Domestic trips are covered by a single plan — no tiers to pick between.';
@@ -1514,8 +1555,8 @@ function renderPlans(){
     document.getElementById('plansGrid').innerHTML=`
       <div class="plan-card sel" style="cursor:default">
         <div class="plan-name">Domestic Plan</div>
-        <div class="plan-price">RM ${S.premiums.essential>0?S.premiums.essential.toFixed(2):'—'}</div>
-        <div class="plan-price-note">${paxStr()} · ${discountNote}+8% SST &amp; stamp duty</div>
+        <div class="plan-price">RM ${S.totals.essential>0?S.totals.essential.toFixed(2):'—'}</div>
+        <div class="plan-price-note">${priceNote('essential')}</div>
         <ul class="plan-feats">
           <li><span class="fy feat-icon">✓</span>RM200k Personal Accident Cover</li>
           <li><span class="fy feat-icon">✓</span>RM50k Medical Expenses</li>
@@ -1531,13 +1572,12 @@ function renderPlans(){
   document.getElementById('planSubnote').textContent=reco
     ?`Prices shown are calculated for your specific trip. We'd recommend ${cap(reco.key)} for this one.`
     :'Prices shown are calculated for your specific trip.';
-  const taxNote='+stamp duty RM10';
   document.getElementById('plansGrid').innerHTML=PLAN_META.map(p=>`
     <div class="plan-card${S.plan===p.key?' sel':''}" role="radio" aria-checked="${S.plan===p.key}" tabindex="0" onclick="selPlan('${p.key}',this)" onkeydown="onOptKey(event)">
       ${reco&&reco.key===p.key?`<div class="plan-badge b-pop">Recommended</div>`:''}
       <div class="plan-name">${p.name}</div>
-      <div class="plan-price">RM ${S.premiums[p.key]>0?S.premiums[p.key].toFixed(2):'—'}</div>
-      <div class="plan-price-note">${paxStr()} · ${discountNote}${taxNote}</div>
+      <div class="plan-price">RM ${S.totals[p.key]>0?S.totals[p.key].toFixed(2):'—'}</div>
+      <div class="plan-price-note">${priceNote(p.key)}</div>
       ${reco&&reco.key===p.key?`<div class="plan-reco-note">${reco.reason}</div>`:''}
       <ul class="plan-feats">
         ${p.feats.map(f=>{
@@ -2098,6 +2138,7 @@ function onUpload(el){
   if(!el.files.length)return;
   document.getElementById('uploadName').textContent=el.files[0].name;
   document.getElementById('uploadPreview').style.display='flex';
+  updateSubmitState();
 }
 
 // ═══════════ REVIEW ═══════════
@@ -2127,6 +2168,7 @@ function renderReview(){
   document.getElementById('rv-total').textContent='RM '+(S.totals[S.plan]||0).toFixed(2);
   document.getElementById('pillAmount').textContent='RM '+(S.totals[S.plan]||0).toFixed(2);
   document.getElementById('pillPlan').textContent=planLabel();
+  updateSubmitState();
 }
 
 function fmtDate(s){
@@ -2283,14 +2325,20 @@ function collectNominees() {
 // ═══════════ FLIGHT MANAGEMENT ═══════════
 let flightCount = 0;
 
+// The first tap adds the outbound and return flights together, pre-dated from the trip;
+// any extra flight (a connection) starts undated.
 function addFlight() {
   const list = document.getElementById('flightList');
   const isFirst = list.children.length === 0;
-  _addOneFlight(list);
-  if (isFirst) _addOneFlight(list);
+  if (isFirst) {
+    _addOneFlight(list, S.tripType === 'single' ? S.dateFrom : '');
+    _addOneFlight(list, S.tripType === 'single' ? S.dateTo : '');
+  } else {
+    _addOneFlight(list, '');
+  }
 }
 
-function _addOneFlight(list) {
+function _addOneFlight(list, date) {
   flightCount++;
   const id = flightCount;
   const div = document.createElement('div');
@@ -2301,18 +2349,18 @@ function _addOneFlight(list) {
     <button type="button" class="flight-remove" onclick="removeFlight(${id})" title="Remove">✕</button>
     <div class="two-col">
       <div class="field" style="margin-bottom:0">
-        <input type="text" class="input" id="flt-num-${id}">
+        <label class="label" for="flt-num-${id}">Flight No.</label>
+        <input type="text" class="input" id="flt-num-${id}" placeholder="e.g. MH 88" autocapitalize="characters">
       </div>
       <div class="field" style="margin-bottom:0">
-        <label class="label">Date</label>
+        <label class="label" for="flt-dep-${id}">Date</label>
         <input type="date" class="af-input" id="flt-dep-${id}">
       </div>
     </div>`;
   list.appendChild(div);
   renumberFlights();
-  // Pre-fill date from trip departure date if available
   const depEl=document.getElementById(`flt-dep-${id}`);
-  if(S.dateFrom){depEl.value=S.dateFrom;depEl.classList.add('filled');}
+  if(date){depEl.value=date;depEl.classList.add('filled');}
   depEl.addEventListener('change',()=>depEl.classList.toggle('filled',!!depEl.value));
 }
 
@@ -2340,12 +2388,7 @@ function collectFlights() {
 
 // ═══════════ SUBMIT ═══════════
 async function doSubmit(){
-  if(!document.getElementById('declaration').checked){
-    alert('Please confirm the declaration before submitting.');return;
-  }
-  if(!wizardTurnstileToken){
-    alert('Please complete the verification check before submitting.');return;
-  }
+  if(submitMissing().length){updateSubmitState();return;}
   const btn=document.getElementById('submitBtn');
   const errBanner=document.getElementById('errBanner');
   errBanner.style.display='none';
@@ -2451,12 +2494,14 @@ async function doSubmit(){
     if(!res.ok){
       errBanner.textContent=data.error||'Submission failed. Please try again.';
       errBanner.style.display='block';
-      btn.textContent='Submit Application';btn.disabled=true;
+      btn.textContent='Submit Application';
       if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
       wizardTurnstileToken='';
+      updateSubmitState();
       return;
     }
     // Success
+    clearDraft(true);
     document.getElementById('step-4').classList.remove('active');
     document.querySelector('.nav-wrap').style.display='none';
     document.getElementById('premiumPill').classList.remove('visible');
@@ -2465,11 +2510,196 @@ async function doSubmit(){
   }catch(e){
     errBanner.textContent='Network error. Please check your connection and try again.';
     errBanner.style.display='block';
-    btn.textContent='Submit Application';btn.disabled=true;
+    btn.textContent='Submit Application';
     if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
     wizardTurnstileToken='';
+    updateSubmitState();
   }
 }
+
+// ═══════════ SUBMIT READINESS ═══════════
+// Submit stays disabled until everything is in, and the line under it says what's left,
+// instead of a greyed-out button with no explanation.
+function submitMissing(){
+  const missing=[];
+  const slipNeeded=document.getElementById('uploadSection').style.display!=='none';
+  const slip=document.getElementById('file-input');
+  if(slipNeeded&&!(slip.files&&slip.files.length))missing.push('upload your payment slip');
+  if(!document.getElementById('declaration').checked)missing.push('tick the declaration');
+  if(!wizardTurnstileToken)missing.push('complete the "Verify you are human" check');
+  return missing;
+}
+function updateSubmitState(){
+  const btn=document.getElementById('submitBtn');
+  if(btn.textContent==='Submitting…')return;
+  const missing=submitMissing();
+  btn.disabled=missing.length>0;
+  const list=missing.length>1?missing.slice(0,-1).join(', ')+' and '+missing[missing.length-1]:missing[0];
+  document.getElementById('submitHint').textContent=missing.length?`To submit, ${list}.`:'';
+}
+document.getElementById('declaration').addEventListener('change',updateSubmitState);
+
+// ═══════════ SAVED PROGRESS ═══════════
+// Keeps the application on this device, so a reload doesn't lose it (phones often drop
+// the tab while the client is in their banking app paying). Kept for 3 days and cleared
+// on a successful submit or "Start over". The payment slip and the declaration tick are
+// never saved.
+const DRAFT_KEY='tmExplorerDraft.v1';
+const DRAFT_TTL=3*24*60*60*1000;
+let draftTimer=null,draftDone=false;
+let pendingDraft=null; // step-3 details waiting for the traveller cards to be built
+
+function travellerIds(){
+  const ids=[];
+  for(let i=0;i<S.adults;i++)ids.push(`a${i}`);
+  for(let i=0;i<S.seniors;i++)ids.push(`s${i}`);
+  for(let i=0;i<S.children;i++)ids.push(`c${i}`);
+  return ids;
+}
+// Every field in the traveller cards, by element id.
+function captureTravellerFields(){
+  const vals={};
+  document.querySelectorAll('#travBlocks input[id], #travBlocks select[id]').forEach(el=>{vals[el.id]=el.value;});
+  return vals;
+}
+// Puts values back into freshly built traveller cards and re-runs what typing would
+// (card title, NRIC → date of birth and gender, passport fields).
+function applyTravellerFields(vals){
+  if(!vals)return;
+  travellerIds().forEach((id,ti)=>{
+    const el=k=>document.getElementById(`${k}-${id}`);
+    const country=vals[`country-${id}`]||'MY';
+    if(country!=='MY'&&el('country')){el('country').value=country;onCountryChange(id);}
+    if(el('name')&&vals[`name-${id}`]){el('name').value=vals[`name-${id}`];syncTravName(id,ti);}
+    if(el('nric')&&vals[`nric-${id}`])el('nric').value=vals[`nric-${id}`];
+    if(country!=='MY'){
+      if(el('dob-input')&&vals[`dob-input-${id}`]){el('dob-input').value=vals[`dob-input-${id}`];onManualDOB(id);}
+      if(el('gender-select')&&vals[`gender-select-${id}`]){el('gender-select').value=vals[`gender-select-${id}`];onManualGender(id);}
+    }
+  });
+  // NRICs are parsed in a second pass: parsing can move someone between Adult and Senior,
+  // which rebuilds the cards and renames their ids, so every value has to be in place
+  // first, and the cards are looked up afresh after each one.
+  const parsed=new Set();
+  for(;;){
+    const nric=[...document.querySelectorAll('#travBlocks input[id^="nric-"]')]
+      .find(el=>el.value&&!parsed.has(el.value));
+    if(!nric)break;
+    parsed.add(nric.value);
+    const id=nric.id.slice(5);
+    if(document.getElementById(`country-${id}`)?.value==='MY')parseNRIC(nric,id);
+  }
+}
+// Step 3 used to rebuild the traveller cards empty on every visit, so going Back and then
+// Continue again wiped everything typed. Rebuild, then put the details back.
+function renderStep3(){
+  const keep=Object.assign({},pendingDraft?.trav);
+  Object.entries(captureTravellerFields()).forEach(([k,v])=>{if(v)keep[k]=v;});
+  renderTravBlocks();
+  applyTravellerFields(keep);
+  renderNomineeSections();
+  if(pendingDraft?.nominees?.length){
+    pendingDraft.nominees.forEach(n=>{
+      addNominee(n.ti);
+      const nid=nomineeIds;
+      const set=(k,v)=>{const el=document.getElementById(`nom-${k}-${nid}`);if(el&&v)el.value=v;};
+      set('name',n.name);set('nric',n.nric);set('rel',n.rel);set('alloc',n.alloc);
+      updateNomAlloc(n.ti);
+    });
+    document.getElementById('accNominee').classList.add('open');
+  }
+  pendingDraft=null;
+}
+
+function buildDraft(){
+  const v=id=>document.getElementById(id)?.value||'';
+  return{
+    savedAt:Date.now(),step:cur,
+    S:{tripType:S.tripType,policyType:S.policyType,adults:S.adults,seniors:S.seniors,children:S.children,
+       area:S.area,dateFrom:S.dateFrom,dateTo:S.dateTo,annualStart:S.annualStart,plan:S.plan,payMethod:S.payMethod},
+    trav:Object.keys(captureTravellerFields()).length?captureTravellerFields():(pendingDraft?.trav||{}),
+    contact:{email:v('emailInput'),phone:v('phoneInput'),address:v('addressInput'),occ:v('occInput')},
+    flights:[...document.querySelectorAll('#flightList .flight-block')].map(b=>({
+      num:b.querySelector('[id^="flt-num-"]')?.value||'',date:b.querySelector('[id^="flt-dep-"]')?.value||''})),
+    nominees:pendingDraft?.nominees||[...document.querySelectorAll('#nomineeContainer .nom-block')].map(b=>{
+      const nid=b.id.replace('nom-block-','');
+      return{ti:+b.dataset.ti,name:v(`nom-name-${nid}`),nric:v(`nom-nric-${nid}`),rel:v(`nom-rel-${nid}`),alloc:v(`nom-alloc-${nid}`)};
+    })
+  };
+}
+function saveDraft(){
+  if(draftDone)return;
+  if(!S.area&&!S.dateFrom&&!S.annualStart)return; // nothing worth keeping yet
+  document.getElementById('resumeCard').hidden=true; // a new application replaces the old one
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(buildDraft()));}catch(e){}
+}
+function scheduleDraftSave(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,300);}
+['input','change','click'].forEach(t=>document.addEventListener(t,scheduleDraftSave));
+// finished: true after a successful submit, so nothing is saved again
+function clearDraft(finished){
+  if(finished)draftDone=true;
+  clearTimeout(draftTimer);
+  try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+}
+function loadDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
+    if(!d||!d.S||!(Date.now()-d.savedAt<DRAFT_TTL)){localStorage.removeItem(DRAFT_KEY);return null;}
+    return d;
+  }catch(e){return null;}
+}
+function draftSummary(d){
+  const s=d.S;
+  const n=(c,w)=>c?`${c} ${w}${c>1?(w==='child'?'ren':'s'):''}`:'';
+  const pax=[n(s.adults,'adult'),n(s.seniors,'senior'),n(s.children,'child')].filter(Boolean).join(', ');
+  const area={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'}[s.area]||'';
+  const dates=s.tripType==='annual'?'Annual cover':(s.dateFrom&&s.dateTo?`${fmtDate(s.dateFrom)} – ${fmtDate(s.dateTo)}`:'');
+  return[pax,area,dates].filter(Boolean).join(' · ');
+}
+function restoreDraft(d){
+  const s=d.S;
+  const tgl=(fn,val)=>document.querySelector(`.tgl-btn[onclick^="${fn}('${val}'"]`);
+  if(s.tripType==='annual')setTripType('annual',tgl('setTripType','annual'));
+  if(s.policyType==='family')setPolicyType('family',tgl('setPolicyType','family'));
+  S.adults=s.adults;S.seniors=s.seniors;S.children=s.children;
+  syncStepperUI();
+  if(s.area){const el=document.querySelector(`.area-opt[data-area="${s.area}"]`);if(el)selArea(s.area,el);}
+  if(s.tripType==='annual'){
+    if(s.annualStart){document.getElementById('annualStart').value=s.annualStart;onAnnualStart();}
+  }else{
+    document.getElementById('dateFrom').value=s.dateFrom||'';
+    document.getElementById('dateTo').value=s.dateTo||'';
+    onDate();
+  }
+  S.plan=s.plan||'essential';
+  S.payMethod=s.payMethod||'duitnow';
+  calcPremium();
+
+  const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v;};
+  set('emailInput',d.contact?.email);set('phoneInput',d.contact?.phone);
+  set('addressInput',d.contact?.address);set('occInput',d.contact?.occ);
+  if(d.flights?.length){
+    const list=document.getElementById('flightList');
+    d.flights.forEach(f=>{_addOneFlight(list,f.date);document.getElementById(`flt-num-${flightCount}`).value=f.num||'';});
+    document.getElementById('accFlight').classList.add('open');
+  }
+  pendingDraft={trav:d.trav||{},nominees:d.nominees||[]};
+
+  // Walk forward the way Continue would, so each step validates and renders. A draft whose
+  // dates have since passed stops at step 1 with the usual error.
+  const target=Math.min(Math.max(d.step||1,1),4);
+  for(let n=2;n<=target;n++){goStep(n);if(cur!==n)break;}
+  scheduleDraftSave();
+}
+(function initDraft(){
+  const d=loadDraft();
+  if(!d)return;
+  document.getElementById('resumeText').textContent=`Your application is saved on this device: ${draftSummary(d)}.`;
+  const card=document.getElementById('resumeCard');
+  card.hidden=false;
+  document.getElementById('resumeBtn').onclick=()=>{card.hidden=true;restoreDraft(d);};
+  document.getElementById('resumeFresh').onclick=()=>{card.hidden=true;clearDraft();};
+})();
 
 // ═══════════ HELPERS ═══════════
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
