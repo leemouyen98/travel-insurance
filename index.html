@@ -394,7 +394,26 @@ body{
 }
 .rv-row:last-child{border-bottom:none}
 .rv-label{color:var(--text-2);flex-shrink:0}
-.rv-val{text-align:right;color:var(--text);font-weight:500}
+.rv-val{text-align:right;color:var(--text);font-weight:500;min-width:0;overflow-wrap:anywhere}
+.rv-section{padding-bottom:.6rem;margin-bottom:.6rem;border-bottom:1px solid var(--border)}
+.rv-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.rv-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.rv-title{font-size:.8rem;font-weight:600;color:var(--text-2);margin:0}
+.rv-edit{
+  background:none;border:none;color:var(--accent);font-family:inherit;font-size:.88rem;font-weight:600;
+  min-height:44px;padding:0 0 0 1rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+}
+.rv-person{padding:.6rem 0;border-bottom:.5px solid var(--border)}
+.rv-person:last-child{border-bottom:none}
+.rv-person-name{font-size:.95rem;font-weight:600;color:var(--text)}
+.rv-person-meta{font-size:.85rem;color:var(--text-2);margin-top:.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rv-empty{color:var(--text-2);font-weight:400;font-style:italic}
+.rv-saving{color:var(--green)}
+.rv-money{white-space:nowrap}
+/* Contact details are long (email, address): value goes under its label, full width */
+.rv-stack{flex-direction:column;gap:.1rem}
+.rv-stack .rv-val{text-align:left}
+.nw{white-space:nowrap}
 .rv-total{
   display:flex;align-items:center;justify-content:space-between;
   padding:.95rem 1.1rem;background:var(--accent-wash);border:none;
@@ -445,6 +464,17 @@ body{
   transition:background-color var(--ease);
 }
 .qr-download:hover{background:var(--surface-2)}
+/* Payment details: what to pay and where, each with its own Copy button */
+.pay-field{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:52px;padding:.3rem 0;border-bottom:1px solid var(--border)}
+.pay-field:last-of-type{border-bottom:none}
+.pf-label{font-size:.78rem;color:var(--text-2)}
+.pf-val{font-size:1.02rem;font-weight:650;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.pf-copy{
+  flex-shrink:0;min-height:44px;padding:0 1.1rem;border:none;border-radius:999px;background:var(--surface);
+  box-shadow:inset 0 0 0 1.5px var(--border-light);color:var(--text);font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;
+}
+.pf-copy:hover{background:var(--bg)}
+.pay-how{margin:.7rem 0 0;font-size:.85rem;color:var(--text-2);line-height:1.55}
 .qr-download svg{width:16px;height:16px;flex-shrink:0}
 
 /* ── Upload ── */
@@ -1000,20 +1030,8 @@ body{
     <p class="panel-sub">One last check, then submit.</p>
   </div>
 
-  <!-- Summary -->
-  <div class="card" style="margin-bottom:1rem">
-    <div class="card-label">Trip Summary</div>
-    <div class="rv-row"><span class="rv-label">Coverage Area</span><span class="rv-val" id="rv-area">—</span></div>
-    <div class="rv-row"><span class="rv-label">Travel Dates</span><span class="rv-val" id="rv-dates">—</span></div>
-    <div class="rv-row"><span class="rv-label">Travellers</span><span class="rv-val" id="rv-pax">—</span></div>
-    <div class="rv-row"><span class="rv-label">Names</span><span class="rv-val" id="rv-names">—</span></div>
-    <div class="rv-row"><span class="rv-label">Plan</span><span class="rv-val" id="rv-plan">—</span></div>
-    <div class="rv-row"><span class="rv-label">Type</span><span class="rv-val" id="rv-type">—</span></div>
-    <div class="rv-total">
-      <span class="rv-total-label">Total Payable</span>
-      <span class="rv-total-amount" id="rv-total">RM —</span>
-    </div>
-  </div>
+  <!-- Summary: trip, travellers, contact, price (filled in by renderReview) -->
+  <div class="card" id="reviewCard" style="margin-bottom:1rem"></div>
 
   <div class="issuance-note"><svg class="issuance-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>Once your payment is received and confirmed, your policy is typically issued via WhatsApp within 2 working hours. Cover only begins once payment is received, so please review everything below carefully before submitting.</div>
 
@@ -1021,16 +1039,16 @@ body{
   <div class="field">
     <label class="label">Payment Method <span class="req">*</span></label>
     <div class="pay-grid" role="radiogroup" aria-label="Payment method">
-      <div class="pay-opt sel" role="radio" aria-checked="true" tabindex="0" onclick="selPay('duitnow',this)" onkeydown="onOptKey(event)">
+      <div class="pay-opt sel" data-pay="duitnow" role="radio" aria-checked="true" tabindex="0" onclick="selPay('duitnow',this)" onkeydown="onOptKey(event)">
         <div class="pay-name-row"><span class="pay-name">DuitNow QR</span><span class="pay-rec">Recommended</span></div>
-        <span class="pay-detail">Instant</span>
+        <span class="pay-detail">Instant · scan with your phone</span>
       </div>
-      <div class="pay-opt" role="radio" aria-checked="false" tabindex="0" onclick="selPay('tng',this)" onkeydown="onOptKey(event)">
-        <span class="pay-name">Touch 'n Go</span>
+      <div class="pay-opt" data-pay="tng" role="radio" aria-checked="false" tabindex="0" onclick="selPay('tng',this)" onkeydown="onOptKey(event)">
+        <div class="pay-name-row"><span class="pay-name">Touch 'n Go</span></div>
         <span class="pay-detail">eWallet transfer</span>
       </div>
-      <div class="pay-opt" role="radio" aria-checked="false" tabindex="0" onclick="selPay('bank',this)" onkeydown="onOptKey(event)">
-        <span class="pay-name">Bank Transfer</span>
+      <div class="pay-opt" data-pay="bank" role="radio" aria-checked="false" tabindex="0" onclick="selPay('bank',this)" onkeydown="onOptKey(event)">
+        <div class="pay-name-row"><span class="pay-name">Bank Transfer</span></div>
         <span class="pay-detail">Online transfer</span>
       </div>
     </div>
@@ -1043,10 +1061,10 @@ body{
   <div id="duitnowQR" style="display:none;text-align:center;margin-bottom:1rem">
     <img src="/duitnow-qr.png" alt="DuitNow QR Code"
       style="max-width:220px;width:100%;border-radius:var(--r);border:1px solid var(--border)">
-    <div style="font-size:.75rem;color:var(--text-3);margin-top:.5rem">Scan with your banking app to pay</div>
-    <a href="/duitnow-qr.png" download="DuitNow-QR-TokioMarine.png" class="qr-download">
+    <div style="font-size:.8rem;color:var(--text-2);margin-top:.5rem" id="qrCaption">Scan with your phone's banking app</div>
+    <a href="/duitnow-qr.png" download="DuitNow-QR-TokioMarine.png" class="qr-download" id="qrDownload">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M12 15l-4-4M12 15l4-4"/><path d="M5 19h14"/></svg>
-      Download QR to scan on your phone
+      Download QR
     </a>
   </div>
 
@@ -1193,7 +1211,8 @@ const S={
   annualStart:'',annualEnd:'',
   plan:'essential',
   payMethod:'duitnow',
-  premiums:{basic:0,essential:0,deluxe:0}, // base (PDF table, shown on plan cards)
+  gross:{basic:0,essential:0,deluxe:0},    // table rate before the 5% group discount
+  premiums:{basic:0,essential:0,deluxe:0}, // after the group discount, before SST and stamp duty
   totals:{basic:0,essential:0,deluxe:0},   // base + SST + stamp duty (shown everywhere else)
 };
 
@@ -1482,8 +1501,10 @@ function calcPremium(){
       t=getBracket(PREMIUMS.D.adult,days,annual)*S.adults
        +getBracket(PREMIUMS.D.senior,days,annual)*S.seniors;
     }
-    const base=applyGroupDiscount(Math.round(t*100)/100);
+    const gross=Math.round(t*100)/100;
+    const base=applyGroupDiscount(gross);
     ['basic','essential','deluxe'].forEach(p=>{
+      S.gross[p]=gross;
       S.premiums[p]=base;
       S.totals[p]=applyTax(base,true);
     });
@@ -1497,7 +1518,8 @@ function calcPremium(){
         t=getBracket(at.adult[p],days,annual)*S.adults
          +getBracket(at.senior[p],days,annual)*S.seniors;
       }
-      const base=applyGroupDiscount(Math.round(t*100)/100);
+      S.gross[p]=Math.round(t*100)/100;
+      const base=applyGroupDiscount(S.gross[p]);
       S.premiums[p]=base;
       S.totals[p]=applyTax(base,false);
     });
@@ -2114,23 +2136,59 @@ function copyPayNumber(text,btn){
     navigator.clipboard.writeText(text).then(()=>flash('Copied!')).catch(fallback);
   } else fallback();
 }
+// A phone can't scan a QR code shown on its own screen, so on a phone the bank transfer
+// leads (copy the account number, pay in the banking app) and the QR becomes something to
+// save and scan from the photo gallery. Tablets and computers keep the QR first.
+const IS_PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+// iPhone saves a downloaded image to Files, which banking apps can't open, so there the
+// QR is saved by pressing and holding it instead.
+const IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent);
+const PAY_TO={
+  bank:{number:'1040 2700 307120',copy:'10402700307120',to:'Lee Mou Yen · RHB Bank'},
+  tng:{number:'012 612 3540',copy:'126123540',to:'Lee Mou Yen'},
+};
+(function setupPayOptions(){
+  if(!IS_PHONE)return;
+  const grid=document.querySelector('.pay-grid');
+  const opt=m=>grid.querySelector(`.pay-opt[data-pay="${m}"]`);
+  opt('bank').querySelector('.pay-name-row').appendChild(opt('duitnow').querySelector('.pay-rec'));
+  opt('bank').querySelector('.pay-detail').textContent='Copy the account number, pay in your banking app';
+  opt('duitnow').querySelector('.pay-detail').textContent='Save the QR, then scan it from your photos';
+  grid.prepend(opt('bank'));
+  S.payMethod='bank';
+  grid.querySelectorAll('.pay-opt').forEach(o=>{
+    const on=o.dataset.pay==='bank';
+    o.classList.toggle('sel',on);o.setAttribute('aria-checked',String(on));
+  });
+})();
+
 function selPay(method,el){
   S.payMethod=method;
   document.querySelectorAll('.pay-opt').forEach(o=>{o.classList.remove('sel');o.setAttribute('aria-checked','false');});
   el.classList.add('sel');el.setAttribute('aria-checked','true');
-  const copyIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy number`;
+  const amount=(S.totals[S.plan]||0).toFixed(2);
+  const field=(label,value,copy)=>`<div class="pay-field"><div><div class="pf-label">${label}</div><div class="pf-val">${value}</div></div>${
+    copy?`<button type="button" class="pf-copy" onclick="copyPayNumber('${copy}',this)" aria-label="Copy ${label.toLowerCase()}">Copy</button>`:''}</div>`;
+  const amountField=field('Amount',`RM ${amount}`,amount);
+  const qrHow=!IS_PHONE
+    ?`Scan the QR code below with your phone's banking app or eWallet and pay RM ${amount}. Then upload the receipt below.`
+    :(IS_IPHONE?'Press and hold the QR code below and tap <strong>Save to Photos</strong>. ':'Tap <strong>Download QR</strong> below. ')
+      +`Then open your banking app, go to DuitNow QR, choose the saved image from your photos and pay RM ${amount}. Screenshot the receipt and upload it below.`;
   const inst={
-    duitnow:"Scan the QR code below with your banking app and upload your payment receipt once done.",
-    tng:`Transfer via Touch 'n Go and upload your receipt below.<div style="margin:.75rem 0 .25rem;font-size:1.05rem;font-weight:700;color:var(--text);letter-spacing:.01em">012 612 3540</div><div style="font-size:.88rem;font-weight:600;color:var(--text)">Lee Mou Yen</div><button type="button" class="qr-download" onclick="copyPayNumber('126123540', this)">${copyIcon}</button>`,
-    bank:`Transfer via online banking and upload your receipt below.<div style="margin:.75rem 0 .1rem;font-size:1.05rem;font-weight:700;color:var(--text);letter-spacing:.01em">1040 2700 307120</div><div style="font-size:.88rem;font-weight:600;color:var(--text)">RHB Bank · Lee Mou Yen</div><button type="button" class="qr-download" onclick="copyPayNumber('10402700307120', this)">${copyIcon}</button>`,
+    duitnow:amountField+`<p class="pay-how">${qrHow}</p>`,
+    tng:amountField+field('Phone no.',PAY_TO.tng.number,PAY_TO.tng.copy)+field('Name',PAY_TO.tng.to)
+      +`<p class="pay-how">Open Touch 'n Go eWallet, tap Transfer and send RM ${amount} to this number. Screenshot the receipt and upload it below.</p>`,
+    bank:amountField+field('Account no.',PAY_TO.bank.number,PAY_TO.bank.copy)+field('Name',PAY_TO.bank.to)
+      +`<p class="pay-how">Open your banking app and transfer RM ${amount} to this account. Screenshot the receipt and upload it below.</p>`,
   };
   const pi=document.getElementById('payInst');
-  const us=document.getElementById('uploadSection');
-  const qr=document.getElementById('duitnowQR');
   pi.style.display='block';
   pi.innerHTML=inst[method];
-  qr.style.display=method==='duitnow'?'block':'none';
-  us.style.display='block';
+  document.getElementById('duitnowQR').style.display=method==='duitnow'?'block':'none';
+  document.getElementById('qrDownload').style.display=IS_PHONE&&IS_IPHONE?'none':'';
+  document.getElementById('qrCaption').textContent=!IS_PHONE?"Scan with your phone's banking app"
+    :IS_IPHONE?'Press and hold to save to Photos':'DuitNow QR · Lee Mou Yen';
+  document.getElementById('uploadSection').style.display='block';
 }
 
 // ═══════════ UPLOAD ═══════════
@@ -2142,33 +2200,87 @@ function onUpload(el){
 }
 
 // ═══════════ REVIEW ═══════════
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// Line items that add up to the total payable. Used on the review page and in the
+// email to Henry, so both show the same numbers.
+function priceBreakdown(){
+  const p=S.plan,isDomestic=S.area==='D';
+  const gross=S.gross[p]||0,net=S.premiums[p]||0;
+  const afterSST=isDomestic?Math.round(net*1.08*100)/100:net;
+  const length=S.tripType==='annual'?'12 months':`${S.days} day${S.days!==1?'s':''}`;
+  const items=[{label:`${planLabel()} · ${paxStr()} · ${length}`,value:gross}];
+  if(gross>net)items.push({label:'5% Group Discount',value:-Math.round((gross-net)*100)/100});
+  if(isDomestic)items.push({label:'8% Service Tax',value:Math.round((afterSST-net)*100)/100});
+  items.push({label:'Stamp Duty',value:stampDutyAmount(net,isDomestic)});
+  return items;
+}
+
+const AREA_REVIEW={D:'Domestic · within Malaysia','1':'Area 1 · Asia & Oceania','2':'Area 2 · worldwide except USA, Canada, Nepal & Tibet','3':'Area 3 · worldwide, incl. USA & Canada'};
+
+// Everything the client entered, grouped the way they entered it, each group with an Edit
+// link back to its step, then the price line by line.
 function renderReview(){
   // Initialise payment UI to current selection on every step-4 visit
-  const activePay=document.querySelector(`.pay-opt[onclick="selPay('${S.payMethod}',this)"]`);
+  const activePay=document.querySelector(`.pay-opt[data-pay="${S.payMethod}"]`);
   if(activePay)selPay(S.payMethod,activePay);
 
-  const areaNames={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'};
-  document.getElementById('rv-area').textContent=areaNames[S.area]||'—';
-  if(S.tripType==='annual'){
-    const datesEl=document.getElementById('rv-dates');
-    if(S.annualStart&&S.annualEnd){
-      datesEl.textContent=`${fmtDate(S.annualStart)} – ${fmtDate(S.annualEnd)} (12 months)`;
-    }else{
-      datesEl.textContent='Annual (select start date)';
-    }
-  }else{
-    document.getElementById('rv-dates').textContent=
-      S.dateFrom&&S.dateTo?`${fmtDate(S.dateFrom)} – ${fmtDate(S.dateTo)} (${S.days} days)`:'—';
-  }
-  document.getElementById('rv-pax').textContent=paxStr();
-  const names=getTravellerList().map(t=>t.label).join(', ');
-  document.getElementById('rv-names').textContent=names||'—';
-  document.getElementById('rv-plan').textContent=planLabel();
-  document.getElementById('rv-type').textContent=(S.tripType==='annual'?'Annual':'Single Trip')+' · '+(S.policyType!=='family'&&S.adults>=2?'Group':cap(S.policyType));
-  document.getElementById('rv-total').textContent='RM '+(S.totals[S.plan]||0).toFixed(2);
+  const val=id=>(document.getElementById(id)?.value||'').trim();
+  const shown=id=>{const t=document.getElementById(id)?.textContent.trim();return t&&t!=='—'?t:'';};
+  const missing='<span class="rv-empty">Not given</span>';
+  const row=(label,value,cls='')=>`<div class="rv-row"><span class="rv-label">${label}</span><span class="rv-val${cls}">${value||missing}</span></div>`;
+  const section=(title,step,body)=>`<section class="rv-section"><div class="rv-head"><h2 class="rv-title">${title}</h2>`
+    +`<button type="button" class="rv-edit" onclick="goStep(${step})" aria-label="Edit ${title.toLowerCase()}">Edit</button></div>${body}</section>`;
+
+  const dates=S.tripType==='annual'
+    ?(S.annualStart&&S.annualEnd?`${fmtRange(S.annualStart,S.annualEnd)} (12 months)`:'')
+    :(S.dateFrom&&S.dateTo?`${fmtRange(S.dateFrom,S.dateTo)} (${S.days} day${S.days!==1?'s':''})`:'');
+  const cover=(S.tripType==='annual'?'Annual':'Single trip')+' · '+(S.policyType==='family'?'Family':S.adults>=2?'Group':'Individual');
+  const flights=collectFlights().map(f=>[f.departureFlightNumber,f.departureDate].filter(Boolean).join(' · '));
+  const trip=row('Destination',esc(AREA_REVIEW[S.area]||''))+row('Dates',esc(dates))+row('Cover',esc(cover))
+    +row('Travellers',esc(paxStr()))+(flights.length?row('Flights',flights.map(esc).join('<br>')):'');
+
+  const nominees=collectNominees();
+  const people=travellerIds().map((id,ti)=>{
+    const sel=document.getElementById(`country-${id}`);
+    const isMY=!sel||sel.value==='MY';
+    const idNo=val(`nric-${id}`);
+    // Each part stays on one line, so a wrap never splits a date or a number
+    const meta=[
+      idNo?(isMY?`NRIC ${idNo}`:`Passport ${idNo} (${sel.options[sel.selectedIndex].text})`):'',
+      shown(`dob-${id}`),shown(`gender-${id}`)
+    ].filter(Boolean).map(t=>`<span class="nw">${esc(t)}</span>`).join(' · ');
+    const noms=nominees.filter(n=>n.travellerIndex===ti)
+      .map(n=>n.name+(n.relationship?`, ${n.relationship.toLowerCase()}`:'')+(n.share?`, ${n.share}%`:''));
+    const name=val(`name-${id}`);
+    return `<div class="rv-person"><div class="rv-person-name">${name?esc(name):missing}</div>`
+      +`<div class="rv-person-meta">${meta||missing}</div>`
+      +(noms.length?`<div class="rv-person-meta">Nominee: ${esc(noms.join('; '))}</div>`:'')+`</div>`;
+  }).join('');
+
+  const stacked=(label,value)=>row(label,value).replace('class="rv-row"','class="rv-row rv-stack"');
+  const contact=stacked('Email',esc(val('emailInput')))+stacked('Mobile',esc(val('phoneInput')))
+    +stacked('Address',esc(val('addressInput')))+stacked('Occupation',esc(val('occInput')));
+
+  const money=x=>x<0?`−RM ${Math.abs(x).toFixed(2)}`:`RM ${x.toFixed(2)}`;
+  const price=priceBreakdown().map(it=>row(esc(it.label),
+      it.label==='Stamp Duty'&&it.value===0?'Waived (under RM150)':money(it.value),' rv-money'+(it.value<0?' rv-saving':''))).join('')
+    +`<div class="rv-total"><span class="rv-total-label">Total payable</span><span class="rv-total-amount">RM ${(S.totals[S.plan]||0).toFixed(2)}</span></div>`;
+
+  document.getElementById('reviewCard').innerHTML=
+    section('Trip',1,trip)+section('Travellers',3,people)+section('Contact',3,contact)+section(planLabel(),2,price);
   document.getElementById('pillAmount').textContent='RM '+(S.totals[S.plan]||0).toFixed(2);
   document.getElementById('pillPlan').textContent=planLabel();
   updateSubmitState();
+}
+
+// "10–17 Feb 2027", "28 Feb – 3 Mar 2027", or both dates in full across a new year
+function fmtRange(a,b){
+  const A=new Date(a+'T00:00:00'),B=new Date(b+'T00:00:00');
+  if(A.getFullYear()!==B.getFullYear())return `${fmtDate(a)} – ${fmtDate(b)}`;
+  const mon=d=>d.toLocaleDateString('en-GB',{month:'short'});
+  if(A.getMonth()===B.getMonth())return `${A.getDate()}–${B.getDate()} ${mon(B)} ${B.getFullYear()}`;
+  return `${A.getDate()} ${mon(A)} – ${B.getDate()} ${mon(B)} ${B.getFullYear()}`;
 }
 
 function fmtDate(s){
@@ -2469,12 +2581,7 @@ async function doSubmit(){
     },
     quote:{
       total:S.totals[S.plan],
-      items:[
-        {label:`${planLabel()} · ${paxStr()}`,value:S.premiums[S.plan]},
-        ...(S.policyType!=='family'&&S.adults>=2?[{label:'5% Group Discount',value:-Math.round(S.premiums[S.plan]/0.95*0.05*100)/100}]:[]),
-        ...(S.area==='D'?[{label:'8% Service Tax',value:Math.round(S.premiums[S.plan]*0.08*100)/100}]:[]),
-        {label:'Stamp Duty',value:stampDutyAmount(S.premiums[S.plan],S.area==='D')}
-      ]
+      items:priceBreakdown()
     },
     paymentMethod:S.payMethod,
     insuredTravellers:travellers,
@@ -2672,7 +2779,7 @@ function restoreDraft(d){
     onDate();
   }
   S.plan=s.plan||'essential';
-  S.payMethod=s.payMethod||'duitnow';
+  S.payMethod=s.payMethod||S.payMethod;
   calcPremium();
 
   const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v;};
