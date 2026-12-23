@@ -327,6 +327,42 @@ body{
 .plan-price-note{font-size:.7rem;color:var(--text-2);margin:.25rem 0 .9rem}
 .plan-feats{list-style:none;text-align:left;font-size:.8rem;color:var(--text-2);line-height:1.6}
 .plan-feats li{padding:2px 0;display:flex;align-items:flex-start;gap:.35rem;line-height:1.4}
+/* ── Plan switch: every tier's price on one row, then the chosen tier in full ── */
+.plan-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:1.1rem 0 .9rem;background:var(--surface-2);border-radius:calc(var(--r-sm) + 4px)}
+.plan-seg{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;
+  min-height:66px;padding:.75rem .3rem .6rem;border:none;border-radius:var(--r-sm);background:transparent;
+  color:var(--text);font-family:inherit;cursor:pointer;transition:background-color var(--ease),box-shadow var(--ease);
+}
+.plan-seg.sel{background:var(--surface);box-shadow:0 1px 3px rgba(22,24,29,.14)}
+.plan-seg:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg-name{font-size:.78rem;font-weight:600;color:var(--text-2)}
+.plan-seg.sel .seg-name{color:var(--text)}
+.seg-price{font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.plan-seg.sel .seg-price{color:var(--gold)}
+.seg-badge{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:20px;
+  background:var(--accent-fill);color:#fff;font-size:.58rem;font-weight:700;white-space:nowrap;
+}
+.plan-detail{background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card);border-radius:var(--r);padding:1.2rem 1.2rem 1.1rem;margin-bottom:1.2rem}
+.pd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:.85rem}
+.pd-name{font-family:var(--font-display);font-size:1.2rem;font-weight:650;color:var(--text);letter-spacing:-.01em}
+.pd-note{font-size:.74rem;color:var(--text-2);margin-top:.2rem;line-height:1.4}
+.pd-price{font-family:var(--font-display);font-size:1.45rem;font-weight:700;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.1}
+.plan-detail .plan-reco-note{margin:-.35rem 0 .8rem;font-size:.8rem}
+.plan-detail .plan-feats{font-size:.88rem}
+.pd-step{margin-top:1rem;padding:.9rem 1rem;border-radius:var(--r-sm);background:var(--surface-2)}
+.pd-step-head{display:flex;justify-content:space-between;gap:.5rem;font-size:.9rem;font-weight:650;color:var(--text)}
+.pd-step-head span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pd-step-sub{font-size:.8rem;color:var(--text-2);margin-top:.15rem}
+.pd-step ul{list-style:none;margin:.45rem 0 .75rem;padding:0;font-size:.85rem;color:var(--text-2);line-height:1.5}
+.pd-step li{display:flex;gap:.45rem}
+.pd-mark{width:.8rem;flex-shrink:0;color:var(--text);font-weight:700;text-align:center}
+.pd-step-btn{
+  min-height:44px;padding:0 1.1rem;border:none;border-radius:999px;cursor:pointer;background:var(--surface);
+  box-shadow:inset 0 0 0 1.5px var(--border-light);color:var(--text);font-family:inherit;font-size:.85rem;font-weight:600;
+}
+.pd-step-btn:hover{background:var(--bg)}
 .fy{color:var(--green);flex-shrink:0;margin-top:1px}
 .fn{color:var(--text-3);flex-shrink:0;margin-top:1px}
 
@@ -712,6 +748,24 @@ body{
 .success-info.doc b{color:var(--accent)}
 .success-info.sos{background:var(--indigo-dim);border:none;color:var(--text-2)}
 .success-info.sos b{color:var(--indigo)}
+.success-info a[href^="tel:"]{color:inherit;font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
+.success-save{
+  display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:.75rem;border-radius:999px;
+  background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--border-light);color:var(--text);font-size:.85rem;font-weight:600;text-decoration:none;
+}
+/* A receipt of what was sent, with the reference Henry sees in his email */
+.success-summary{max-width:420px;margin:0 auto 1.75rem;text-align:left;background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card);border-radius:var(--r);padding:.2rem 1.1rem}
+.success-summary:empty{display:none}
+.ss-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:48px;padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.ss-row:last-child{border-bottom:none}
+.ss-label{color:var(--text-2);flex-shrink:0}
+.ss-val{color:var(--text);font-weight:600;text-align:right;line-height:1.4}
+.ss-ref{display:flex;align-items:center;gap:.6rem}
+.ss-ref .ss-val{font-size:1.05rem;letter-spacing:.03em;white-space:nowrap}
+/* The reference gets its own line, so it and its Copy button fit the narrowest phones */
+.ss-row.ss-stack{flex-direction:column;align-items:stretch;gap:.15rem;padding:.75rem 0}
+.ss-stack .ss-ref{justify-content:space-between}
+.success-wa-note{font-size:.8rem;color:var(--text-2);margin:.65rem 0 2rem}
 
 /* ── Resume saved application ── */
 .resume-card{background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card);border-radius:var(--r);padding:1.3rem 1.4rem 1rem;margin-bottom:1.75rem}
@@ -847,18 +901,81 @@ body{
     <p class="panel-sub">Destination, dates, and who's travelling. Premium calculates as you go.</p>
   </div>
 
-  <!-- Trip type -->
+  <!-- Coverage Area: pick countries (chips or search) and the area is chosen for you -->
   <div class="field">
-    <label class="label">Trip Duration</label>
+    <label class="label" for="destSearch">Where are you going? <span class="req">*</span></label>
+    <div class="dest-chips" id="destChips" role="group" aria-label="Popular destinations"></div>
+    <input type="text" class="input" id="destSearch" list="destList" placeholder="Search another country" autocomplete="off" enterkeyhint="done">
+    <datalist id="destList"></datalist>
+    <div class="dest-result" id="destResult" aria-live="polite"></div>
+    <!-- Folded away once the countries decide the area; "Change area" opens it again -->
+    <div id="areaPicker">
+    <div class="label area-label">Coverage area</div>
+    <div class="area-grid" id="areaGrid" role="radiogroup" aria-label="Coverage area">
+      <div class="area-opt" data-area="D" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('D',this)" onkeydown="onOptKey(event)">
+        <div class="area-opt-head"><span class="area-pill a-D">Domestic</span></div>
+        <span class="area-opt-desc">Within Malaysia.</span>
+      </div>
+      <div class="area-opt" data-area="1" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('1',this)" onkeydown="onOptKey(event)">
+        <div class="area-opt-head"><span class="area-pill a-1">Area 1</span></div>
+        <span class="area-opt-desc">Australia, Bangladesh, Brunei, Cambodia, China, Hong Kong, India, Indonesia, Japan, Korea, Laos, Macau, Maldives, Mongolia, Myanmar, New Zealand, Pakistan, Philippines, Singapore, Sri Lanka, Taiwan, Thailand and Vietnam.</span>
+      </div>
+      <div class="area-opt" data-area="2" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('2',this)" onkeydown="onOptKey(event)">
+        <div class="area-opt-head"><span class="area-pill a-2">Area 2</span></div>
+        <span class="area-opt-desc">Worldwide excluding Malaysia, USA, Canada, Nepal and Tibet.</span>
+      </div>
+      <div class="area-opt" data-area="3" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('3',this)" onkeydown="onOptKey(event)">
+        <div class="area-opt-head"><span class="area-pill a-3">Area 3</span></div>
+        <span class="area-opt-desc">Worldwide, except Malaysia. Includes USA, Canada, Nepal and Tibet.</span>
+      </div>
+    </div>
+    <div class="hint">Pick the area that covers your destination. Not sure? <a href="https://wa.me/60126123540" target="_blank" rel="noopener" style="color:var(--accent)">WhatsApp Henry</a>.</div>
+    </div>
+  </div>
+
+  <!-- When: single trip or annual, then dates -->
+  <div class="field">
+    <label class="label">When are you travelling?</label>
     <div class="toggle-group">
       <button class="tgl-btn active" onclick="setTripType('single',this)">Single Trip</button>
       <button class="tgl-btn" onclick="setTripType('annual',this)">Annual</button>
     </div>
   </div>
 
-  <!-- Policy type -->
+  <!-- Dates -->
+  <div class="field" id="dateSection">
+    <label class="label">Travel Dates <span class="req">*</span></label>
+    <div class="two-col">
+      <div>
+        <label class="label" for="dateFrom">Departure</label>
+        <input type="date" class="af-input" id="dateFrom" onchange="onDate()">
+      </div>
+      <div>
+        <label class="label" for="dateTo">Return</label>
+        <input type="date" class="af-input" id="dateTo" onchange="onDate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Annual date section -->
+  <div class="field" id="annualDateSection" style="display:none">
+    <label class="label">Policy Period <span class="req">*</span></label>
+    <div class="two-col">
+      <div>
+        <label class="label" for="annualStart">Start Date</label>
+        <input type="date" class="af-input" id="annualStart" onchange="onAnnualStart()">
+      </div>
+      <div>
+        <label class="label">End Date</label>
+        <div class="af-field" id="annualEnd">—</div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:.5rem">Covers unlimited trips within 12 months, up to 90 days per trip.</div>
+  </div>
+
+  <!-- Who: policy type, then how many people -->
   <div class="field">
-    <label class="label">Policy For</label>
+    <label class="label">Who's travelling?</label>
     <div class="toggle-group">
       <button class="tgl-btn active" onclick="setPolicyType('individual',this)">Individual / Group</button>
       <button class="tgl-btn" onclick="setPolicyType('family',this)">Family</button>
@@ -901,69 +1018,6 @@ body{
         <button type="button" class="stp-btn" onclick="adj('children',1)" aria-label="One child more">+</button>
       </div>
     </div>
-  </div>
-
-  <!-- Coverage Area: pick countries (chips or search) and the area is chosen for you -->
-  <div class="field">
-    <label class="label" for="destSearch">Where are you going? <span class="req">*</span></label>
-    <div class="dest-chips" id="destChips" role="group" aria-label="Popular destinations"></div>
-    <input type="text" class="input" id="destSearch" list="destList" placeholder="Search another country" autocomplete="off" enterkeyhint="done">
-    <datalist id="destList"></datalist>
-    <div class="dest-result" id="destResult" aria-live="polite"></div>
-    <!-- Folded away once the countries decide the area; "Change area" opens it again -->
-    <div id="areaPicker">
-    <div class="label area-label">Coverage area</div>
-    <div class="area-grid" id="areaGrid" role="radiogroup" aria-label="Coverage area">
-      <div class="area-opt" data-area="D" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('D',this)" onkeydown="onOptKey(event)">
-        <div class="area-opt-head"><span class="area-pill a-D">Domestic</span></div>
-        <span class="area-opt-desc">Within Malaysia.</span>
-      </div>
-      <div class="area-opt" data-area="1" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('1',this)" onkeydown="onOptKey(event)">
-        <div class="area-opt-head"><span class="area-pill a-1">Area 1</span></div>
-        <span class="area-opt-desc">Australia, Bangladesh, Brunei, Cambodia, China, Hong Kong, India, Indonesia, Japan, Korea, Laos, Macau, Maldives, Mongolia, Myanmar, New Zealand, Pakistan, Philippines, Singapore, Sri Lanka, Taiwan, Thailand and Vietnam.</span>
-      </div>
-      <div class="area-opt" data-area="2" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('2',this)" onkeydown="onOptKey(event)">
-        <div class="area-opt-head"><span class="area-pill a-2">Area 2</span></div>
-        <span class="area-opt-desc">Worldwide excluding Malaysia, USA, Canada, Nepal and Tibet.</span>
-      </div>
-      <div class="area-opt" data-area="3" role="radio" aria-checked="false" tabindex="0" onclick="pickArea('3',this)" onkeydown="onOptKey(event)">
-        <div class="area-opt-head"><span class="area-pill a-3">Area 3</span></div>
-        <span class="area-opt-desc">Worldwide, except Malaysia. Includes USA, Canada, Nepal and Tibet.</span>
-      </div>
-    </div>
-    <div class="hint">Pick the area that covers your destination. Not sure? <a href="https://wa.me/60126123540" target="_blank" rel="noopener" style="color:var(--accent)">WhatsApp Henry</a>.</div>
-    </div>
-  </div>
-
-  <!-- Dates -->
-  <div class="field" id="dateSection">
-    <label class="label">Travel Dates <span class="req">*</span></label>
-    <div class="two-col">
-      <div>
-        <label class="label" for="dateFrom">Departure</label>
-        <input type="date" class="af-input" id="dateFrom" onchange="onDate()">
-      </div>
-      <div>
-        <label class="label" for="dateTo">Return</label>
-        <input type="date" class="af-input" id="dateTo" onchange="onDate()">
-      </div>
-    </div>
-  </div>
-
-  <!-- Annual date section -->
-  <div class="field" id="annualDateSection" style="display:none">
-    <label class="label">Policy Period <span class="req">*</span></label>
-    <div class="two-col">
-      <div>
-        <label class="label" for="annualStart">Start Date</label>
-        <input type="date" class="af-input" id="annualStart" onchange="onAnnualStart()">
-      </div>
-      <div>
-        <label class="label">End Date</label>
-        <div class="af-field" id="annualEnd">—</div>
-      </div>
-    </div>
-    <div class="hint" style="margin-top:.5rem">Covers unlimited trips within 12 months, up to 90 days per trip.</div>
   </div>
 
   <!-- Premium preview -->
@@ -1169,21 +1223,26 @@ body{
   <h2 class="success-title">Application Submitted</h2>
   <p class="success-sub">Henry will review your details and follow up shortly. Your cover note will be sent once your payment has been received and confirmed, usually within 2 working hours. Cover only begins once payment is received, so please avoid non-refundable bookings until you've received your cover note.</p>
 
+  <!-- What they applied for, with the reference Henry sees in his email -->
+  <div class="success-summary" id="successSummary"></div>
+
+  <a href="https://wa.me/60126123540" class="success-wa" id="successWa" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.535 4.07 1.475 5.793L0 24l6.348-1.453A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.791 9.791 0 01-5.013-1.373l-.36-.213-3.727.853.876-3.618-.234-.371A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
+    WhatsApp Henry
+  </a>
+  <p class="success-wa-note">Opens WhatsApp with your reference and trip filled in.</p>
+
+  <div class="success-info sos">
+    <b><svg class="info-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.2c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1l-2.2 2.2z"/></svg>24-Hour Travel Assistance (emergencies overseas)</b>
+    <a href="tel:+60376283877">+603 7628 3877</a>. Call <strong>before</strong> hospital admission or medical evacuation to arrange cashless approval; failure to call in advance may invalidate that part of your claim.<br>
+    General Customer Service: <a href="tel:1800880812">1800 88 0812</a>
+    <a class="success-save" href="/assets/tokio-marine-assistance.vcf">Save both numbers to contacts</a>
+  </div>
+
   <div class="success-info doc">
     <b><svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 3.2h6v1.6a1 1 0 01-1 1h-4a1 1 0 01-1-1V3.2z" fill="currentColor" stroke="none"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4.5"/></svg>Keep these for a smooth claim</b>
     Original receipts, medical reports/certificates, boarding passes, and any police or authority reports. Insurers require the originals for most claims, so keep them safe throughout your trip.
   </div>
-
-  <div class="success-info sos">
-    <b><svg class="info-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.2c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1l-2.2 2.2z"/></svg>24-Hour Travel Assistance (emergencies overseas)</b>
-    +603 7628 3877. Call <strong>before</strong> hospital admission or medical evacuation to arrange cashless approval; failure to call in advance may invalidate that part of your claim.<br>
-    General Customer Service: 1800 88 0812
-  </div>
-
-  <a href="https://wa.me/60126123540" class="success-wa" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.535 4.07 1.475 5.793L0 24l6.348-1.453A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.791 9.791 0 01-5.013-1.373l-.36-.213-3.727.853.876-3.618-.234-.371A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
-    WhatsApp Henry
-  </a>
 </div>
 
 <footer class="site-footer">
@@ -1766,12 +1825,16 @@ function planLabel(){
   return S.area==='D'?'Domestic Plan':cap(S.plan)+' Plan';
 }
 
-function renderPlans(){
+// Plans show the all-in price (the same number as the price bar and the total payable),
+// with what it includes underneath.
+function planPriceNote(key){
   const groupEligible = S.policyType !== 'family' && S.adults >= 2;
-  // Cards show the all-in price (the same number as the price bar and the total payable),
-  // with what it includes underneath.
-  const priceNote = key => [paxStr(), groupEligible ? '5% group discount' : '', taxInclNote(S.premiums[key], S.area === 'D')]
+  return [paxStr(), groupEligible ? '5% group discount' : '', taxInclNote(S.premiums[key], S.area === 'D')]
     .filter(Boolean).join(' · ');
+}
+
+function renderPlans(){
+  const priceNote = planPriceNote;
 
   if(S.area==='D'){
     document.getElementById('planSubnote').textContent='Domestic trips are covered by a single plan — no tiers to pick between.';
@@ -1793,29 +1856,74 @@ function renderPlans(){
     return;
   }
 
-  document.getElementById('plansGrid').className='plans-grid';
+  document.getElementById('plansGrid').className='plan-switcher';
   document.getElementById('tierNotes').style.display='';
   const reco=recommendPlan();
   document.getElementById('planSubnote').textContent=reco
     ?`Prices shown are calculated for your specific trip. We'd recommend ${cap(reco.key)} for this one.`
     :'Prices shown are calculated for your specific trip.';
-  document.getElementById('plansGrid').innerHTML=PLAN_META.map(p=>`
-    <div class="plan-card${S.plan===p.key?' sel':''}" role="radio" aria-checked="${S.plan===p.key}" tabindex="0" onclick="selPlan('${p.key}',this)" onkeydown="onOptKey(event)">
-      ${reco&&reco.key===p.key?`<div class="plan-badge b-pop">Recommended</div>`:''}
-      <div class="plan-name">${p.name}</div>
-      <div class="plan-price">RM ${S.totals[p.key]>0?S.totals[p.key].toFixed(2):'—'}</div>
-      <div class="plan-price-note">${priceNote(p.key)}</div>
-      ${reco&&reco.key===p.key?`<div class="plan-reco-note">${reco.reason}</div>`:''}
-      <ul class="plan-feats">
-        ${p.feats.map(f=>{
-          const yes=!f.startsWith('No ');
-          const txt=yes?f:f.replace('No ','');
-          return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${txt}</li>`;
-        }).join('')}
-      </ul>
-      ${familyNote(p.feats)}
-    </div>`).join('');
+  // A switch with every tier's price, then one card for the chosen tier, so a phone shows
+  // the whole choice on one screen instead of three tall cards
+  document.getElementById('plansGrid').innerHTML=`
+    <div class="plan-switch" role="radiogroup" aria-label="Plan">${PLAN_META.map(p=>`
+      <button type="button" class="plan-seg${S.plan===p.key?' sel':''}" role="radio" aria-checked="${S.plan===p.key}" data-plan="${p.key}" onclick="selPlan('${p.key}')">
+        ${reco&&reco.key===p.key?'<span class="seg-badge">Recommended</span>':''}
+        <span class="seg-name">${p.name}</span>
+        <span class="seg-price">RM ${S.totals[p.key]>0?S.totals[p.key].toFixed(2):'—'}</span>
+      </button>`).join('')}
+    </div>
+    <div class="plan-detail" id="planDetail" aria-live="polite"></div>`;
+  renderPlanDetail(priceNote,reco);
   updateCfarNote();
+}
+
+// The chosen tier in full, plus what moving one tier up adds (or, from the top tier,
+// what stepping down saves and gives up), worked out from the feature lists
+function renderPlanDetail(priceNote,reco){
+  const box=document.getElementById('planDetail');
+  if(!box)return;
+  const i=PLAN_META.findIndex(p=>p.key===S.plan),p=PLAN_META[i];
+  const feats=p.feats.map(f=>{
+    const yes=!f.startsWith('No ');
+    return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${yes?f:f.replace('No ','')}</li>`;
+  }).join('');
+  const other=PLAN_META[i<PLAN_META.length-1?i+1:i-1];
+  const up=PLAN_META.indexOf(other)>i;
+  const [lo,hi]=up?[p,other]:[other,p];
+  const diff=S.totals[hi.key]-S.totals[lo.key];
+  const changes=tierDiff(lo.feats,hi.feats);
+  const step=diff>0&&changes.length?`
+    <div class="pd-step">
+      <div class="pd-step-head"><span>${up?`Step up to ${other.name}`:`Save with ${other.name}`}</span><span>${up?'+':'−'}RM ${diff.toFixed(2)}</span></div>
+      ${up?'':'<div class="pd-step-sub">Costs less, but without:</div>'}
+      <ul>${changes.map(c=>`<li><span class="pd-mark">${up?'+':'−'}</span>${c}</li>`).join('')}</ul>
+      <button type="button" class="pd-step-btn" onclick="selPlan('${other.key}')">Switch to ${other.name}</button>
+    </div>`:'';
+  box.innerHTML=`
+    <div class="pd-head">
+      <div><div class="pd-name">${p.name}</div><div class="pd-note">${priceNote(p.key)}</div></div>
+      <div class="pd-price">RM ${S.totals[p.key]>0?S.totals[p.key].toFixed(2):'—'}</div>
+    </div>
+    ${reco&&reco.key===p.key?`<div class="plan-reco-note">${reco.reason}</div>`:''}
+    <ul class="plan-feats">${feats}</ul>
+    ${familyNote(p.feats)}
+    ${step}`;
+}
+
+// What the higher tier adds over the lower one: new benefits first, then higher limits
+function tierDiff(lower,higher){
+  const nice=t=>t.replace(/ included$/,'').split(' ').map((w,k)=>k===0||/^(RM|CFAR)/.test(w)?w:w.toLowerCase()).join(' ');
+  const amount=/^(RM[\d.]+[kM]) (.+)$/;
+  const added=[],raised=[];
+  higher.forEach((f,k)=>{
+    const g=lower[k];
+    if(f===g||f.startsWith('No '))return;
+    if(g.startsWith('No ')){added.push(nice(f));return;}
+    const a=g.match(amount),b=f.match(amount);
+    if(a&&b)raised.push(`${nice(b[2])} ${a[1]} → ${b[1]}`);
+  });
+  raised.sort((x,y)=>/^Medical/.test(y)-/^Medical/.test(x)); // medical matters most abroad
+  return added.concat(raised);
 }
 
 // Family plan: the whole family can claim up to 3× each individual limit (Explorer FAQ),
@@ -1837,10 +1945,16 @@ function updateCfarNote(){
   if(note)note.style.display=S.plan==='deluxe'?'block':'none';
 }
 
-function selPlan(plan,el){
+function selPlan(plan){
+  const fromStep=document.activeElement?.classList.contains('pd-step-btn');
   S.plan=plan;
-  document.querySelectorAll('.plan-card').forEach(c=>{c.classList.remove('sel');c.setAttribute('aria-checked','false');});
-  el.classList.add('sel');el.setAttribute('aria-checked','true');
+  document.querySelectorAll('.plan-seg').forEach(b=>{
+    const on=b.dataset.plan===plan;
+    b.classList.toggle('sel',on);b.setAttribute('aria-checked',String(on));
+  });
+  renderPlanDetail(planPriceNote,recommendPlan());
+  // "Switch to …" is replaced as the card redraws, so keep keyboard focus on the switch
+  if(fromStep)document.querySelector(`.plan-seg[data-plan="${plan}"]`)?.focus({preventScroll:true});
   updateNav();
   updateCfarNote();
 }
@@ -2965,6 +3079,7 @@ async function doSubmit(){
       return;
     }
     // Success
+    showSuccess(data.ref);
     clearDraft(true);
     document.getElementById('step-4').classList.remove('active');
     document.querySelector('.nav-wrap').style.display='none';
@@ -2979,6 +3094,37 @@ async function doSubmit(){
     wizardTurnstileToken='';
     updateSubmitState();
   }
+}
+
+// ═══════════ SUCCESS ═══════════
+// A receipt of what was sent, with the reference from the server, and a WhatsApp message
+// to Henry with the same details filled in, so the conversation starts with context.
+const PAY_NAME={duitnow:'DuitNow QR',tng:"Touch 'n Go",bank:'bank transfer'};
+function showSuccess(ref){
+  const dests=S.destinations.filter(p=>p!=='Malaysia');
+  const where=dests.length?dests.join(', '):S.area==='D'?'Within Malaysia':(AREA_NAME[S.area]||'');
+  const when=S.tripType==='annual'
+    ?(S.annualStart&&S.annualEnd?fmtRange(S.annualStart,S.annualEnd):'')
+    :(S.dateFrom&&S.dateTo?fmtRange(S.dateFrom,S.dateTo):'');
+  const total=`RM ${(S.totals[S.plan]||0).toFixed(2)}`;
+  const pay=PAY_NAME[S.payMethod]||'';
+  const row=(label,inner,cls='')=>`<div class="ss-row${cls}"><span class="ss-label">${label}</span>${inner}</div>`;
+  const val=t=>`<span class="ss-val">${esc(t)}</span>`;
+  document.getElementById('successSummary').innerHTML=
+    (ref?row('Reference',`<span class="ss-ref">${val(ref)}<button type="button" class="pf-copy" onclick="copyPayNumber('${esc(ref)}',this)" aria-label="Copy reference">Copy</button></span>`,' ss-stack'):'')
+    +row('Plan',val(`${planLabel()} · ${total}`))
+    +row('Trip',`<span class="ss-val">${esc(where)}${where&&when?' · ':''}${when?`<span class="nw">${esc(when)}</span>`:''}</span>`)
+    +row('Travellers',val(paxStr()))
+    +(pay?row('Paid by',val(cap(pay))):'');
+  const name=(document.getElementById(`name-${travellerIds()[0]}`)?.value||'').trim();
+  const msg=[
+    "Hi Henry, I've just applied for Tokio Marine Explorer travel insurance.",
+    ref&&`Reference: ${ref}`,
+    name&&`Name: ${name}`,
+    `Trip: ${[where,when].filter(Boolean).join(', ')}`,
+    `Plan: ${planLabel()}, ${total}${pay?`, paid by ${pay}`:''}`,
+  ].filter(Boolean).join('\n');
+  document.getElementById('successWa').href=`https://wa.me/60126123540?text=${encodeURIComponent(msg)}`;
 }
 
 // ═══════════ SUBMIT READINESS ═══════════

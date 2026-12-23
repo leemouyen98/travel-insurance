@@ -21,6 +21,16 @@ function json(data: unknown, status = 200) {
   });
 }
 
+// A short reference shown to the client on the success screen and to Henry in the email
+// subject, so a WhatsApp message or a bank transfer can be matched to its application.
+// Today's date in Malaysia time, then 4 characters that can't be misread (no 0/O or 1/I/L).
+function makeRef(now = new Date()) {
+  const ymd = new Date(now.getTime() + 8 * 3600 * 1000).toISOString().slice(2, 10).replace(/-/g, "");
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const code = [...crypto.getRandomValues(new Uint8Array(4))].map(b => alphabet[b % alphabet.length]).join("");
+  return `TM-${ymd}-${code}`;
+}
+
 // Matches the "Max 5MB" / "JPG, PNG or PDF" hint shown in the upload widget on both
 // frontends — enforced here too, since a direct POST can otherwise skip the browser check.
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
@@ -305,12 +315,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
     const hasSlip = attachments.length > 0;
     const totalPax = travellersRaw.length;
+    const ref = makeRef();
     const planLabel = fmt(PLAN_LABELS, payload.product.selectedPlan);
     const totalFormatted = `RM ${Number(payload.quote.total).toFixed(2)}`;
 
     // ── Trip ───────────────────────────────────────────────────────────────
     const isAnnual = payload.product.insuranceType === "annual";
     const tripRows = [
+      row("Reference",     ref),
       row("Trip Type",     fmt(INSURANCE_TYPE_LABELS, payload.product.insuranceType)),
       row("Policy Type",   fmt(POLICY_TYPE_LABELS, payload.product.policyType)),
       row("Coverage Area", fmt(COVERAGE_AREA_LABELS, payload.product.coverageArea)),
@@ -488,11 +500,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       </tr>
     `;
 
-    const html = emailWrapper(`New Application — ${planLabel}`, emailBody);
+    const html = emailWrapper(`New Application ${ref} — ${planLabel}`, emailBody);
 
     const subject = [
       source === "chat" ? "[Chat]" : "",
       "TM Explorer",
+      ref,
       payload.proposer.name || "Client",
       planLabel,
       totalFormatted,
@@ -527,7 +540,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return json({ error: `Email delivery failed: ${errorText}` }, 502);
     }
 
-    return json({ ok: true });
+    return json({ ok: true, ref });
 
   } catch (error) {
     return json(
