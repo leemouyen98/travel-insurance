@@ -1,7 +1,7 @@
 // functions/api/step.ts
 // Counts how many visits reach each step of the form, so we can see where people stop.
 // Stores only a daily count per step and device type: no names, no IP addresses, no cookies.
-// The page reports each step at most once per browser tab (countStep in index.html).
+// The page reports each step at most once per browser tab (countStep in public/index.html).
 //
 // To see the numbers: Cloudflare dashboard → Storage & databases → D1 → travel-insurance-stats → Console
 //   SELECT step, SUM(visits) AS visits FROM step_visits

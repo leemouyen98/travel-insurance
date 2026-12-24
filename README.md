@@ -4,10 +4,18 @@ Static Cloudflare Pages site for Henry Lee's Tokio Marine Explorer clients. The 
 
 ## Structure
 
-- `index.html`: the entire client-facing app — markup, styles, and quote/form logic all live inline in this one file. It is fully self-contained; nothing under `assets/` is loaded by the page.
-- `assets/explorer.jpg`, `assets/Explorer.pdf`: hero image and the product brochure linked from the page.
+Only `public/` is published as the website (`pages_build_output_dir` in `wrangler.toml`). Everything else at the project root is project files and is never served. To serve a new file, put it in `public/`.
+
+- `public/index.html`: the entire client-facing app — markup, styles, and quote/form logic all live inline in this one file.
+- `public/faq.html`: the plans & FAQ page, styled by `public/assets/page.css`.
+- `public/404.html`: the "not found" page for any unknown address.
+- `public/_redirects`: sends retired `/chat` links to `/`, and serves the form at each step's address (`/plan`, `/details`, `/payment`, `/done`).
+- `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`: for search engines and AI assistants.
+- `public/assets/`: images, the Explorer brochure and FAQ PDFs, and the Tokio Marine Assistance contact card linked from the pages.
+- `public/favicon.svg`, `public/apple-touch-icon.png`, `public/duitnow-qr.png`: icons and the DuitNow payment QR.
 - `functions/api/submit.ts`: Cloudflare Pages Function that forwards submissions to Resend (emails Henry only — clients get no confirmation email, only the in-page summary and success screen).
-- `wrangler.toml`: Cloudflare Pages local/dev configuration.
+- `functions/api/step.ts`: counts how many visits reach each step of the form (D1 binding `STATS`). Pages Functions must stay in `functions/` at the project root, not inside `public/`.
+- `wrangler.toml`: Cloudflare Pages configuration: build output directory and D1 binding.
 - `package.json`: local dev and typecheck scripts.
 - `.dev.vars.example`: local environment variable template.
 
@@ -48,7 +56,7 @@ Example:
 2. Create a Cloudflare Pages project from the repo.
 3. Framework preset: `None`
 4. Build command: leave empty
-5. Build output directory: `.`
+5. Build output directory: `public` (`wrangler.toml` sets this too)
 6. Root directory: leave empty
 7. Add the environment variables above.
 8. Redeploy.
@@ -73,7 +81,7 @@ Wrangler will serve the static site and the `functions/` endpoint together.
 If you only want the frontend, any static server also works:
 
 ```bash
-python3 -m http.server 8788
+python3 -m http.server 8788 --directory public
 ```
 
 Then open [http://localhost:8788](http://localhost:8788).
@@ -87,6 +95,6 @@ npm run check
 ## Notes
 
 - The live flow is a 4-step intake: `Trip`, `Plan`, `Details`, and `Pay`.
-- Everything — HTML, CSS, and JS — lives inline in `index.html`. There is no separate `app.js`/`app.css`/`i18n.js` build; if you're editing behavior or styling, edit `index.html` directly.
+- Everything — HTML, CSS, and JS — lives inline in `public/index.html`. There is no separate `app.js`/`app.css`/`i18n.js` build; if you're editing behavior or styling, edit `public/index.html` directly.
 - `functions/api/submit.ts` handles the Resend email delivery from Cloudflare Pages Functions.
 - Copy `.dev.vars.example` to `.dev.vars` for local development, but do not commit `.dev.vars`.

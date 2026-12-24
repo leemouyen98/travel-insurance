@@ -1,6 +1,8 @@
 name = "travel-insurance"
 compatibility_date = "2026-03-11"
-pages_build_output_dir = "."
+# Only public/ is published as the website. functions/ (the /api endpoints) stays at the
+# project root, where Pages looks for it; the rest of the root is project files, never served.
+pages_build_output_dir = "public"
 
 # Daily counts of how many visits reach each step of the form (no personal details).
 # Written by functions/api/step.ts.
