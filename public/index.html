@@ -478,6 +478,7 @@ body{
   display:flex;align-items:center;justify-content:space-between;
   padding:.8rem 1rem;cursor:pointer;background:var(--surface);
   transition:background var(--ease);
+  width:100%;border:none;font:inherit;color:inherit;text-align:left;
 }
 .acc-head:hover{background:var(--surface-2)}
 .acc-title{font-size:.86rem;font-weight:500;color:var(--text);display:flex;align-items:center;gap:.5rem}
@@ -510,7 +511,9 @@ body{
 .rv-person-meta{font-size:.85rem;color:var(--text-2);margin-top:.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rv-empty{color:var(--text-2);font-weight:400;font-style:italic}
 .rv-saving{color:var(--green)}
-.rv-money{white-space:nowrap}
+.rv-money{white-space:nowrap;flex-shrink:0}
+/* Price lines: a long label (plan · travellers · days) wraps so the amount always shows in full */
+.rv-price .rv-label{flex-shrink:1;min-width:0}
 /* Contact details are long (email, address): value goes under its label, full width */
 .rv-stack{flex-direction:column;gap:.1rem}
 .rv-stack .rv-val{text-align:left}
@@ -784,6 +787,8 @@ body{
 .fail-note{font-size:.8rem;color:var(--text-2);margin-top:.6rem;line-height:1.45}
 
 /* ── Inline field errors ── */
+.nom-form-note{font-size:.82rem;color:var(--text-2);line-height:1.5;margin:0 0 .8rem}
+.id-note{font-size:.85rem;color:var(--text);background:var(--accent-wash);border-radius:var(--r-sm);padding:.65rem .85rem;margin-top:.7rem;line-height:1.5}
 .field-err{
   font-size:.82rem;color:var(--red);margin-top:.5rem;line-height:1.45;
   display:flex;align-items:flex-start;gap:.4rem;animation:fadeUp .25s ease;
@@ -1016,10 +1021,10 @@ body{
 
   <!-- When: single trip or annual, then dates -->
   <div class="field">
-    <label class="label">When are you travelling?</label>
-    <div class="toggle-group">
-      <button class="tgl-btn active" onclick="setTripType('single',this)">Single Trip</button>
-      <button class="tgl-btn" onclick="setTripType('annual',this)">Annual</button>
+    <span class="label" id="tripTypeLabel">When are you travelling?</span>
+    <div class="toggle-group" role="group" aria-labelledby="tripTypeLabel">
+      <button type="button" class="tgl-btn active" aria-pressed="true" onclick="setTripType('single',this)">Single Trip</button>
+      <button type="button" class="tgl-btn" aria-pressed="false" onclick="setTripType('annual',this)">Annual</button>
     </div>
   </div>
 
@@ -1052,15 +1057,15 @@ body{
 
   <!-- Annual date section -->
   <div class="field" id="annualDateSection" style="display:none">
-    <label class="label">Policy Period <span class="req">*</span></label>
+    <span class="label">Policy Period <span class="req">*</span></span>
     <div class="two-col">
       <div>
         <label class="label" for="annualStart">Start Date</label>
         <input type="date" class="af-input" id="annualStart" onchange="onAnnualStart()">
       </div>
       <div>
-        <label class="label">End Date</label>
-        <div class="af-field" id="annualEnd">—</div>
+        <span class="label" id="annualEndLabel">End Date</span>
+        <div class="af-field" id="annualEnd" aria-labelledby="annualEndLabel">—</div>
       </div>
     </div>
     <div class="hint" style="margin-top:.5rem">Covers unlimited trips within 12 months, up to 90 days per trip.</div>
@@ -1068,10 +1073,10 @@ body{
 
   <!-- Who: policy type, then how many people -->
   <div class="field">
-    <label class="label">Who's travelling?</label>
-    <div class="toggle-group">
-      <button class="tgl-btn active" onclick="setPolicyType('individual',this)">Individual / Group</button>
-      <button class="tgl-btn" onclick="setPolicyType('family',this)">Family</button>
+    <span class="label" id="policyTypeLabel">Who's travelling?</span>
+    <div class="toggle-group" role="group" aria-labelledby="policyTypeLabel">
+      <button type="button" class="tgl-btn active" aria-pressed="true" onclick="setPolicyType('individual',this)">Individual / Group</button>
+      <button type="button" class="tgl-btn" aria-pressed="false" onclick="setPolicyType('family',this)">Family</button>
     </div>
     <div class="annual-note" id="familyNote">Family Plan covers 2 adults (parent/legal guardian, age 18–70) plus any number of legal or legally adopted children aged <strong>30 days–23 years</strong>. The whole family can claim up to <strong>3× each individual limit</strong> in total; each plan shows the family totals.</div>
   </div>
@@ -1163,6 +1168,7 @@ body{
   <div class="panel-heading">
     <h2 class="panel-title">Traveller details</h2>
     <p class="panel-sub" id="detailsSubnote">Fill in details for each traveller below.</p>
+    <p class="id-note" id="idNote" role="status" hidden>For your privacy, IC and passport numbers are not kept on this device. Please type them again.</p>
   </div>
 
   <!-- Traveller blocks -->
@@ -1192,11 +1198,11 @@ body{
   <!-- Optional fields -->
   <div style="margin-bottom:1rem">
     <div class="accordion" id="accFlight">
-      <div class="acc-head" onclick="togAcc('accFlight')">
-        <span class="acc-title"><svg class="acc-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L2 10.5l7.5 3L13 21l3-6.5L21 3z"/></svg>Flight Details <span class="opt-tag">Optional</span></span>
-        <span class="acc-arrow">▾</span>
-      </div>
-      <div class="acc-body">
+      <button type="button" class="acc-head" onclick="togAcc('accFlight')" aria-expanded="false" aria-controls="accFlightBody">
+        <span class="acc-title"><svg class="acc-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L2 10.5l7.5 3L13 21l3-6.5L21 3z"/></svg>Flight Details <span class="opt-tag">Optional</span></span>
+        <span class="acc-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body" id="accFlightBody">
         <div id="flightList"></div>
         <button type="button" class="btn-add-flight" onclick="addFlight()">+ Add Flight</button>
       </div>
@@ -1213,11 +1219,12 @@ body{
     </div>
 
     <div class="accordion" id="accNominee">
-      <div class="acc-head" onclick="togAcc('accNominee')">
-        <span class="acc-title"><svg class="acc-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20c0-4 4-6.2 8-6.2s8 2.2 8 6.2v.5H4v-.5z"/></svg>Nominees <span class="opt-tag">Optional</span></span>
-        <span class="acc-arrow">▾</span>
-      </div>
-      <div class="acc-body">
+      <button type="button" class="acc-head" onclick="togAcc('accNominee')" aria-expanded="false" aria-controls="accNomineeBody">
+        <span class="acc-title"><svg class="acc-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20c0-4 4-6.2 8-6.2s8 2.2 8 6.2v.5H4v-.5z"/></svg>Nominees <span class="opt-tag">Optional</span></span>
+        <span class="acc-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body" id="accNomineeBody">
+        <p class="nom-form-note">Tokio Marine also needs a signed nomination form for each nominee. Henry will send you the form after you apply.</p>
         <div id="nomineeContainer"></div>
       </div>
     </div>
@@ -1243,8 +1250,8 @@ body{
 
   <!-- Payment method -->
   <div class="field">
-    <label class="label">Payment Method <span class="req">*</span></label>
-    <div class="pay-grid" role="radiogroup" aria-label="Payment method">
+    <span class="label" id="payMethodLabel">Payment Method <span class="req">*</span></span>
+    <div class="pay-grid" role="radiogroup" aria-labelledby="payMethodLabel">
       <div class="pay-opt sel" data-pay="duitnow" role="radio" aria-checked="true" tabindex="0" onclick="selPay('duitnow',this)" onkeydown="onOptKey(event)">
         <div class="pay-name-row"><span class="pay-name">DuitNow QR</span><span class="pay-rec">Recommended</span></div>
         <span class="pay-detail">Instant · scan with your phone</span>
@@ -1276,9 +1283,9 @@ body{
 
   <!-- Upload slip -->
   <div id="uploadSection" style="display:none" class="field">
-    <label class="label">Payment Slip <span class="req">*</span></label>
+    <span class="label">Payment Slip <span class="req">*</span></span>
     <div class="upload-nudge" id="uploadNudge" role="status" hidden>Paid? Upload your receipt here.</div>
-    <div class="upload-zone" onclick="openSlipPicker()">
+    <div class="upload-zone" role="button" tabindex="0" aria-label="Upload payment slip (JPG, PNG or PDF, max 5MB)" onclick="openSlipPicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSlipPicker()}">
       <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M12 4l-4 4M12 4l4 4"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg></div>
       <div class="upload-text">Tap to upload payment slip</div>
       <div class="upload-hint">JPG, PNG or PDF, max 5MB</div>
@@ -1304,7 +1311,7 @@ body{
   <div class="submit-fail" id="submitFail" hidden>
     <div class="err-banner" id="errBanner" role="alert"></div>
     <div class="fail-backup">
-      <p class="fail-text">Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:</p>
+      <p class="fail-text" id="failText">Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:</p>
       <a href="https://wa.me/60126123540" class="success-wa fail-wa" id="failWa" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.535 4.07 1.475 5.793L0 24l6.348-1.453A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.791 9.791 0 01-5.013-1.373l-.36-.213-3.727.853.876-3.618-.234-.371A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
         Send on WhatsApp
@@ -1324,7 +1331,7 @@ body{
 <div class="success-screen" id="successScreen">
   <div class="success-icon">✓</div>
   <h2 class="success-title">Application Submitted</h2>
-  <p class="success-sub">Henry will review your details and follow up shortly. Your cover note will be sent once your payment has been received and confirmed, usually within 2 working hours. Cover only begins once payment is received, so please avoid non-refundable bookings until you've received your cover note.</p>
+  <p class="success-sub">Henry will review your details and follow up shortly. Your cover note will be sent once your payment has been received and confirmed, usually within 2 working hours. Your cover, including trip cancellation, begins once your payment is received.</p>
 
   <!-- What they applied for, with the reference Henry sees in his email -->
   <div class="success-summary" id="successSummary"></div>
@@ -1337,9 +1344,9 @@ body{
 
   <div class="success-info sos">
     <b><svg class="info-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.2c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1l-2.2 2.2z"/></svg>24-Hour Travel Assistance (emergencies overseas)</b>
-    <a href="tel:+60376283877">+603 7628 3877</a>. Call <strong>before</strong> hospital admission or medical evacuation to arrange cashless approval; failure to call in advance may invalidate that part of your claim.<br>
-    General Customer Service: <a href="tel:1800880812">1800 88 0812</a>
-    <a class="success-save" href="/assets/tokio-marine-assistance.vcf">Save both numbers to contacts</a>
+    <a href="tel:+60376283877">+603 7628 3877</a> or <a href="tel:+60378415770">+603 7841 5770</a>. Call <strong>before</strong> hospital admission or medical evacuation to arrange cashless approval; failure to call in advance may invalidate that part of your claim.<br>
+    General Customer Service (from Malaysia): <a href="tel:1800880812">1800 88 0812</a>
+    <a class="success-save" href="/assets/tokio-marine-assistance.vcf">Save these numbers to contacts</a>
   </div>
 
   <div class="success-info doc">
@@ -1553,15 +1560,24 @@ function renderWizardTurnstile(){
 // ═══════════ INLINE FIELD ERRORS ═══════════
 // Renders a small warning line right after `afterEl` instead of a blocking alert(), and
 // scrolls the offending field into view so the user sees exactly what needs fixing.
-function showFieldError(afterEl,msg){
+function showFieldError(afterEl,msg,first=true){
   const div=document.createElement('div');
   div.className='field-err';div.setAttribute('data-verr','1');
+  div.id=`err-${afterEl.id||Math.random().toString(36).slice(2)}`;
   div.textContent=msg;
   afterEl.insertAdjacentElement('afterend',div);
+  afterEl.setAttribute('aria-describedby',div.id);
+  if(!first)return;
+  // Only the first problem is announced and focused; the others show under their fields
+  div.setAttribute('role','alert');
   afterEl.scrollIntoView({behavior:'smooth',block:'center'});
+  afterEl.focus?.({preventScroll:true});
 }
 function clearFieldErrors(){
-  document.querySelectorAll('[data-verr]').forEach(el=>el.remove());
+  document.querySelectorAll('[data-verr]').forEach(el=>{
+    document.querySelector(`[aria-describedby="${el.id}"]`)?.removeAttribute('aria-describedby');
+    el.remove();
+  });
   document.querySelectorAll('.err').forEach(el=>el.classList.remove('err'));
 }
 
@@ -1608,33 +1624,29 @@ function validateStep(n){
     }
   }
   if(n===3){
-    const missingNric=[],missingRel=[];
-    let firstBadInput=null,firstBadRel=null;
+    document.getElementById('idNote').hidden=true;
+    // Each problem gets its own message under its field, naming the traveller the nominee
+    // belongs to (one person is often the nominee for several travellers).
+    const owner=ti=>{
+      const id=travellerIds()[ti];
+      const nm=(document.getElementById(`name-${id}`)?.value||'').trim().split(/\s+/)[0];
+      return nm||`Traveller ${ti+1}`;
+    };
+    const bad=[];
     document.querySelectorAll('#nomineeContainer .nom-block').forEach(block=>{
       const nid=block.id.replace('nom-block-','');
       const name=document.getElementById(`nom-name-${nid}`)?.value?.trim();
+      if(!name)return;
       const nricEl=document.getElementById(`nom-nric-${nid}`);
-      const nric=nricEl?.value?.trim();
       const relEl=document.getElementById(`nom-rel-${nid}`);
-      if(name&&!nric){
-        missingNric.push(name);
-        nricEl.classList.add('err');
-        if(!firstBadInput)firstBadInput=nricEl;
-      }
+      const who=owner(+block.dataset.ti);
+      if(nricEl&&!nricEl.value.trim()){nricEl.classList.add('err');bad.push([nricEl,`${who}'s nominee, ${name}, needs an NRIC number.`]);}
       // Henry needs the relationship to key the nominee into the insurer's system
-      if(name&&relEl&&!relEl.value){
-        missingRel.push(name);
-        relEl.classList.add('err');
-        if(!firstBadRel)firstBadRel=relEl;
-      }
+      if(relEl&&!relEl.value){relEl.classList.add('err');bad.push([relEl,`Please choose how ${name} is related to ${who}.`]);}
     });
-    if(missingNric.length||missingRel.length)document.getElementById('accNominee').classList.add('open');
-    if(missingNric.length){
-      showFieldError(firstBadInput,`Please enter NRIC for nominee: ${missingNric.join(', ')}.`);
-      return false;
-    }
-    if(missingRel.length){
-      showFieldError(firstBadRel,`Please choose the relationship for nominee: ${missingRel.join(', ')}.`);
+    if(bad.length){
+      setAcc('accNominee',true);
+      bad.forEach(([el,msg],k)=>showFieldError(el,msg,k===0));
       return false;
     }
   }
@@ -1653,7 +1665,7 @@ function updateNav(){
     pill.classList.add('visible');
     document.getElementById('pillPlan').textContent=planLabel();
     document.getElementById('pillPax').textContent=paxStr();
-    document.getElementById('pillAmount').textContent='RM '+S.totals[S.plan].toFixed(2);
+    document.getElementById('pillAmount').textContent='RM '+rm2(S.totals[S.plan]);
   }else{pill.classList.remove('visible');}
 }
 
@@ -1689,8 +1701,8 @@ function setPolicyType(type,btn){
 }
 
 function toggleBtns(btn){
-  btn.parentElement.querySelectorAll('.tgl-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+  btn.parentElement.querySelectorAll('.tgl-btn').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+  btn.classList.add('active');btn.setAttribute('aria-pressed','true');
 }
 
 // ═══════════ COUNTERS ═══════════
@@ -1745,7 +1757,7 @@ const DEST_ALIASES={usa:'United States',us:'United States',america:'United State
   scotland:'United Kingdom',london:'United Kingdom',korea:'South Korea',seoul:'South Korea',uae:'United Arab Emirates',dubai:'United Arab Emirates',
   mecca:'Saudi Arabia',makkah:'Saudi Arabia',madinah:'Saudi Arabia',umrah:'Saudi Arabia',hajj:'Saudi Arabia',bali:'Indonesia',tokyo:'Japan',
   osaka:'Japan',bangkok:'Thailand',phuket:'Thailand',beijing:'China',shanghai:'China',hk:'Hong Kong',holland:'Netherlands',paris:'France',
-  europe:'Europe',sabah:'Malaysia',sarawak:'Malaysia',langkawi:'Malaysia',penang:'Malaysia'};
+  europe:'Europe',turkiye:'Turkey','türkiye':'Turkey',istanbul:'Turkey',sabah:'Malaysia',sarawak:'Malaysia',langkawi:'Malaysia',penang:'Malaysia'};
 const AREA_RANK={D:0,'1':1,'2':2,'3':3};
 const AREA_NAME={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'};
 let DEST_NAMES=[];
@@ -2129,10 +2141,10 @@ function calcPremium(){
 
   const box=document.getElementById('premiumBox');
   box.style.display='flex';
-  document.getElementById('pboxAmount').textContent='RM '+S.totals.essential.toFixed(2);
-  document.getElementById('pboxNote').textContent=paxStr()+(S.tripType==='single'?` · ${S.days} day${S.days!==1?'s':''}`:'  · Annual');
-  document.getElementById('pboxSub').textContent='Essential · '+(taxInclNote(S.premiums.essential,isDomestic)||'total payable');
-  document.getElementById('pillAmount').textContent='RM '+S.totals[S.plan].toFixed(2);
+  document.getElementById('pboxAmount').textContent='RM '+rm2(S.totals.essential);
+  document.getElementById('pboxNote').textContent=paxStr()+(S.tripType==='single'?` · ${S.days} day${S.days!==1?'s':''}`:' · Annual');
+  document.getElementById('pboxSub').textContent=(isDomestic?'Domestic plan':'Essential')+' · '+(taxInclNote(S.premiums.essential,isDomestic)||'total payable');
+  document.getElementById('pillAmount').textContent='RM '+rm2(S.totals[S.plan]);
   document.getElementById('pillPax').textContent=paxStr();
 }
 
@@ -2153,13 +2165,20 @@ const PLAN_META=[
 
 // Picks the best-fit tier for the trip in state — domestic has only one real plan, so it
 // returns null there. International trips default to Essential (best everyday value) and
-// step up to Deluxe when there's meaningfully more to protect or more cancellation risk.
+// step up to Deluxe where more is usually paid upfront. Deluxe has exactly Essential's limits:
+// it only adds CFAR and extreme activities, so the reasons must never claim higher cover.
+const CFAR_TERMS='cancel for any reason (75% of flights and hotels back, up to RM5,000, if you buy within 14 days of booking)';
 function recommendPlan(){
   if(S.area==='D')return null;
-  if(S.area==='3')return{key:'deluxe',reason:"Area 3 trips carry the highest medical costs abroad — Deluxe's higher cover and CFAR fit best."};
-  if(S.tripType==='annual')return{key:'deluxe',reason:"Annual cover benefits most from Deluxe's higher limits and CFAR."};
-  if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:"Longer trips carry more exposure — Deluxe's higher cover and CFAR fit best."};
-  return{key:'essential',reason:'Great everyday value — solid cover with lounge access included.'};
+  if(S.area==='3')return{key:'deluxe',reason:`Long-haul trips usually mean a lot paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`};
+  if(S.tripType==='annual')return{key:'deluxe',reason:`Deluxe has the same limits as Essential and adds extreme activities and ${CFAR_TERMS}. Choose Essential if you need neither.`};
+  if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:`Longer trips usually mean more paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`};
+  return{key:'essential',reason:'Great everyday value: higher limits than Basic, with lounge access included.'};
+}
+
+// Extreme activities are covered only up to age 70, so say so when a senior is on the policy
+function seniorNote(text){
+  return S.seniors>0&&/^Extreme activities/i.test(text)?`${text} (up to age 70, so not for travellers 71+)`:text;
 }
 
 function planLabel(){
@@ -2183,7 +2202,7 @@ function renderPlans(){
     document.getElementById('plansGrid').innerHTML=`
       <div class="plan-card sel" style="cursor:default">
         <div class="plan-name">Domestic Plan</div>
-        <div class="plan-price">RM ${S.totals.essential>0?S.totals.essential.toFixed(2):'—'}</div>
+        <div class="plan-price">RM ${S.totals.essential>0?rm2(S.totals.essential):'—'}</div>
         <div class="plan-price-note">${priceNote('essential')}</div>
         <ul class="plan-feats">
           <li><span class="fy feat-icon">✓</span>RM200k Personal Accident Cover</li>
@@ -2210,7 +2229,7 @@ function renderPlans(){
       <button type="button" class="plan-seg${S.plan===p.key?' sel':''}" role="radio" aria-checked="${S.plan===p.key}" data-plan="${p.key}" onclick="selPlan('${p.key}')">
         ${reco&&reco.key===p.key?'<span class="seg-badge">Recommended</span>':''}
         <span class="seg-name">${p.name}</span>
-        <span class="seg-price">RM ${S.totals[p.key]>0?S.totals[p.key].toFixed(2):'—'}</span>
+        <span class="seg-price">RM ${S.totals[p.key]>0?rm2(S.totals[p.key]):'—'}</span>
       </button>`).join('')}
     </div>
     <div class="plan-detail" id="planDetail" aria-live="polite"></div>`;
@@ -2226,7 +2245,7 @@ function renderPlanDetail(priceNote,reco){
   const i=PLAN_META.findIndex(p=>p.key===S.plan),p=PLAN_META[i];
   const feats=p.feats.map(f=>{
     const yes=!f.startsWith('No ');
-    return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${yes?f:f.replace('No ','')}</li>`;
+    return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${yes?seniorNote(f):f.replace('No ','')}</li>`;
   }).join('');
   const other=PLAN_META[i<PLAN_META.length-1?i+1:i-1];
   const up=PLAN_META.indexOf(other)>i;
@@ -2235,15 +2254,15 @@ function renderPlanDetail(priceNote,reco){
   const changes=tierDiff(lo.feats,hi.feats);
   const step=diff>0&&changes.length?`
     <div class="pd-step">
-      <div class="pd-step-head"><span>${up?`Step up to ${other.name}`:`Save with ${other.name}`}</span><span>${up?'+':'−'}RM ${diff.toFixed(2)}</span></div>
+      <div class="pd-step-head"><span>${up?`Step up to ${other.name}`:`Save with ${other.name}`}</span><span>${up?'+':'−'}RM ${rm2(diff)}</span></div>
       ${up?'':'<div class="pd-step-sub">Costs less, but without:</div>'}
-      <ul>${changes.map(c=>`<li><span class="pd-mark">${up?'+':'−'}</span>${c}</li>`).join('')}</ul>
+      <ul>${changes.map(c=>`<li><span class="pd-mark">${up?'+':'−'}</span>${seniorNote(c)}</li>`).join('')}</ul>
       <button type="button" class="pd-step-btn" onclick="selPlan('${other.key}')">Switch to ${other.name}</button>
     </div>`:'';
   box.innerHTML=`
     <div class="pd-head">
       <div><div class="pd-name">${p.name}</div><div class="pd-note">${priceNote(p.key)}</div></div>
-      <div class="pd-price">RM ${S.totals[p.key]>0?S.totals[p.key].toFixed(2):'—'}</div>
+      <div class="pd-price">RM ${S.totals[p.key]>0?rm2(S.totals[p.key]):'—'}</div>
     </div>
     ${reco&&reco.key===p.key?`<div class="plan-reco-note">${reco.reason}</div>`:''}
     <ul class="plan-feats">${feats}</ul>
@@ -2520,7 +2539,7 @@ function travBlock(idx,type,id,ti){
         oninput="syncTravName('${id}',${ti})">
     </div>
     <div class="field">
-      <label class="label" for="country-${id}">Country</label>
+      <label class="label" for="country-${id}">Nationality</label>
       <select class="input" id="country-${id}" onchange="onCountryChange('${id}')">
         ${COUNTRY_OPTIONS}
       </select>
@@ -2531,23 +2550,23 @@ function travBlock(idx,type,id,ti){
         oninput="onIDInput(this,'${id}')" onblur="onIDBlur(this,'${id}')">
       <div class="autofill-row" id="autofill-${id}">
         <div>
-          <label class="label">Date of Birth</label>
-          <div class="af-field" id="dob-${id}">—</div>
+          <span class="label" id="dob-label-${id}">Date of Birth</span>
+          <div class="af-field" id="dob-${id}" aria-labelledby="dob-label-${id} dob-${id}">—</div>
         </div>
         <div>
-          <label class="label">Gender</label>
-          <div class="af-field" id="gender-${id}">—</div>
+          <span class="label" id="gender-label-${id}">Gender</span>
+          <div class="af-field" id="gender-${id}" aria-labelledby="gender-label-${id} gender-${id}">—</div>
         </div>
       </div>
     </div>
     <div id="manual-dob-gender-${id}" style="display:none">
       <div class="autofill-row">
         <div>
-          <label class="label">Date of Birth</label>
+          <label class="label" for="dob-input-${id}">Date of Birth</label>
           <input type="date" class="af-input" id="dob-input-${id}" onchange="onManualDOB('${id}')">
         </div>
         <div>
-          <label class="label">Gender</label>
+          <label class="label" for="gender-select-${id}">Gender</label>
           <select class="af-input" id="gender-select-${id}" onchange="onManualGender('${id}')">
             <option value="" disabled selected>Select</option>
             <option value="Male">Male</option>
@@ -2672,7 +2691,7 @@ function reclassifyTraveller(id,newBand){
   const noteEl=document.getElementById(`age-warn-${newId}`);
   if(noteEl){
     noteEl.className='age-note';
-    noteEl.textContent=`✓ Recounted as ${newBand} — total updated to RM ${S.totals[S.plan].toFixed(2)}.`;
+    noteEl.textContent=`✓ Recounted as ${newBand} — total updated to RM ${rm2(S.totals[S.plan])}.`;
     noteEl.style.display='flex';
   }
 }
@@ -2794,7 +2813,12 @@ function syncTravName(id, ti) {
 
 // ═══════════ FOR OTHER TOGGLE ═══════════
 // ═══════════ ACCORDION ═══════════
-function togAcc(id){document.getElementById(id).classList.toggle('open');}
+function togAcc(id){setAcc(id,!document.getElementById(id).classList.contains('open'));}
+function setAcc(id,open){
+  const acc=document.getElementById(id);
+  acc.classList.toggle('open',open);
+  acc.querySelector('.acc-head')?.setAttribute('aria-expanded',String(open));
+}
 
 // ═══════════ PAYMENT ═══════════
 function copyPayNumber(text,btn){
@@ -2849,7 +2873,7 @@ function selPay(method,el){
   const amount=(S.totals[S.plan]||0).toFixed(2);
   const field=(label,value,copy)=>`<div class="pay-field"><div><div class="pf-label">${label}</div><div class="pf-val">${value}</div></div>${
     copy?`<button type="button" class="pf-copy" onclick="copyPayNumber('${copy}',this)" aria-label="Copy ${label.toLowerCase()}">Copy</button>`:''}</div>`;
-  const amountField=field('Amount',`RM ${amount}`,amount);
+  const amountField=field('Amount',`RM ${rm2(+amount)}`,amount);
   // One action per numbered step, so people can follow along while switching apps
   const steps=list=>`<ol class="pay-steps">${list.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>`;
   const pay=`<strong>RM ${amount}</strong>`;
@@ -2962,7 +2986,7 @@ function renderReview(){
   const val=id=>(document.getElementById(id)?.value||'').trim();
   const shown=id=>{const t=document.getElementById(id)?.textContent.trim();return t&&t!=='—'?t:'';};
   const missing='<span class="rv-empty">Not given</span>';
-  const row=(label,value,cls='')=>`<div class="rv-row"><span class="rv-label">${label}</span><span class="rv-val${cls}">${value||missing}</span></div>`;
+  const row=(label,value,cls='',rowCls='')=>`<div class="rv-row${rowCls}"><span class="rv-label">${label}</span><span class="rv-val${cls}">${value||missing}</span></div>`;
   const section=(title,step,body)=>`<section class="rv-section"><div class="rv-head"><h2 class="rv-title">${title}</h2>`
     +`<button type="button" class="rv-edit" onclick="goStep(${step})" aria-label="Edit ${title.toLowerCase()}">Edit</button></div>${body}</section>`;
 
@@ -2998,14 +3022,14 @@ function renderReview(){
   const contact=stacked('Email',esc(val('emailInput')))+stacked('Mobile',esc(val('phoneInput')))
     +stacked('Address',esc(val('addressInput')))+stacked('Occupation',esc(val('occInput')));
 
-  const money=x=>x<0?`−RM ${Math.abs(x).toFixed(2)}`:`RM ${x.toFixed(2)}`;
+  const money=x=>x<0?`−RM ${rm2(Math.abs(x))}`:`RM ${rm2(x)}`;
   const price=priceBreakdown().map(it=>row(esc(it.label),
-      it.label==='Stamp Duty'&&it.value===0?'Waived (under RM150)':money(it.value),' rv-money'+(it.value<0?' rv-saving':''))).join('')
-    +`<div class="rv-total"><span class="rv-total-label">Total payable</span><span class="rv-total-amount">RM ${(S.totals[S.plan]||0).toFixed(2)}</span></div>`;
+      it.label==='Stamp Duty'&&it.value===0?'Waived (under RM150)':money(it.value),' rv-money'+(it.value<0?' rv-saving':''),' rv-price')).join('')
+    +`<div class="rv-total"><span class="rv-total-label">Total payable</span><span class="rv-total-amount">RM ${rm2(S.totals[S.plan]||0)}</span></div>`;
 
   document.getElementById('reviewCard').innerHTML=
     section('Trip',1,trip)+section('Travellers',3,people)+section('Contact',3,contact)+section(planLabel(),2,price);
-  document.getElementById('pillAmount').textContent='RM '+(S.totals[S.plan]||0).toFixed(2);
+  document.getElementById('pillAmount').textContent='RM '+rm2(S.totals[S.plan]||0);
   document.getElementById('pillPlan').textContent=planLabel();
   updateSubmitState();
 }
@@ -3093,12 +3117,12 @@ function addNominee(ti) {
   div.dataset.ti = ti;
   div.innerHTML = `
     <div class="nom-block-title">Nominee ${num}</div>
-    <button type="button" class="nom-remove" onclick="removeNominee(${nid},${ti})" title="Remove">✕</button>
-    <div class="field"><label class="label">Full Name</label><input type="text" class="input" id="nom-name-${nid}" placeholder="As per NRIC"></div>
+    <button type="button" class="nom-remove" onclick="removeNominee(${nid},${ti})" title="Remove" aria-label="Remove this nominee">✕</button>
+    <div class="field"><label class="label" for="nom-name-${nid}">Full Name</label><input type="text" class="input" id="nom-name-${nid}" placeholder="As per NRIC"></div>
     <div class="two-col">
-      <div class="field" style="margin-bottom:0"><label class="label">NRIC</label><input type="text" class="input" id="nom-nric-${nid}" placeholder="000000-00-0000" maxlength="14"></div>
+      <div class="field" style="margin-bottom:0"><label class="label" for="nom-nric-${nid}">NRIC</label><input type="text" class="input" id="nom-nric-${nid}" placeholder="000000-00-0000" maxlength="14"></div>
       <div class="field" style="margin-bottom:0">
-        <label class="label">Relationship</label>
+        <label class="label" for="nom-rel-${nid}">Relationship</label>
         <select class="input" id="nom-rel-${nid}">
           <option value="">Select…</option>
           <option>Spouse</option><option>Parent</option><option>Child</option><option>Sibling</option><option>Other</option>
@@ -3106,7 +3130,7 @@ function addNominee(ti) {
       </div>
     </div>
     <div class="field" style="margin-bottom:0;margin-top:.65rem">
-      <label class="label">Allocation %</label>
+      <label class="label" for="nom-alloc-${nid}">Allocation %</label>
       <input type="number" class="input" id="nom-alloc-${nid}" min="1" max="100" placeholder="e.g. 50"
         oninput="updateNomAlloc(${ti})" style="max-width:120px">
     </div>
@@ -3172,8 +3196,7 @@ function nameEachOther() {
     const rel = document.getElementById(`nom-rel-${block.id.replace('nom-block-', '')}`);
     if (rel && !rel.value) rel.value = 'Spouse';
   });
-  const acc = document.getElementById('accNominee');
-  acc.classList.add('open');
+  setAcc('accNominee', true);
   refreshCoupleCard();
   scheduleDraftSave();
   // Show the two filled-in nominees, clear of the sticky header
@@ -3284,7 +3307,7 @@ function _addOneFlight(list, date) {
   div.id = `flight-block-${id}`;
   div.innerHTML = `
     <div class="flight-block-title">Flight ${list.children.length + 1}</div>
-    <button type="button" class="flight-remove" onclick="removeFlight(${id})" title="Remove">✕</button>
+    <button type="button" class="flight-remove" onclick="removeFlight(${id})" title="Remove" aria-label="Remove this flight">✕</button>
     <div class="two-col">
       <div class="field" style="margin-bottom:0">
         <label class="label" for="flt-num-${id}">Flight No.</label>
@@ -3343,8 +3366,9 @@ async function doSubmit(){
       fullName:document.getElementById(`name-${id}`)?.value||'',
       idNumber:document.getElementById(`nric-${id}`)?.value||'',
       nationality:document.getElementById(`country-${id}`)?.value||'MY',
-      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return v==='Date of birth'?'':v;})(),
-      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').toLowerCase();return v==='gender'?'':v;})(),
+      nationalityName:(()=>{const sel=document.getElementById(`country-${id}`);return sel?.options[sel.selectedIndex]?.text||'';})(),
+      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return /\d/.test(v)?v:'';})(),
+      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').trim().toLowerCase();return /^(male|female)$/.test(v)?v:'';})(),
       ageBand:'Adult',
       occupation:isMain?(document.getElementById('occInput')?.value||''):'',
       address:isMain?(document.getElementById('addressInput')?.value||''):''
@@ -3357,8 +3381,9 @@ async function doSubmit(){
       fullName:document.getElementById(`name-${id}`)?.value||'',
       idNumber:document.getElementById(`nric-${id}`)?.value||'',
       nationality:document.getElementById(`country-${id}`)?.value||'MY',
-      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return v==='Date of birth'?'':v;})(),
-      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').toLowerCase();return v==='gender'?'':v;})(),
+      nationalityName:(()=>{const sel=document.getElementById(`country-${id}`);return sel?.options[sel.selectedIndex]?.text||'';})(),
+      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return /\d/.test(v)?v:'';})(),
+      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').trim().toLowerCase();return /^(male|female)$/.test(v)?v:'';})(),
       ageBand:'Senior',
       occupation:isMain?(document.getElementById('occInput')?.value||''):'',
       address:isMain?(document.getElementById('addressInput')?.value||''):''
@@ -3371,8 +3396,9 @@ async function doSubmit(){
       fullName:document.getElementById(`name-${id}`)?.value||'',
       idNumber:document.getElementById(`nric-${id}`)?.value||'',
       nationality:document.getElementById(`country-${id}`)?.value||'MY',
-      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return v==='Date of birth'?'':v;})(),
-      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').toLowerCase();return v==='gender'?'':v;})(),
+      nationalityName:(()=>{const sel=document.getElementById(`country-${id}`);return sel?.options[sel.selectedIndex]?.text||'';})(),
+      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return /\d/.test(v)?v:'';})(),
+      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').trim().toLowerCase();return /^(male|female)$/.test(v)?v:'';})(),
       ageBand:'Child',
       occupation:isMain?(document.getElementById('occInput')?.value||''):'',
       address:isMain?(document.getElementById('addressInput')?.value||''):''
@@ -3425,15 +3451,19 @@ async function doSubmit(){
   try{
     res=await fetch('/api/submit',{method:'POST',body:fd});
   }catch(e){
-    submitFailed("Your application didn't go through. Please check your internet connection and try again.",payload);
+    submitFailed("Your application didn't go through. Please check your internet connection and try again.",payload,'offline');
     return;
   }
   // A reply that isn't ours (a Cloudflare error page, say) has no JSON: that's still a failure
   try{data=await res.json();}catch(e){}
   if(!res.ok||!data.ok){
-    submitFailed(data.error||(res.status===413
+    // 4xx: something the customer can put right (the slip, the security check); 5xx: ours
+    const fixable=res.status>=400&&res.status<500;
+    submitFailed(res.status===403
+      ?'The security check did not go through. Please complete it again and press Submit.'
+      :data.error||(res.status===413
       ?'Your payment slip is too large. Please upload a file under 5MB.'
-      :"Sorry, your application didn't go through. The problem is on our side, not anything you did."),payload);
+      :"Sorry, your application didn't go through. The problem is on our side, not anything you did."),payload,fixable?'fix':'server');
     return;
   }
   // Success
@@ -3455,8 +3485,15 @@ async function doSubmit(){
 // lost when the email service is down. The draft stays on the device for another try. The
 // message leaves out IC/passport numbers: a WhatsApp link can pass through WhatsApp's web
 // servers, so those are better typed into the chat itself.
-function submitFailed(msg,payload){
+// kind: 'offline' (no connection), 'fix' (the customer can put it right now) or 'server' (ours)
+const FAIL_NEXT={
+  offline:"Everything you've filled in is still here, including your payment slip. Try again once you're back online, or send your application to Henry on WhatsApp now:",
+  fix:"Everything else you've filled in is still here, including your payment slip. Put that right and press Submit again, or send your application to Henry on WhatsApp now:",
+  server:"Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:"
+};
+function submitFailed(msg,payload,kind='server'){
   document.getElementById('errBanner').textContent=msg;
+  document.getElementById('failText').textContent=FAIL_NEXT[kind]||FAIL_NEXT.server;
   document.getElementById('failWa').href=`https://wa.me/60126123540?text=${encodeURIComponent(backupMessage(payload))}`;
   const box=document.getElementById('submitFail');
   box.hidden=false;
@@ -3480,7 +3517,7 @@ function backupMessage(p){
     "Hi Henry, I tried to apply for Tokio Marine Explorer travel insurance on your website, but it didn't go through. My details:",
     '',
     `Trip: ${[where,when].filter(Boolean).join(', ')}`,
-    `Plan: ${planLabel()}, ${total}${pay?`, paying by ${pay}`:''}`,
+    `Plan: ${planLabel()}, ${total}${pay?`, ${hasSlip()?'paid':'paying'} by ${pay}`:''}`,
     `Travellers (${paxStr()}):`,
     ...travellers
   ];
@@ -3503,7 +3540,7 @@ function tripFacts(){
     when:S.tripType==='annual'
       ?(S.annualStart&&S.annualEnd?fmtRange(S.annualStart,S.annualEnd):'')
       :(S.dateFrom&&S.dateTo?fmtRange(S.dateFrom,S.dateTo):''),
-    total:`RM ${(S.totals[S.plan]||0).toFixed(2)}`,
+    total:`RM ${rm2(S.totals[S.plan]||0)}`,
     pay:PAY_NAME[S.payMethod]||''
   };
 }
@@ -3617,7 +3654,7 @@ function renderStep3(){
       set('name',n.name);set('nric',n.nric);set('rel',n.rel);set('alloc',n.alloc);
       updateNomAlloc(n.ti);
     });
-    document.getElementById('accNominee').classList.add('open');
+    setAcc('accNominee',true);
   }
   pendingDraft=null;
   refreshNomineeQuick();
@@ -3639,11 +3676,20 @@ function buildDraft(){
     })
   };
 }
+// IC and passport numbers never go into the 3-day draft: on a shared phone or office PC the
+// next person could open it. They're kept in sessionStorage instead, which only this tab
+// can read and the browser deletes when the tab closes. That still covers Safari reloading
+// the page while the customer pays in their banking app.
+const ID_KEY='tmExplorerIds.v1';
 function saveDraft(){
   if(draftDone)return;
   if(!S.area&&!S.dateFrom&&!S.annualStart)return; // nothing worth keeping yet
   document.getElementById('resumeCard').hidden=true; // a new application replaces the old one
-  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(buildDraft()));}catch(e){}
+  const d=buildDraft(),ids={trav:{},nominees:d.nominees.map(n=>n.nric||'')};
+  Object.keys(d.trav).forEach(k=>{if(/^nric-/.test(k)){ids.trav[k]=d.trav[k];delete d.trav[k];}});
+  d.nominees=d.nominees.map(n=>({...n,nric:''}));
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(d));}catch(e){}
+  try{sessionStorage.setItem(ID_KEY,JSON.stringify(ids));}catch(e){}
 }
 function scheduleDraftSave(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,300);}
 ['input','change','click'].forEach(t=>document.addEventListener(t,scheduleDraftSave));
@@ -3652,6 +3698,7 @@ function clearDraft(finished){
   if(finished)draftDone=true;
   clearTimeout(draftTimer);
   try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+  try{sessionStorage.removeItem(ID_KEY);}catch(e){}
 }
 function loadDraft(){
   try{
@@ -3696,14 +3743,24 @@ function restoreDraft(d){
   if(d.flights?.length){
     const list=document.getElementById('flightList');
     d.flights.forEach(f=>{_addOneFlight(list,f.date);document.getElementById(`flt-num-${flightCount}`).value=f.num||'';});
-    document.getElementById('accFlight').classList.add('open');
+    setAcc('accFlight',true);
   }
-  pendingDraft={trav:d.trav||{},nominees:d.nominees||[]};
+  // Put back the ID numbers this tab still holds; anyone named without one is asked again
+  let ids=null;
+  try{ids=JSON.parse(sessionStorage.getItem(ID_KEY)||'null');}catch(e){}
+  const trav=Object.assign({},d.trav,ids?.trav);
+  const nominees=(d.nominees||[]).map((n,k)=>({...n,nric:n.nric||ids?.nominees?.[k]||''}));
+  pendingDraft={trav,nominees};
+  const idsMissing=Object.keys(trav).some(k=>/^name-/.test(k)&&trav[k]&&!trav[`nric-${k.slice(5)}`])
+    ||nominees.some(n=>n.name&&!n.nric);
 
   // Walk forward the way Continue would, so each step validates and renders. A draft whose
-  // dates have since passed stops at step 1 with the usual error.
-  const target=Math.min(Math.max(d.step||1,1),4);
+  // dates have since passed stops at step 1 with the usual error. Without the ID numbers it
+  // stops at the details step, where they're typed again.
+  let target=Math.min(Math.max(d.step||1,1),4);
+  if(idsMissing&&target>3)target=3;
   for(let n=2;n<=target;n++){goStep(n);if(cur!==n)break;}
+  if(cur===3&&idsMissing)document.getElementById('idNote').hidden=false;
   // Safari can reload a page left open while paying in the banking app. If they were on
   // the payment step minutes ago, they're most likely back with a receipt.
   if(cur===4&&Date.now()-d.savedAt<30*60*1000&&awaitingSlip())setTimeout(nudgeUpload,400);
@@ -3713,7 +3770,7 @@ setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
 (function initDraft(){
   const d=loadDraft();
   if(!d)return;
-  document.getElementById('resumeText').textContent=`Your application is saved on this device: ${draftSummary(d)}.`;
+  document.getElementById('resumeText').textContent=`Your application is saved on this device: ${draftSummary(d)}. IC and passport numbers are kept only until you close this tab. Start over to erase everything.`;
   const card=document.getElementById('resumeCard');
   card.hidden=false;
   document.getElementById('resumeBtn').onclick=()=>{card.hidden=true;restoreDraft(d);};
@@ -3722,6 +3779,8 @@ setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
 
 // ═══════════ HELPERS ═══════════
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+// 1106 → "1,106.00" (amounts shown to people; copy buttons keep the plain number)
+function rm2(x){const [i,d]=Math.abs(x).toFixed(2).split('.');return (x<0?'-':'')+i.replace(/\B(?=(\d{3})+$)/g,',')+'.'+d;}
 
 // Init
 document.getElementById('adultMinus').disabled=true;

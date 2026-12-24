@@ -5,7 +5,9 @@ FN:Tokio Marine Travel Assistance
 ORG:Tokio Marine
 item1.TEL;TYPE=VOICE:+60376283877
 item1.X-ABLabel:24h overseas assistance
-item2.TEL;TYPE=VOICE:1800880812
-item2.X-ABLabel:Customer service
-NOTE:24-hour travel assistance for emergencies overseas. Call before hospital admission or medical evacuation to arrange cashless approval. 1800 88 0812 is general customer service.
+item2.TEL;TYPE=VOICE:+60378415770
+item2.X-ABLabel:24h assistance (2nd line)
+item3.TEL;TYPE=VOICE:1800880812
+item3.X-ABLabel:Customer service (from Malaysia)
+NOTE:24-hour travel assistance for emergencies overseas: +603 7628 3877 or +603 7841 5770. Call before hospital admission or medical evacuation to arrange cashless approval. 1800 88 0812 is general customer service and works only from Malaysia.
 END:VCARD

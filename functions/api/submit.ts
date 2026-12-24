@@ -157,8 +157,15 @@ const COUNTRY_NAMES: Record<string, string> = {
   CH: "Switzerland", PL: "Poland", OTHER: "Other"
 };
 
-function formatCountry(code: string): string {
-  return COUNTRY_NAMES[code] || code;
+// 1106 → "1,106.00"
+function rm2(x: number): string {
+  const [i, d] = Math.abs(x).toFixed(2).split(".");
+  return i.replace(/\B(?=(\d{3})+$)/g, ",") + "." + d;
+}
+
+// The form also sends the name it showed, which covers countries this list leaves out
+function formatCountry(code: string, shownName = ""): string {
+  return COUNTRY_NAMES[code] || shownName.trim() || code;
 }
 
 function fmt(map: Record<string, string>, value: string, fallback?: string): string {
@@ -299,7 +306,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       request.headers.get("CF-Connecting-IP") || ""
     );
     if (!turnstileOk) {
-      return json({ error: "Verification failed. Please refresh the page and try again." }, 403);
+      return json({ error: "The security check did not go through. Please complete it again and press Submit." }, 403);
     }
 
     const submissionText = formData.get("submission");
@@ -349,7 +356,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const totalPax = travellersRaw.length;
     const ref = makeRef();
     const planLabel = fmt(PLAN_LABELS, payload.product.selectedPlan);
-    const totalFormatted = `RM ${Number(payload.quote.total).toFixed(2)}`;
+    const totalFormatted = `RM ${rm2(Number(payload.quote.total))}`;
 
     // ── Trip ───────────────────────────────────────────────────────────────
     const isAnnual = payload.product.insuranceType === "annual";
@@ -382,9 +389,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         if (label === "Stamp Duty" && value === 0) {
           displayValue = "Waived";
         } else if (value < 0) {
-          displayValue = `−RM ${Math.abs(value).toFixed(2)}`;
+          displayValue = `−RM ${rm2(value)}`;
         } else {
-          displayValue = `RM ${value.toFixed(2)}`;
+          displayValue = `RM ${rm2(value)}`;
         }
         return `
           <tr>
@@ -409,7 +416,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         const displayName = String(traveller.fullName || "");
         const nationality  = String(traveller.nationality || "MY");
         const idFormatted  = formatIdNumber(String(traveller.idNumber || ""), nationality);
-        const submittedDob = String(traveller.dateOfBirth || "").trim();
+        // The form shows "—" until a date of birth is known: that's a placeholder, not a date
+        const rawDob = String(traveller.dateOfBirth || "").trim();
+        const submittedDob = /\d/.test(rawDob) ? rawDob : "";
         const dob = submittedDob || (nationality === "MY" && traveller.idNumber
           ? dobFromNric(String(traveller.idNumber))
           : "");
@@ -428,14 +437,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         `).join("");
 
         const genderRaw = String(traveller.gender || "").toLowerCase();
-        const genderDisplay = (genderRaw && genderRaw !== "gender")
-          ? titleCase(genderRaw) : "—";
+        const genderDisplay = /^(male|female)$/.test(genderRaw) ? titleCase(genderRaw) : "—";
 
         return `
           ${sectionHeader(`Traveller ${index + 1}${displayName ? ` — ${displayName}` : ""}`)}
           ${[
             row("Full Name",       displayName || "—"),
-            row("Nationality",     formatCountry(nationality)),
+            row("Nationality",     formatCountry(nationality, String(traveller.nationalityName || ""))),
             row("NRIC / Passport", idFormatted),
             row("Date of Birth",   dob || "—"),
             row("Gender",          genderDisplay),
@@ -462,7 +470,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         ${[
           row("Airline & Flight No.", String(flight.departureFlightNumber || "—")),
           row("Departure Date",       String(flight.departureDate         || "—")),
-          row("Arrival Date",         String(flight.arrivalDate           || "—")),
+          // The form asks for one date per flight, so an arrival date only shows if one was sent
+          ...(flight.arrivalDate ? [row("Arrival Date", String(flight.arrivalDate))] : []),
         ].join("")}
       `)
       .join("");
