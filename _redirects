@@ -3,3 +3,10 @@
 /chat       /  301
 /chat.html  /  301
 /chat/      /  301
+
+# Each step of the form has its own address so the Back button moves between steps. They all
+# serve the form; any other unknown address gets the real "not found" page (404.html).
+/plan     /  200
+/details  /  200
+/payment  /  200
+/done     /  200
