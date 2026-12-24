@@ -250,12 +250,44 @@ function emailWrapper(subject: string, body: string) {
 export const onRequestOptions = async () =>
   new Response(null, { status: 204, headers: corsHeaders });
 
+// What the client sees when the fault is ours (email service down, a missing setting, a bug).
+// The technical detail goes to the Cloudflare logs instead of the client's screen, and the
+// form offers to send the application to Henry on WhatsApp.
+const SERVER_FAULT = "Sorry, your application didn't go through. The problem is on our side, not anything you did.";
+
+// Sends the notification email. A network error, a timeout, a rate limit or a Resend server
+// error gets one more try a moment later. Both tries carry the same idempotency key (the
+// reference), so if the first one did send and only its reply was lost, Henry still gets
+// one email, not two.
+async function sendEmail(payload: Record<string, unknown>, apiKey: string, idempotencyKey: string) {
+  let last = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    if (attempt > 1) await new Promise(r => setTimeout(r, 800));
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey
+        },
+        signal: AbortSignal.timeout(10_000),
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) return { ok: true as const };
+      last = `HTTP ${res.status}: ${(await res.text()).slice(0, 500)}`;
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (error) {
+      last = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    }
+  }
+  return { ok: false as const, detail: last };
+}
+
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.RESEND_API_KEY || !env.NOTIFICATION_EMAIL || !env.FROM_EMAIL || !env.TURNSTILE_SECRET) {
-    return json(
-      { error: "Server misconfiguration: missing RESEND_API_KEY, NOTIFICATION_EMAIL, FROM_EMAIL, or TURNSTILE_SECRET." },
-      500
-    );
+    console.error("submit: missing RESEND_API_KEY, NOTIFICATION_EMAIL, FROM_EMAIL or TURNSTILE_SECRET");
+    return json({ error: SERVER_FAULT }, 500);
   }
 
   try {
@@ -526,26 +558,16 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       resendPayload.reply_to = payload.proposer.email;
     }
 
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(resendPayload)
-    });
-
-    if (!resendResponse.ok) {
-      const errorText = await resendResponse.text();
-      return json({ error: `Email delivery failed: ${errorText}` }, 502);
+    const sent = await sendEmail(resendPayload, env.RESEND_API_KEY, ref);
+    if (!sent.ok) {
+      console.error(`submit: email for ${ref} not sent: ${sent.detail}`);
+      return json({ error: SERVER_FAULT }, 502);
     }
 
     return json({ ok: true, ref });
 
   } catch (error) {
-    return json(
-      { error: error instanceof Error ? error.message : "Unknown error." },
-      500
-    );
+    console.error("submit: unexpected error:", error);
+    return json({ error: SERVER_FAULT }, 500);
   }
 };

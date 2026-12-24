@@ -753,8 +753,15 @@ body{
 /* ── Error banner ── */
 .err-banner{
   padding:.75rem 1rem;background:var(--red-dim);border:none;
-  border-radius:var(--r-sm);font-size:.84rem;color:var(--red);margin-bottom:1rem;display:none;
+  border-radius:var(--r-sm);font-size:.88rem;line-height:1.5;color:var(--red);margin-bottom:.75rem;
 }
+/* Shown under the error when Submit fails, so the application can still reach Henry */
+.submit-fail{margin-bottom:1.25rem;animation:fadeUp .25s ease}
+.submit-fail[hidden]{display:none}
+.fail-backup{background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card);border-radius:var(--r);padding:1.1rem 1.1rem 1rem;text-align:center}
+.fail-text{font-size:.9rem;color:var(--text-2);line-height:1.55;margin-bottom:1rem;text-align:left}
+.fail-wa{width:100%;justify-content:center;padding:1rem 1.25rem;white-space:nowrap}
+.fail-note{font-size:.8rem;color:var(--text-2);margin-top:.6rem;line-height:1.45}
 
 /* ── Inline field errors ── */
 .field-err{
@@ -1272,8 +1279,18 @@ body{
     </span>
   </label>
 
-  <!-- Error banner -->
-  <div class="err-banner" id="errBanner"></div>
+  <!-- When Submit doesn't go through: what went wrong, and a way to get the application to Henry anyway -->
+  <div class="submit-fail" id="submitFail" hidden>
+    <div class="err-banner" id="errBanner" role="alert"></div>
+    <div class="fail-backup">
+      <p class="fail-text">Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:</p>
+      <a href="https://wa.me/60126123540" class="success-wa fail-wa" id="failWa" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.535 4.07 1.475 5.793L0 24l6.348-1.453A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.791 9.791 0 01-5.013-1.373l-.36-.213-3.727.853.876-3.618-.234-.371A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
+        Send on WhatsApp
+      </a>
+      <p class="fail-note" id="failNote">Opens WhatsApp with your trip, plan and travellers filled in.</p>
+    </div>
+  </div>
 
   <div id="turnstileBox" style="margin-bottom:1rem"></div>
   <div class="nav-btns">
@@ -2839,8 +2856,23 @@ function selPay(method,el){
 }
 
 // ═══════════ UPLOAD ═══════════
+// The same limits the server enforces (functions/api/submit.ts), checked when the file is
+// picked rather than after Submit. Phone photos are often over 5MB; a screenshot rarely is.
+const SLIP_MAX_BYTES=5*1024*1024;
+const SLIP_TYPES=['image/jpeg','image/png','image/webp','image/heic','image/heif','application/pdf'];
 function onUpload(el){
   if(!el.files.length)return;
+  const f=el.files[0];
+  document.querySelectorAll('#uploadSection [data-verr]').forEach(e=>e.remove());
+  const problem=f.size>SLIP_MAX_BYTES?'This file is over 5MB. Please choose a smaller one: a screenshot of the receipt works.'
+    :!SLIP_TYPES.includes(f.type)?'Please upload the receipt as a JPG, PNG or PDF. A screenshot works too.':'';
+  if(problem){
+    el.value='';
+    document.getElementById('uploadPreview').style.display='none';
+    showFieldError(document.querySelector('#uploadSection .upload-zone'),problem);
+    updateSubmitState();
+    return;
+  }
   document.getElementById('uploadName').textContent=el.files[0].name;
   document.getElementById('uploadPreview').style.display='flex';
   clearUploadNudge();
@@ -3275,8 +3307,7 @@ function collectFlights() {
 async function doSubmit(){
   if(submitMissing().length){updateSubmitState();return;}
   const btn=document.getElementById('submitBtn');
-  const errBanner=document.getElementById('errBanner');
-  errBanner.style.display='none';
+  document.getElementById('submitFail').hidden=true;
   btn.textContent='Submitting…';btn.disabled=true;
 
   // Build travellers array. occupation/address attach to whichever traveller is first
@@ -3369,52 +3400,94 @@ async function doSubmit(){
   const fileInput=document.getElementById('file-input');
   if(fileInput.files&&fileInput.files[0])fd.append('paymentSlip',fileInput.files[0]);
 
+  let res,data={};
   try{
-    const res=await fetch('/api/submit',{method:'POST',body:fd});
-    const data=await res.json();
-    if(!res.ok){
-      errBanner.textContent=data.error||'Submission failed. Please try again.';
-      errBanner.style.display='block';
-      btn.textContent='Submit Application';
-      if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
-      wizardTurnstileToken='';
-      updateSubmitState();
-      return;
-    }
-    // Success
-    showSuccess(data.ref);
-    navDone=true;
-    countStep('submitted');
-    document.title='Application submitted · Tokio Marine Explorer';
-    history.pushState({tmDone:1},'','/done'+location.search);
-    clearDraft(true);
-    document.getElementById('step-4').classList.remove('active');
-    document.querySelector('.nav-wrap').style.display='none';
-    document.getElementById('premiumPill').classList.remove('visible');
-    document.getElementById('successScreen').classList.add('active');
-    window.scrollTo({top:0,behavior:'smooth'});
+    res=await fetch('/api/submit',{method:'POST',body:fd});
   }catch(e){
-    errBanner.textContent='Network error. Please check your connection and try again.';
-    errBanner.style.display='block';
-    btn.textContent='Submit Application';
-    if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
-    wizardTurnstileToken='';
-    updateSubmitState();
+    submitFailed("Your application didn't go through. Please check your internet connection and try again.",payload);
+    return;
   }
+  // A reply that isn't ours (a Cloudflare error page, say) has no JSON: that's still a failure
+  try{data=await res.json();}catch(e){}
+  if(!res.ok||!data.ok){
+    submitFailed(data.error||(res.status===413
+      ?'Your payment slip is too large. Please upload a file under 5MB.'
+      :"Sorry, your application didn't go through. The problem is on our side, not anything you did."),payload);
+    return;
+  }
+  // Success
+  showSuccess(data.ref);
+  navDone=true;
+  countStep('submitted');
+  document.title='Application submitted · Tokio Marine Explorer';
+  history.pushState({tmDone:1},'','/done'+location.search);
+  clearDraft(true);
+  document.getElementById('step-4').classList.remove('active');
+  document.querySelector('.nav-wrap').style.display='none';
+  document.getElementById('premiumPill').classList.remove('visible');
+  document.getElementById('successScreen').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════ WHEN SUBMIT FAILS ═══════════
+// Says what went wrong and offers to send the application to Henry on WhatsApp, so it isn't
+// lost when the email service is down. The draft stays on the device for another try. The
+// message leaves out IC/passport numbers: a WhatsApp link can pass through WhatsApp's web
+// servers, so those are better typed into the chat itself.
+function submitFailed(msg,payload){
+  document.getElementById('errBanner').textContent=msg;
+  document.getElementById('failWa').href=`https://wa.me/60126123540?text=${encodeURIComponent(backupMessage(payload))}`;
+  const box=document.getElementById('submitFail');
+  box.hidden=false;
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  const btn=document.getElementById('submitBtn');
+  btn.textContent='Submit Application';
+  if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
+  wizardTurnstileToken='';
+  updateSubmitState();
+  countStep('failed');
+}
+function backupMessage(p){
+  const {where,when,total,pay}=tripFacts();
+  const travellers=p.insuredTravellers.map((t,i)=>
+    `${i+1}. ${t.fullName.trim()||'(name not filled in)'}${/\d/.test(t.dateOfBirth)?`, born ${t.dateOfBirth}`:''}`);
+  const later=['IC/passport numbers'];
+  if(p.nominees.length)later.push('nominee details');
+  if(hasSlip())later.push('payment slip');
+  const laterList=later.length>1?later.slice(0,-1).join(', ')+' and '+later[later.length-1]:later[0];
+  const lines=[
+    "Hi Henry, I tried to apply for Tokio Marine Explorer travel insurance on your website, but it didn't go through. My details:",
+    '',
+    `Trip: ${[where,when].filter(Boolean).join(', ')}`,
+    `Plan: ${planLabel()}, ${total}${pay?`, paying by ${pay}`:''}`,
+    `Travellers (${paxStr()}):`,
+    ...travellers
+  ];
+  if(p.proposer.mobile)lines.push(`Mobile: ${p.proposer.mobile}`);
+  if(p.proposer.email)lines.push(`Email: ${p.proposer.email}`);
+  if(p.flights.length)lines.push('Flight: '+p.flights.map(f=>[f.departureFlightNumber,f.departureDate].filter(Boolean).join(' on ')).join('; '));
+  lines.push('',`I can send my ${laterList} here.`);
+  return lines.join('\n');
 }
 
 // ═══════════ SUCCESS ═══════════
 // A receipt of what was sent, with the reference from the server, and a WhatsApp message
 // to Henry with the same details filled in, so the conversation starts with context.
 const PAY_NAME={duitnow:'DuitNow QR',tng:"Touch 'n Go",bank:'bank transfer'};
-function showSuccess(ref){
+// Where, when, how much and how paid, in words: for the success screen and both WhatsApp messages
+function tripFacts(){
   const dests=S.destinations.filter(p=>p!=='Malaysia');
-  const where=dests.length?dests.join(', '):S.area==='D'?'Within Malaysia':(AREA_NAME[S.area]||'');
-  const when=S.tripType==='annual'
-    ?(S.annualStart&&S.annualEnd?fmtRange(S.annualStart,S.annualEnd):'')
-    :(S.dateFrom&&S.dateTo?fmtRange(S.dateFrom,S.dateTo):'');
-  const total=`RM ${(S.totals[S.plan]||0).toFixed(2)}`;
-  const pay=PAY_NAME[S.payMethod]||'';
+  return {
+    where:dests.length?dests.join(', '):S.area==='D'?'Within Malaysia':(AREA_NAME[S.area]||''),
+    when:S.tripType==='annual'
+      ?(S.annualStart&&S.annualEnd?fmtRange(S.annualStart,S.annualEnd):'')
+      :(S.dateFrom&&S.dateTo?fmtRange(S.dateFrom,S.dateTo):''),
+    total:`RM ${(S.totals[S.plan]||0).toFixed(2)}`,
+    pay:PAY_NAME[S.payMethod]||''
+  };
+}
+function showSuccess(ref){
+  const {where,when,total,pay}=tripFacts();
   const row=(label,inner,cls='')=>`<div class="ss-row${cls}"><span class="ss-label">${label}</span>${inner}</div>`;
   const val=t=>`<span class="ss-val">${esc(t)}</span>`;
   document.getElementById('successSummary').innerHTML=

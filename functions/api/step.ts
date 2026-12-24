@@ -6,14 +6,15 @@
 // To see the numbers: Cloudflare dashboard → Storage & databases → D1 → travel-insurance-stats → Console
 //   SELECT step, SUM(visits) AS visits FROM step_visits
 //   WHERE day >= date('now', '-30 days') GROUP BY step
-//   ORDER BY instr('opened plan details payment submitted', step);
+//   ORDER BY instr('opened plan details payment submitted failed', step);
 
 interface Env {
   STATS?: D1Database;
 }
 
-// In the order a visit moves through the form
-const STEPS = new Set(["opened", "plan", "details", "payment", "submitted"]);
+// In the order a visit moves through the form. "failed" counts visits where pressing Submit
+// didn't go through (the form then offers to send the application on WhatsApp instead).
+const STEPS = new Set(["opened", "plan", "details", "payment", "submitted", "failed"]);
 
 // Only this site's own pages may report (the live domain, its preview addresses, and local testing)
 const ALLOWED_ORIGIN = /^(https:\/\/(travel\.henrylee\.cc|([a-z0-9-]+\.)?travel-insurance-29v\.pages\.dev)|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
