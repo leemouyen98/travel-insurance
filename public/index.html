@@ -879,6 +879,8 @@ body{
 /* ── What's still needed before Submit ── */
 .submit-hint{font-size:.85rem;color:var(--text-2);text-align:center;margin-top:.75rem;line-height:1.5}
 .submit-hint:empty{display:none}
+/* The bot check stays hidden unless Cloudflare needs the client to tick its box */
+#turnstileBox.ts-ask{margin-bottom:1rem}
 
 /* ── Footer ── */
 .site-footer{
@@ -1333,7 +1335,7 @@ body{
     </div>
   </div>
 
-  <div id="turnstileBox" style="margin-bottom:1rem"></div>
+  <div id="turnstileBox"></div>
   <div class="nav-btns">
     <button class="btn-primary" id="submitBtn" onclick="doSubmit()" disabled>Submit Application</button>
     <p class="submit-hint" id="submitHint" aria-live="polite"></p>
@@ -1557,6 +1559,15 @@ const TURNSTILE_SITEKEY='0x4AAAAAAExNY-ahjB2s2iFX';
 let wizardTurnstileToken='';
 let wizardTurnstileWidgetId=null;
 let wizardTurnstileRendered=false;
+// Managed mode, shown only when needed: most clients never see the widget. If Cloudflare
+// isn't sure, a "Verify you are human" box appears above Submit for the client to tick.
+let wizardTurnstileAsking=false;
+let wizardTurnstileFailed=false;
+function setTurnstileAsking(on){
+  wizardTurnstileAsking=on;
+  document.getElementById('turnstileBox').classList.toggle('ts-ask',on);
+  updateSubmitState();
+}
 function renderWizardTurnstile(){
   if(!window.turnstile){ setTimeout(renderWizardTurnstile,200); return; }
   wizardTurnstileRendered=true;
@@ -1565,8 +1576,12 @@ function renderWizardTurnstile(){
     action:'submit_application',
     theme:'auto',
     size:'flexible', // fills the column instead of a fixed 300px box, so it fits narrow phones
-    callback:(token)=>{ wizardTurnstileToken=token; updateSubmitState(); },
-    'expired-callback':()=>{ wizardTurnstileToken=''; updateSubmitState(); }
+    appearance:'interaction-only',
+    callback:(token)=>{ wizardTurnstileToken=token; wizardTurnstileFailed=false; updateSubmitState(); },
+    'expired-callback':()=>{ wizardTurnstileToken=''; updateSubmitState(); },
+    'error-callback':()=>{ wizardTurnstileToken=''; wizardTurnstileFailed=true; setTurnstileAsking(false); },
+    'before-interactive-callback':()=>setTurnstileAsking(true),
+    'after-interactive-callback':()=>setTurnstileAsking(false)
   });
 }
 
@@ -3515,6 +3530,8 @@ function submitFailed(msg,payload,kind='server'){
   btn.textContent='Submit Application';
   if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
   wizardTurnstileToken='';
+  wizardTurnstileFailed=false;
+  if(wizardTurnstileAsking)setTurnstileAsking(false);
   updateSubmitState();
   countStep('failed');
 }
@@ -3587,7 +3604,10 @@ function submitMissing(){
   const slip=document.getElementById('file-input');
   if(slipNeeded&&!(slip.files&&slip.files.length))missing.push('upload your payment slip');
   if(!document.getElementById('declaration').checked)missing.push('tick the declaration');
-  if(!wizardTurnstileToken)missing.push('complete the "Verify you are human" check');
+  if(!wizardTurnstileToken)missing.push(
+    wizardTurnstileAsking?'tick "Verify you are human" above'
+    :wizardTurnstileFailed?'refresh the page (the security check didn\'t finish)'
+    :'wait a moment for the security check');
   return missing;
 }
 function updateSubmitState(){
