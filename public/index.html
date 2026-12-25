@@ -38,20 +38,77 @@
   "@graph": [
     {
       "@type": "InsuranceAgency",
-      "@id": "https://travel.henrylee.cc/#agency",
-      "name": "Henry Lee: Tokio Marine Travel Insurance",
-      "url": "https://travel.henrylee.cc/",
-      "image": "https://travel.henrylee.cc/assets/explorer.jpg",
-      "logo": "https://travel.henrylee.cc/apple-touch-icon.png",
+      "@id": "https://www.henrylee.cc/#agency",
+      "name": "Henry Lee",
+      "alternateName": [
+        "Henry Lee Insurance Advisor",
+        "Henry Lee Life Advisor"
+      ],
+      "url": "https://www.henrylee.cc/",
+      "logo": "https://www.henrylee.cc/apple-touch-icon.png",
+      "image": "https://www.henrylee.cc/henry-og.jpg?v=2",
+      "description": "Henry Lee is an insurance advisor in Malacca, serving families and business owners across Malaysia. Life, general, employee benefits and estate planning. Tokio Marine Champion Agent 2025 and 8× MDRT qualifier.",
       "telephone": "+60126123540",
-      "areaServed": { "@type": "Country", "name": "Malaysia" },
-      "sameAs": ["https://www.henrylee.cc/"],
-      "employee": {
+      "email": "Hello@HenryLee.cc",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Bangunan Tokio Marine Life, 1st Floor, No. 10 Jalan Laksamana",
+        "addressLocality": "Malacca",
+        "postalCode": "75000",
+        "addressCountry": "MY"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 2.194805,
+        "longitude": 102.249593
+      },
+      "hasMap": "https://maps.app.goo.gl/2f5ZMgVL4L9vSg1FA",
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Malacca"
+        },
+        {
+          "@type": "Country",
+          "name": "Malaysia"
+        }
+      ],
+      "openingHours": "Mo-Fr 09:00-17:00",
+      "sameAs": [
+        "https://my.linkedin.com/in/hellohenrylee",
+        "https://www.facebook.com/hello.henrylee/",
+        "https://maps.app.goo.gl/2f5ZMgVL4L9vSg1FA"
+      ],
+      "founder": {
         "@type": "Person",
+        "@id": "https://www.henrylee.cc/#henry",
         "name": "Henry Lee",
-        "jobTitle": "Licensed General Insurance Advisor",
+        "alternateName": "Lee Mou Yen",
+        "jobTitle": "Insurance Advisor",
         "url": "https://www.henrylee.cc/",
-        "image": "https://travel.henrylee.cc/assets/henry.jpg"
+        "image": "https://pa.henrylee.cc/img/henry-lee-256.jpg",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Tokio Marine Insurance Group",
+          "subOrganization": [
+            {
+              "@type": "Organization",
+              "name": "Tokio Marine Life Insurance Malaysia Bhd"
+            },
+            {
+              "@type": "Organization",
+              "name": "Tokio Marine Insurans (Malaysia) Berhad"
+            }
+          ]
+        },
+        "award": [
+          "Tokio Marine Champion Agent 2025",
+          "8× MDRT Qualifier"
+        ],
+        "sameAs": [
+          "https://my.linkedin.com/in/hellohenrylee",
+          "https://www.facebook.com/hello.henrylee/"
+        ]
       },
       "makesOffer": {
         "@type": "Offer",
@@ -60,7 +117,10 @@
           "@type": "Service",
           "name": "Tokio Marine Explorer Travel Insurance",
           "serviceType": "Travel insurance",
-          "provider": { "@type": "Organization", "name": "Tokio Marine Insurans (Malaysia) Berhad" },
+          "provider": {
+            "@type": "Organization",
+            "name": "Tokio Marine Insurans (Malaysia) Berhad"
+          },
           "description": "Single-trip and annual travel insurance for trips from Malaysia, overseas or domestic, with Basic, Essential and Deluxe plans.",
           "url": "https://travel.henrylee.cc/faq"
         }
@@ -72,7 +132,9 @@
       "url": "https://travel.henrylee.cc/",
       "name": "Tokio Marine Explorer by Henry Lee",
       "inLanguage": "en-MY",
-      "publisher": { "@id": "https://travel.henrylee.cc/#agency" }
+      "publisher": {
+        "@id": "https://www.henrylee.cc/#agency"
+      }
     }
   ]
 }
