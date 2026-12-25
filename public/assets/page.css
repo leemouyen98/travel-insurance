@@ -74,7 +74,8 @@ p+p{margin-top:.6rem}
 @media(min-width:620px){.facts{grid-template-columns:1fr 1fr}}
 
 /* Tables: scroll sideways on a phone, first column stays put */
-.table-wrap{overflow-x:auto;margin:.8rem -1.25rem 0;padding:0 1.25rem;-webkit-overflow-scrolling:touch}
+/* Positioned, so the screen-reader text in the cells stays inside the scroller instead of widening the page */
+.table-wrap{position:relative;overflow-x:auto;margin:.8rem -1.25rem 0;padding:0 1.25rem;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:.86rem;background:var(--surface);border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--border)}
 th,td{padding:.6rem .7rem;text-align:right;border-bottom:1px solid var(--border);vertical-align:top;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);min-width:10.5rem}
