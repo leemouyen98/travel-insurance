@@ -776,6 +776,7 @@ body{
 
 /* ── Hero ── */
 .hero{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:1.75rem;box-shadow:var(--shadow-card)}
+.hero picture{display:block}
 .hero-img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;object-position:center}
 .hero-overlay{
   position:absolute;inset:0;
@@ -1046,7 +1047,10 @@ body{
 
   <!-- Hero image -->
   <div class="hero">
-    <img src="/assets/explorer.jpg" class="hero-img" alt="Travel with Tokio Marine Explorer">
+    <picture>
+      <source type="image/avif" srcset="/assets/explorer-480.avif 480w, /assets/explorer-720.avif 720w, /assets/explorer-1200.avif 1200w" sizes="(min-width: 768px) 715px, calc(100vw - 40px)">
+      <img src="/assets/explorer.jpg" class="hero-img" alt="Travel with Tokio Marine Explorer" fetchpriority="high">
+    </picture>
     <div class="hero-overlay">
       <h1 class="hero-title">Travel with Confidence,<br>with Tokio Marine Explorer</h1>
     </div>
