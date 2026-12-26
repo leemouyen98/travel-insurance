@@ -7,7 +7,7 @@
 try{if(document.documentElement.lang==='en'&&localStorage.getItem('travel_lang')==='zh')location.replace('/zh/'+location.search+location.hash);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c1329" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TM Explorer">
@@ -202,37 +202,103 @@ try{if(document.documentElement.lang==='en'&&localStorage.getItem('travel_lang')
   --r-sm:14px;
   --ease:.2s cubic-bezier(.32,.72,0,1);
 }
-@media(prefers-color-scheme:dark){
+@media screen and (prefers-color-scheme:dark){
   :root{
-    /* Warm near-black instead of pure black, so dark mode still reads as the same brand */
-    --bg:#141210;
-    --surface:#1f1c19;
-    --surface-2:#2b2723;
-    --border:rgba(255,240,220,.12);
-    --border-light:rgba(255,240,220,.24);
-    --text:#f6f1ea;
-    --text-2:#b9b2a7;
-    --text-3:#958f85;
-    --gold:#f6f1ea;
-    --gold-light:#ffffff;
-    --gold-dim:rgba(255,240,220,.06);
-    --gold-border:rgba(255,240,220,.24);
-    --gold-fill:#f6f1ea;
-    --on-fill:#16181d;
-    --accent:#f0915a;
-    --accent-bright:#e07a3c;
-    --accent-wash:rgba(217,105,42,.16);
-    --teal:#8cc3ec;--teal-dim:rgba(22,144,201,.18);--badge-teal:#8cc3ec;
-    --green:#6fd19a;--green-dim:rgba(46,154,94,.18);--badge-green:#6fd19a;
-    --green-border:rgba(111,209,154,.35);
-    --indigo:#d3a6ea;--indigo-dim:rgba(123,58,154,.24);
-    --orange:#f2a07a;--orange-dim:rgba(217,105,42,.16);--badge-orange:#f2a07a;
-    --red:#ff7a7a;
-    --red-dim:rgba(255,122,122,.14);
+    /* The same evening look as www.henrylee.cc: navy sky, warm main buttons, four service colours */
+    --bg:#0c1329;
+    --surface:#222e57;
+    --surface-2:#2f3c6e;
+    --border:rgba(190,205,255,.2);
+    --border-light:rgba(190,205,255,.38);
+    --text:#fdf6ea;
+    --text-2:#c8cee6;
+    --text-3:#a9b2d0;
+    --gold:#ffce73;
+    --gold-light:#ffdc98;
+    --gold-dim:#33427f;
+    --gold-border:rgba(190,205,255,.36);
+    --gold-fill:#ffce73;
+    --on-fill:#1a1c2b;
+    --accent:#ffb08f;
+    --accent-bright:#ff8a4f;
+    --accent-wash:rgba(240,110,60,.2);
+    --teal:#8fd0ff;--teal-dim:rgba(40,160,230,.12);--badge-teal:#8fd0ff;
+    --green:#7fe3ad;--green-dim:rgba(46,154,94,.18);--badge-green:#7fe3ad;
+    --green-border:rgba(127,227,173,.38);
+    --indigo:#e8b8f8;--indigo-dim:rgba(200,110,235,.2);
+    --orange:#ffb08f;--orange-dim:rgba(240,110,60,.12);--badge-orange:#ffb08f;
+    --red:#ff9f9f;
+    --red-dim:rgba(255,122,122,.18);
     --red-border:rgba(255,122,122,.32);
-    --shadow-card:0 1px 2px rgba(0,0,0,.35);
-    --shadow-btn:0 8px 20px -10px rgba(0,0,0,.8);
+    --shadow-card:0 1px 2px rgba(5,9,25,.35),0 24px 40px -18px rgba(5,9,25,.8);
+    --shadow-btn:0 8px 24px -10px rgba(255,190,90,.32);
+    --glow-life: rgba(40, 160, 230, .27); --glow-gen: rgba(240, 110, 60, .25); --glow-ben: rgba(50, 190, 125, .24); --glow-est: rgba(225, 80, 160, .25);
   }
+  /* the night sky at the top of the page, warmed by this site's icon colour. Stars keep to the clear
+     strip under the bar and the page edges: behind a word, a star reads as a full stop. */
+  body { position: relative; --sky: radial-gradient(60% 75% at 85% 0%, rgba(60, 150, 240, .21), transparent 72%), radial-gradient(55% 70% at 5% 10%, rgba(120, 130, 235, .17), transparent 72%); }
+  body::before { content: ""; position: absolute; inset: 0 0 auto; height: 640px; z-index: -1; pointer-events: none;
+    background: radial-gradient(2px 2px at 14% 80px, rgba(255, 227, 168, 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 41% 77px, rgba(207, 224, 255, 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 63% 83px, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(2px 2px at 90% 79px, rgba(255, 208, 230, 0.7), transparent), var(--sky);
+    -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+  @media (min-width: 768px) { body::before { background: radial-gradient(1.5px 1.5px at 33% 86px, rgba(207, 224, 255, 0.7), transparent),
+      radial-gradient(2px 2px at 53% 96px, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 68% 82px, rgba(207, 224, 255, 0.7), transparent),
+      radial-gradient(2px 2px at 84% 100px, rgba(255, 208, 230, 0.7), transparent),
+      radial-gradient(2.5px 2.5px at 2% 118px, rgba(255, 227, 168, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 1.2% 330px, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(2.5px 2.5px at 98.4% 210px, rgba(255, 227, 168, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 98.8% 440px, rgba(255, 255, 255, 0.6), transparent), var(--sky); } }
+  @media (min-width: 1000px) { body::before { background: radial-gradient(1.5px 1.5px at 33% 86px, rgba(207, 224, 255, 0.7), transparent),
+      radial-gradient(2px 2px at 53% 96px, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 68% 82px, rgba(207, 224, 255, 0.7), transparent),
+      radial-gradient(2px 2px at 84% 100px, rgba(255, 208, 230, 0.7), transparent),
+      radial-gradient(2.5px 2.5px at 2% 118px, rgba(255, 227, 168, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 1.2% 330px, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(2.5px 2.5px at 98.4% 210px, rgba(255, 227, 168, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 98.8% 440px, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(2.5px 2.5px at 7% 110px, rgba(255, 227, 168, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 14% 215px, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1.5px 1.5px at 5% 400px, rgba(207, 224, 255, 0.6), transparent),
+      radial-gradient(1.5px 1.5px at 88% 130px, rgba(207, 224, 255, 0.7), transparent),
+      radial-gradient(2.5px 2.5px at 94% 235px, rgba(255, 227, 168, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 90% 460px, rgba(255, 255, 255, 0.6), transparent), var(--sky); } }
+  @media (prefers-reduced-motion: no-preference) {
+    body::after { content: ""; position: absolute; z-index: -1; right: 6%; top: 78px; width: 80px; height: 2px; border-radius: 2px; pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0)); rotate: -3deg; animation: shoot 12s ease-out 2.5s infinite; }
+    @media (min-width: 1000px) { body::after { right: 4%; top: 94px; width: 120px; rotate: -13deg; } }
+  }
+  .review:nth-child(4n+1) { --glow: var(--glow-life); }
+  .review:nth-child(4n+2) { --glow: var(--glow-gen); }
+  .review:nth-child(4n+3) { --glow: var(--glow-ben); }
+  .review:nth-child(4n+4) { --glow: var(--glow-est); }
+  html .nav-wrap { background: rgba(12,19,41,.94); box-shadow: 0 0 0 100vmax rgba(12,19,41,.94); clip-path: inset(0 -100vmax); } /* the bar runs the full width of the sky */
+  html .tgl-btn.active { background: #4d5d9b; color: var(--text); }
+  .area-opt[data-area="1"] { --glow: var(--glow-ben); } .area-opt[data-area="2"] { --glow: var(--glow-est); } .area-opt[data-area="3"] { --glow: var(--glow-gen); }
+  html .area-opt:not(.sel):not(:hover) { background: radial-gradient(70% 140% at 0% 0%, var(--glow, var(--glow-life)), transparent 68%), var(--surface); }
+  html .review { background: radial-gradient(120% 110% at 0% 0%, var(--glow), transparent 68%), var(--surface); }
+}
+@keyframes shoot { 0% { opacity: 0; transform: translateX(90px); } 1.5% { opacity: 1; } 8%, 100% { opacity: 0; transform: translateX(-230px); } }
+/* A small airplane crosses the clear strip under the bar, tail light blinking, then the sky rests
+   for a while. It sits still for people who prefer less movement. */
+@media screen and (prefers-color-scheme: dark) {
+  html::after { content: ""; position: absolute; z-index: -1; top: 68px; left: 66%; width: 82px; height: 17px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 20'%3E%3ClinearGradient id='t'%3E%3Cstop stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.5'/%3E%3C/linearGradient%3E%3Cpath d='M0 10.6h61v1.6H0z' fill='url(%23t)'/%3E%3Cpath d='M62.6 9.4 59.4 2.4h4.2l6 6.4z' fill='%23ff8a4f'/%3E%3Cpath d='M61.6 8.7 84 8.2c5 0 9.6 1.5 10.6 3.3-1 1.6-4.6 2.2-8.6 2.200H70c-4 0-7.4-2.4-8.4-5z' fill='%23e6ecff'/%3E%3Cpath d='M81 11.7 71.4 18.600h-3.200L73 11.700z' fill='%23a9b6e6'/%3E%3Cpath d='M69.5 10.200H86' stroke='%232b3768' stroke-width='1.3' stroke-dasharray='1.5 1.3'/%3E%3Ccircle cx='69.6' cy='18.4' r='1.4' fill='%23ff5a4f'%3E%3Canimate attributeName='opacity' values='1;.15;1' dur='1.8s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+  @media (min-width: 1000px) { html::after { top: 78px; width: 116px; height: 24px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    html::after { left: 0; transform: translateX(-120px); animation: fly 36s linear 3.6s infinite; }
+    @media (min-width: 1000px) { html::after { animation-name: fly-far; } }
+  }
+}
+@keyframes fly { 0% { transform: translate(-120px, 2px); } 30%, 100% { transform: translate(100vw, -2px); } }
+@keyframes fly-far { 0% { transform: translate(-120px, 2px) rotate(-1deg); } 62%, 100% { transform: translate(100vw, -8px) rotate(-1deg); } }
+/* From the second step on, the title sits right under the bar and people are typing or paying:
+   keep the soft evening glow, but no airplane, shooting star or stars behind the words. */
+@media screen and (prefers-color-scheme: dark) {
+  html:not(:has(#step-1.active))::after, html:not(:has(#step-1.active)) body::after { display: none; }
+  html:not(:has(#step-1.active)) body::before { background: var(--sky); }
 }
 
 html{font-size:16px;scroll-behavior:smooth;overflow-x:clip}
