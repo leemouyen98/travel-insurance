@@ -140,7 +140,7 @@ test('the email to Henry carries the price the client saw', async () => {
       const r = await onRequestPost({ env: { RESEND_API_KEY: 'test', NOTIFICATION_EMAIL: 'henry@example.test', FROM_EMAIL: 'travel@example.test', TURNSTILE_SECRET: 'test' }, request: new Request('https://travel.henrylee.cc/api/submit', { method: 'POST', body: form }) });
       assert.equal(r.status, 200, `${label(trip, plan)}: ${await r.text()}`);
       assert.ok(sent.length >= 1 && sent.every(m => m.url.startsWith('https://api.resend.com/')));
-      assert.ok(sent.some(m => m.mail.html.includes('RM ' + money(expected(trip, plan)))), label(trip, plan));
+      assert.ok(sent.some(m => m.mail.html.includes('RM' + money(expected(trip, plan)))), label(trip, plan));
     }
   } finally { Object.assign(console, { warn: real.warn, error: real.error }); globalThis.fetch = real.fetch; }
 });

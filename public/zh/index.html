@@ -1660,7 +1660,7 @@ function goStep(n,noCount){
   updateNav();
   if(n===2)renderPlans();
   if(n===3)renderStep3();
-  if(n===4){renderReview();if(!wizardTurnstileRendered)renderWizardTurnstile();}
+  if(n===4){renderReview();if(!wizardTurnstileRendered)renderWizardTurnstile();if(wizardTurnstileFailed)updateSubmitState();}
   syncStepUrl(n,prev);
   if(n>prev&&!noCount)countStep(STEP_COUNT_NAME[n]);
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1748,14 +1748,20 @@ let wizardTurnstileRendered=false;
 // isn't sure, a "Verify you are human" box appears above Submit for the client to tick.
 let wizardTurnstileAsking=false;
 let wizardTurnstileFailed=false;
+const TURNSTILE_SLOW=10000; // no answer after this long: blocked, or it never loaded
 function setTurnstileAsking(on){
   wizardTurnstileAsking=on;
   document.getElementById('turnstileBox').classList.toggle('ts-ask',on);
   updateSubmitState();
 }
+function wizardTurnstileFail(){ wizardTurnstileToken=''; wizardTurnstileFailed=true; setTurnstileAsking(false); }
 function renderWizardTurnstile(){
-  if(!window.turnstile){ setTimeout(renderWizardTurnstile,200); return; }
   wizardTurnstileRendered=true;
+  setTimeout(()=>{ if(!wizardTurnstileToken&&!wizardTurnstileAsking)wizardTurnstileFail(); },TURNSTILE_SLOW);
+  mountWizardTurnstile();
+}
+function mountWizardTurnstile(){
+  if(!window.turnstile){ setTimeout(mountWizardTurnstile,200); return; }
   wizardTurnstileWidgetId=turnstile.render('#turnstileBox',{
     sitekey:TURNSTILE_SITEKEY,
     action:'submit_application',
@@ -1765,8 +1771,8 @@ function renderWizardTurnstile(){
     appearance:'interaction-only',
     callback:(token)=>{ wizardTurnstileToken=token; wizardTurnstileFailed=false; updateSubmitState(); },
     'expired-callback':()=>{ wizardTurnstileToken=''; updateSubmitState(); },
-    'error-callback':()=>{ wizardTurnstileToken=''; wizardTurnstileFailed=true; setTurnstileAsking(false); },
-    'before-interactive-callback':()=>setTurnstileAsking(true),
+    'error-callback':wizardTurnstileFail,
+    'before-interactive-callback':()=>{ wizardTurnstileFailed=false; setTurnstileAsking(true); },
     'after-interactive-callback':()=>setTurnstileAsking(false)
   });
 }
@@ -3721,12 +3727,8 @@ function collectFlights() {
 
 // ═══════════ SUBMIT ═══════════
 const SUBMITTING=say('Submitting…','提交中…');
-async function doSubmit(){
-  if(submitMissing().length){updateSubmitState();return;}
-  const btn=document.getElementById('submitBtn');
-  document.getElementById('submitFail').hidden=true;
-  btn.textContent=SUBMITTING;btn.disabled=true;
-
+// Everything filled in, as it's sent
+function buildPayload(){
   // Build travellers array. occupation/address attach to whichever traveller is first
   // overall (ti===0) — an Individual/Group policy can be a senior travelling alone, so
   // the main insured isn't always the first Adult.
@@ -3785,7 +3787,7 @@ async function doSubmit(){
 
   const nominees=collectNominees();
 
-  const payload={
+  return {
     source:'wizard',
     language:say('en','zh'),
     proposer:{
@@ -3814,6 +3816,14 @@ async function doSubmit(){
     nominees,
     flights
   };
+}
+
+async function doSubmit(){
+  if(submitMissing().length){updateSubmitState();return;}
+  const btn=document.getElementById('submitBtn');
+  document.getElementById('submitFail').hidden=true;
+  btn.textContent=SUBMITTING;btn.disabled=true;
+  const payload=buildPayload();
 
   const fd=new FormData();
   fd.append('submission',JSON.stringify(payload));
@@ -3866,17 +3876,29 @@ const FAIL_NEXT={
   fix:say("Everything else you've filled in is still here, including your payment slip. Put that right and press Submit again, or send your application to Henry on WhatsApp now:",
     '其他资料和付款收据都还在。请改好后再按“提交申请”，或现在就通过 WhatsApp 把申请发给 Henry：'),
   server:say("Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:",
-    '您填写的资料都还在，可以过几分钟再试。或现在就通过 WhatsApp 把申请发给 Henry：')
+    '您填写的资料都还在，可以过几分钟再试。或现在就通过 WhatsApp 把申请发给 Henry：'),
+  check:say("Refresh the page to try again: your details stay saved, but you'll need to add your payment slip again. Or send your application to Henry on WhatsApp now:",
+    '请刷新页面再试：您填写的资料会保留，但付款收据需要重新上传。或现在就通过 WhatsApp 把申请发给 Henry：')
 };
 // The server's own messages (functions/api/submit.ts) are in English; it sends a code with each
 const ERROR_ZH={'slip-size':'付款收据太大。请上传 5MB 以下的文件。','slip-type':'付款收据必须是 JPG、PNG 或 PDF 文件。',names:'请填写每位旅客的全名。'};
-function submitFailed(msg,payload,kind='server'){
+function showFail(msg,payload,kind){
   document.getElementById('errBanner').textContent=msg;
   document.getElementById('failText').textContent=FAIL_NEXT[kind]||FAIL_NEXT.server;
   document.getElementById('failWa').href=`https://wa.me/60126123540?text=${encodeURIComponent(backupMessage(payload))}`;
   const box=document.getElementById('submitFail');
+  box.dataset.kind=kind;
   box.hidden=false;
-  box.scrollIntoView({behavior:'smooth',block:'center'});
+  return box;
+}
+// The security check failed or never loaded, so Submit can't be pressed: offer WhatsApp until it passes
+function showCheckFail(){
+  const box=document.getElementById('submitFail');
+  if(wizardTurnstileFailed)showFail(say("The security check didn't finish, so the form can't be sent yet.",'安全检查没有完成，暂时无法提交申请。'),buildPayload(),'check');
+  else if(box.dataset.kind==='check')box.hidden=true;
+}
+function submitFailed(msg,payload,kind='server'){
+  showFail(msg,payload,kind).scrollIntoView({behavior:'smooth',block:'center'});
   const btn=document.getElementById('submitBtn');
   btn.textContent=say('Submit Application','提交申请');
   if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
@@ -3968,6 +3990,7 @@ function updateSubmitState(){
   const btn=document.getElementById('submitBtn');
   document.getElementById('navLang').hidden=hasSlip(); // changing language would lose the receipt
   if(btn.textContent===SUBMITTING)return;
+  showCheckFail();
   const missing=submitMissing();
   btn.disabled=missing.length>0;
   document.getElementById('submitHint').textContent=missing.length?say(`To submit, ${list(missing)}.`,`提交前，请先${list(missing,'，并')}。`):'';
