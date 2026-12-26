@@ -983,6 +983,22 @@ body{
 .footer-note,.footer-tm{font-size:.72rem;color:var(--text-3)}
 .footer-note a{color:inherit;text-underline-offset:2px}
 
+/* ── Client reviews: slide sideways on phones, the next one peeking in ── */
+.reviews{margin-top:2.5rem}
+.reviews .panel-title{text-wrap:balance}
+.review-row{
+  --side:1.25rem;display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:.75rem;margin:1rem calc(-1*var(--side)) 0;
+  padding:.15rem var(--side) .6rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--side);scrollbar-width:none;
+}
+.review-row::-webkit-scrollbar{display:none}
+.review-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.review{scroll-snap-align:start;display:flex;flex-direction:column;gap:1rem;padding:1.15rem 1.2rem;border-radius:var(--r);background:var(--surface);box-shadow:0 0 0 1px var(--border)}
+.review blockquote{font-size:.9rem;line-height:1.6;color:var(--text)}
+.review figcaption{display:flex;align-items:center;gap:.65rem;margin-top:auto}
+.review figcaption img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.review figcaption b{display:block;font-size:.85rem;font-weight:700;color:var(--text)}
+.review figcaption span span{display:block;font-size:.78rem;color:var(--text-2)}
+
 /* ── Tablet & desktop scale-up ── */
 @media(min-width:700px){
   .wrap{max-width:740px;padding:0 2rem 6rem}
@@ -997,6 +1013,9 @@ body{
   .hero-img{aspect-ratio:5/2;object-position:center 30%}
   .panel-title{font-size:1.7rem}
   .plans-grid{gap:.9rem}
+  .review-row{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));margin-inline:0;padding:0;overflow:visible}
+  .review{padding:1.1rem}
+  .review blockquote{font-size:.86rem}
   .plan-card{padding:1.4rem 1.1rem}
 }
 @media(min-width:1000px){
@@ -1245,6 +1264,25 @@ body{
   <div class="nav-btns">
     <button class="btn-primary" onclick="goStep(2)">Continue · Choose Your Plan</button>
   </div>
+
+  <!-- Real clients, in their own words (same reviews as www.henrylee.cc) -->
+  <section class="reviews" aria-labelledby="revTitle">
+    <h2 class="panel-title" id="revTitle">What clients say about Henry</h2>
+    <div class="review-row" role="region" tabindex="0" aria-labelledby="revTitle">
+      <figure class="review">
+        <blockquote lang="en">“What impressed me most was how organised the whole process was. From the review to the application and follow-up, everything was handled smoothly.”</blockquote>
+        <figcaption><img src="/assets/client-emily.webp" width="40" height="40" alt="" loading="lazy"><span><b>Emily Wong</b><span>Marketing Executive</span></span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote lang="en">“When I needed to make a claim, Henry guided me through every step and made the whole process much less stressful. That experience showed me the value of having the right advisor, not just the right policy.”</blockquote>
+        <figcaption><img src="/assets/client-li.webp" width="40" height="40" alt="" loading="lazy"><span><b>Li Jiun</b><span>Senior Accountant</span></span></figcaption>
+      </figure>
+      <figure class="review">
+        <blockquote lang="en">“Henry took the time to understand my situation before recommending a plan. He explained the options clearly and made the application process simple and stress-free.”</blockquote>
+        <figcaption><img src="/assets/client-seet.webp" width="40" height="40" alt="" loading="lazy"><span><b>Seet Jiun Wen</b><span>Project Engineer</span></span></figcaption>
+      </figure>
+    </div>
+  </section>
 </div>
 
 <!-- ═══════════ STEP 2: PLAN ═══════════ -->
