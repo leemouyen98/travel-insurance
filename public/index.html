@@ -513,6 +513,33 @@ body{
 }
 .pd-step-btn:hover{background:var(--bg)}
 .fy{color:var(--green);flex-shrink:0;margin-top:1px}
+/* ── A bad day: what the chosen plan would pay on an example day ── */
+.bad-day{margin-bottom:1.2rem;padding:1.2rem 1.2rem 1.1rem;border-radius:var(--r);background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card)}
+.bd-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0 1rem}
+.bd-btn{
+  min-height:48px;padding:.5rem .4rem;border:0;border-radius:var(--r-sm);background:var(--surface);box-shadow:0 0 0 1px var(--border);cursor:pointer;
+  color:var(--text);font-family:inherit;font-size:.82rem;font-weight:600;line-height:1.25;transition:background-color var(--ease),box-shadow var(--ease);
+}
+@media(hover:hover){.bd-btn:not([aria-pressed="true"]):hover{background:var(--surface-2)}}
+.bd-btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--gold);background:var(--gold-dim)}
+.bd-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bd-story{padding:1rem 1.1rem;border-radius:var(--r-sm);background:var(--surface-2)}
+.bd-story h4{font-family:var(--font-display);font-size:1.08rem;font-weight:650;line-height:1.3;color:var(--text);text-wrap:balance}
+.bd-story p{margin-top:.35rem;font-size:.88rem;line-height:1.55;color:var(--text-2);text-wrap:pretty}
+.bd-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;padding:.75rem 0;border-bottom:.5px solid var(--border);font-size:.9rem;line-height:1.45;color:var(--text)}
+.bd-line b{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd-note{font-size:.82rem;color:var(--text-2)}
+.bd-state{font-size:.82rem;font-weight:600;text-align:right;white-space:nowrap;color:var(--green);font-variant-numeric:tabular-nums}
+.bd-line.gap .bd-state{color:var(--red)}
+.bd-line.plain .bd-state{color:var(--text-2)}
+.bd-sum{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1rem 0 .9rem}
+.bd-sum span,.bd-sum small{display:block;font-size:.8rem;line-height:1.45;color:var(--text-2)}
+.bd-sum span{font-weight:600}
+.bd-sum b{display:block;margin:.1rem 0 .15rem;font-family:var(--font-display);font-size:1.45rem;font-weight:650;letter-spacing:-.01em;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums}
+.bd-sum .pays b{color:var(--green)}
+.bd-sum .some b{color:var(--red)}
+.bd-tip{padding:.75rem .9rem;border-radius:var(--r-sm);background:var(--surface-2);font-size:.82rem;line-height:1.5;color:var(--text)}
+.bd-foot{margin-top:.7rem;font-size:.78rem;line-height:1.5;color:var(--text-2);text-wrap:pretty}
 .fn{color:var(--text-3);flex-shrink:0;margin-top:1px}
 
 /* ── About the benefits (the plan cards already compare the tiers) ── */
@@ -1226,6 +1253,14 @@ body{
   </div>
 
   <div class="plans-grid" id="plansGrid" role="radiogroup" aria-label="Plan"></div>
+
+  <!-- A bad day: what the chosen plan would pay on an example day (BAD_DAYS below) -->
+  <section class="bad-day" aria-labelledby="bdTitle">
+    <h3 class="pd-name" id="bdTitle"></h3>
+    <p class="pd-note">Pick one to see what this plan would pay, and what it wouldn't.</p>
+    <div class="bd-pick" id="bdPick" role="group" aria-labelledby="bdTitle"></div>
+    <div id="bdCard"></div>
+  </section>
 
   <div class="annual-note" id="cfarNote" style="display:none">
     <strong>CFAR (Deluxe only)</strong> reimburses 75% of your flight/accommodation expenses, up to RM5,000. Only valid if this policy is purchased within <strong>14 days</strong> of booking your flight/accommodation, and if you cancel <strong>more than 48 hours</strong> before departure. Not payable if any refund or credit is recoverable from another party.
@@ -2311,6 +2346,7 @@ function renderPlans(){
       </div>`;
     document.getElementById('cfarNote').style.display='none';
     document.getElementById('tierNotes').style.display='none';
+    renderBadDay();
     return;
   }
 
@@ -2332,6 +2368,7 @@ function renderPlans(){
     </div>
     <div class="plan-detail" id="planDetail" aria-live="polite"></div>`;
   renderPlanDetail(priceNote,reco);
+  renderBadDay();
   updateCfarNote();
 }
 
@@ -2411,10 +2448,99 @@ function selPlan(plan){
     b.classList.toggle('sel',on);b.setAttribute('aria-checked',String(on));
   });
   renderPlanDetail(planPriceNote,recommendPlan());
+  renderBadDay();
   // "Switch to …" is replaced as the card redraws, so keep keyboard focus on the switch
   if(fromStep)document.querySelector(`.plan-seg[data-plan="${plan}"]`)?.focus({preventScroll:true});
   updateNav();
   updateCfarNote();
+}
+
+// ═══════════ A BAD DAY ═══════════
+// Limits per person from the policy wording PXP70826 (August 2026), Tables D2, D4, D7 and D9.
+// delay: paid for every full 6 hours. bag: the suitcase itself. item: any other single item.
+// companion: Benefit 3, for one person to be with a traveller hospitalised outside Malaysia.
+const BD_LIMITS={
+  domestic: {medical:50000,  followUp:0,    daily:100,companion:0,    delay:50, delayMax:1000,bag:0,  item:0,   belongings:0,    lounge:false},
+  basic:    {medical:750000, followUp:30000,daily:350,companion:5000, delay:150,delayMax:3000,bag:300,item:500, belongings:5000, lounge:false},
+  essential:{medical:1000000,followUp:50000,daily:500,companion:10000,delay:200,delayMax:5000,bag:300,item:1000,belongings:10000,lounge:true},
+  deluxe:   {medical:1000000,followUp:50000,daily:500,companion:10000,delay:200,delayMax:5000,bag:300,item:1000,belongings:10000,lounge:true},
+};
+// Example amounts, made up. Items are [what, how many, RM each]; `never` marks what the policy excludes.
+const BAD_DAYS={
+  delay:{hours:13,spent:340},
+  bag:{suitcase:500,items:[['Jacket',1,800],['Pair of shoes',1,350],['Other clothes, 6 pieces',6,150]],never:['Toiletries and perfume',200]},
+  hospital:{bill:45000,followUp:1500,days:5,companion:4000},
+  fall:{bill:14000,followUp:600,days:2}, // a domestic trip: accidents only
+};
+let badDay='delay';
+
+const bdRm=v=>'RM'+v.toLocaleString('en-MY');
+
+// The day's lines. `loss` is what it costs (null for allowances paid in cash), `pays` what the plan pays.
+function badDayLines(day,planKey){
+  const d=BAD_DAYS[day],L=BD_LIMITS[planKey],lines=[];
+  const bill=(what,loss,limit,note)=>lines.push({what,loss,pays:Math.min(loss,limit),note:limit?note:''});
+  if(day==='delay'){
+    const blocks=Math.floor(d.hours/6);
+    lines.push({what:`${d.hours} hours late`,loss:null,pays:Math.min(blocks*L.delay,L.delayMax),note:`${bdRm(L.delay)} for every full 6 hours, so ${bdRm(L.delay)} × ${blocks}`});
+    lines.push({what:'Airport hotel room and meals',loss:d.spent,pays:0,note:'Use the delay money for this',state:'From the above'});
+    if(planKey!=='domestic')lines.push({what:'Airport lounge pass',loss:null,pays:0,note:'For delays of 2 hours or more',state:L.lounge?'Included':'',ok:L.lounge});
+  }else if(day==='bag'){
+    bill('Suitcase',d.suitcase,L.bag,`Up to ${bdRm(L.bag)} for the bag itself`);
+    d.items.forEach(([what,n,each])=>lines.push({what,loss:n*each,pays:n*Math.min(each,L.item),note:L.item?`Up to ${bdRm(L.item)} ${n>1?'each':'an item'}`:''}));
+    lines.push({what:d.never[0],loss:d.never[1],pays:0,note:L.item?"Things that get used up aren't covered":''});
+  }else{
+    bill('Hospital bill',d.bill,L.medical,`Medical expenses, up to ${bdRm(L.medical)}`);
+    bill('Check-ups back home',d.followUp,L.followUp,`Follow-up in Malaysia within 60 days, up to ${bdRm(L.followUp)}`);
+    if(d.companion)bill('Flight and hotel for your spouse to be with you',d.companion,L.companion,`One person, up to ${bdRm(L.companion)}`);
+    lines.push({what:`${d.days} full days in hospital`,loss:null,pays:L.daily*d.days,note:`Daily allowance, ${bdRm(L.daily)} a day`});
+  }
+  const pays=lines.reduce((t,l)=>t+l.pays,0),lost=lines.reduce((t,l)=>t+(l.loss||0),0);
+  const inCash=lines.reduce((t,l)=>t+(l.loss===null?l.pays:0),0);
+  // The delay money is there for the hotel and meals; the hospital allowance comes on top of the bills
+  const left=day==='delay'?Math.max(0,lost-pays):lost-(pays-inCash);
+  return{lines,pays,left,inCash,spare:day==='delay'?Math.max(0,pays-lost):0};
+}
+
+const BD_STORIES={
+  delay:{btn:'Delayed flight',h:'Friday, 9 pm. Your flight now leaves tomorrow morning.',p:'A technical fault makes it 13 hours late. You pay RM340 for a room near the airport and something to eat.',
+    tip:k=>`Ask the airline to confirm the hours and the reason in writing.${BD_LIMITS[k].lounge?' For the lounge pass, register your flight at least 24 hours before departure.':''}`},
+  bag:{btn:'Lost bag',h:'Day one. The carousel stops, and your bag isn\'t on it.',p:'After a long search, the airline says it\'s gone for good.',
+    tip:k=>k==='domestic'?'The Domestic Plan pays only if a checked-in bag arrives late: RM50 for every full 6 hours, up to RM200, and not on the flight home. Ask the airline what it will pay for a lost one.'
+      :'Report it to the airline within 24 hours and get a written report. Without receipts, it\'s up to RM200 for the bag and RM100 an item, for 5 items at most. Anything the airline pays you comes off the claim.'},
+  hospital:{btn:'Hospital overseas',h:'Day three, 2 am. The stomach pain won\'t stop.',p:'It\'s appendicitis. You have surgery that night and spend 5 full days in a hospital abroad.',
+    tip:()=>'Call Tokio Marine Travel Assistance on +603 7628 3877 before you\'re admitted, so they can arrange a guarantee with the hospital. Conditions you had before the trip aren\'t covered.'},
+  fall:{btn:'Hospital stay',h:'Day two, 10 am. Your rented bicycle hits a pothole.',p:'You break your wrist. You have surgery and spend 2 full days in hospital.',
+    tip:()=>'On a domestic trip, only accidents are covered. If you fall ill instead, such as with food poisoning, the hospital bill isn\'t covered.'},
+};
+
+// Under the chosen plan: the buttons, the story, then what each part pays
+function renderBadDay(){
+  const dom=S.area==='D',key=dom?'domestic':S.plan,name=dom?'Domestic Plan':cap(S.plan);
+  const days=['delay','bag',dom?'fall':'hospital'];
+  if(!days.includes(badDay))badDay=days[2]; // the hospital story changes between domestic and overseas
+  document.getElementById('bdTitle').textContent=`A bad day on ${dom?'the ':''}${name}`;
+  const pick=document.getElementById('bdPick');
+  if(!pick.children.length){
+    pick.innerHTML='<button type="button" class="bd-btn"></button>'.repeat(3);
+    pick.addEventListener('click',e=>{const b=e.target.closest('.bd-btn');if(b){badDay=b.dataset.day;renderBadDay();}});
+  }
+  [...pick.children].forEach((b,i)=>{b.dataset.day=days[i];b.textContent=BD_STORIES[days[i]].btn;b.setAttribute('aria-pressed',String(days[i]===badDay));});
+
+  const st=BD_STORIES[badDay],r=badDayLines(badDay,key);
+  const lines=r.lines.map(l=>{
+    const cls=l.pays||l.ok?'':l.state?' plain':' gap';
+    return `<div class="bd-line${cls}"><span>${esc(l.what)}</span><b>${l.loss===null?'':bdRm(l.loss)}</b><span class="bd-note">${esc(l.note)}</span><span class="bd-state">${l.pays?'Pays '+bdRm(l.pays):l.state||(l.loss===null?'Not included':'Not covered')}</span></div>`;
+  }).join('');
+  const cashBit=badDay==='delay'?(r.spare?`${bdRm(r.spare)} more than you spent.`:''):r.inCash&&!r.left?`${bdRm(r.inCash)} of it in cash, to use as you like.`:'';
+  const leftBit=!r.left?'Nothing left to pay in this example.':badDay!=='delay'&&r.inCash?`The ${bdRm(r.inCash)} paid in cash can go towards this.`:'';
+  const fam=S.policyType==='family'?' On a family policy, everyone\'s claims together can reach 3 times the limits for one person.':'';
+  document.getElementById('bdCard').innerHTML=
+    `<div class="bd-story"><h4>${st.h}</h4><p>${st.p}</p></div>${lines}`
+    +`<div class="bd-sum"><div class="${r.pays?'pays':''}"><span>${name} pays</span><b>${bdRm(r.pays)}</b><small>${cashBit}</small></div>`
+    +`<div class="${r.left?'some':''}"><span>${badDay==='bag'?"You'd still lose":"You'd still pay"}</span><b>${bdRm(r.left)}</b><small>${leftBit}</small></div></div>`
+    +`<p class="bd-tip">${st.tip(key)}</p>`
+    +`<p class="bd-foot">Examples only, for one traveller. The amounts are made up${badDay==='bag'&&!dom?', and Tokio Marine pays what your things are worth today, not what you paid':''}. A real claim depends on what happened and the policy wording.${fam}</p>`;
 }
 
 // ═══════════ TRAVELLER BLOCKS ═══════════
