@@ -503,7 +503,6 @@ body{
 .pd-step{margin-top:1rem;padding:.9rem 1rem;border-radius:var(--r-sm);background:var(--surface-2)}
 .pd-step-head{display:flex;justify-content:space-between;gap:.5rem;font-size:.9rem;font-weight:650;color:var(--text)}
 .pd-step-head span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.pd-step-sub{font-size:.8rem;color:var(--text-2);margin-top:.15rem}
 .pd-step ul{list-style:none;margin:.45rem 0 .75rem;padding:0;font-size:.85rem;color:var(--text-2);line-height:1.5}
 .pd-step li{display:flex;gap:.45rem}
 .pd-mark{width:.8rem;flex-shrink:0;color:var(--text);font-weight:700;text-align:center}
@@ -2304,7 +2303,7 @@ const CFAR_TERMS='cancel for any reason (75% of flights and hotels back, up to R
 function recommendPlan(){
   if(S.area==='D')return null;
   if(S.area==='3')return{key:'deluxe',reason:`Long-haul trips usually mean a lot paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`};
-  if(S.tripType==='annual')return{key:'deluxe',reason:`Deluxe has the same limits as Essential and adds extreme activities and ${CFAR_TERMS}. Choose Essential if you need neither.`};
+  if(S.tripType==='annual')return{key:'deluxe',reason:`Deluxe has the same limits as Essential and adds extreme activities and ${CFAR_TERMS}.`};
   if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:`Longer trips usually mean more paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`};
   return{key:'essential',reason:'Great everyday value: higher limits than Basic, with lounge access included.'};
 }
@@ -2372,8 +2371,7 @@ function renderPlans(){
   updateCfarNote();
 }
 
-// The chosen tier in full, plus what moving one tier up adds (or, from the top tier,
-// what stepping down saves and gives up), worked out from the feature lists
+// The chosen tier in full, plus what moving one tier up adds, worked out from the feature lists
 function renderPlanDetail(priceNote,reco){
   const box=document.getElementById('planDetail');
   if(!box)return;
@@ -2382,17 +2380,14 @@ function renderPlanDetail(priceNote,reco){
     const yes=!f.startsWith('No ');
     return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${yes?seniorNote(f):f.replace('No ','')}</li>`;
   }).join('');
-  const other=PLAN_META[i<PLAN_META.length-1?i+1:i-1];
-  const up=PLAN_META.indexOf(other)>i;
-  const [lo,hi]=up?[p,other]:[other,p];
-  const diff=S.totals[hi.key]-S.totals[lo.key];
-  const changes=tierDiff(lo.feats,hi.feats);
+  const next=PLAN_META[i+1]; // nothing to step up to from the top tier
+  const diff=next?S.totals[next.key]-S.totals[p.key]:0;
+  const changes=next?tierDiff(p.feats,next.feats):[];
   const step=diff>0&&changes.length?`
     <div class="pd-step">
-      <div class="pd-step-head"><span>${up?`Step up to ${other.name}`:`Save with ${other.name}`}</span><span>${up?'+':'−'}RM ${rm2(diff)}</span></div>
-      ${up?'':'<div class="pd-step-sub">Costs less, but without:</div>'}
-      <ul>${changes.map(c=>`<li><span class="pd-mark">${up?'+':'−'}</span>${seniorNote(c)}</li>`).join('')}</ul>
-      <button type="button" class="pd-step-btn" onclick="selPlan('${other.key}')">Switch to ${other.name}</button>
+      <div class="pd-step-head"><span>Step up to ${next.name}</span><span>+RM ${rm2(diff)}</span></div>
+      <ul>${changes.map(c=>`<li><span class="pd-mark">+</span>${seniorNote(c)}</li>`).join('')}</ul>
+      <button type="button" class="pd-step-btn" onclick="selPlan('${next.key}')">Switch to ${next.name}</button>
     </div>`:'';
   box.innerHTML=`
     <div class="pd-head">
