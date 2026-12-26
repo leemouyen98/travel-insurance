@@ -303,7 +303,12 @@ try{if(document.documentElement.lang==='en'&&localStorage.getItem('travel_lang')
 @media screen and (prefers-color-scheme: dark) {
   html:not(:has(#step-1.active)) .sky-plane, html:not(:has(#step-1.active)) body::after { display: none; }
   html:not(:has(#step-1.active)) body::before { background: var(--sky); }
+  .focus-mode .sky-plane, body.focus-mode::after { display: none; }
+  body.focus-mode::before { background: var(--sky); }
 }
+/* Focus mode: once the client starts the form, only the form is left (see focusMode) */
+.focus-mode :is(.large-title,.hero,.video-section,.reviews){display:none}
+.focus-mode .panel-heading{padding-top:1rem} /* the title now comes right under the bar */
 
 html{font-size:16px;scroll-behavior:smooth;overflow-x:clip}
 body{
@@ -1728,6 +1733,7 @@ function goStep(n,noCount){
   document.getElementById('step-'+cur).classList.remove('active');
   cur=n;
   document.getElementById('step-'+cur).classList.add('active');
+  if(n>1)focusMode(); // also for a saved application or a shared quote, which open on a later step
   updateNav();
   if(n===2)renderPlans();
   if(n===3)renderStep3();
@@ -1736,6 +1742,35 @@ function goStep(n,noCount){
   if(n>prev&&!noCount)countStep(STEP_COUNT_NAME[n]);
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
+// ═══════════ FOCUS MODE ═══════════
+// The first time the client uses the form, the photo, picture, video and reviews around it step aside.
+// The part they touched stays under their finger, or glides up when the page can't scroll that far.
+// They come back when the page is opened again.
+function focusMode(part){
+  if(document.body.classList.contains('focus-mode'))return;
+  const top=part?.getBoundingClientRect().top;
+  document.querySelector('#videoSection iframe')?.remove(); // a hidden video would keep playing
+  document.body.classList.add('focus-mode');
+  if(!part)return;
+  window.scrollBy({top:part.getBoundingClientRect().top-top,behavior:'instant'});
+  const glide=top-part.getBoundingClientRect().top;
+  if(Math.abs(glide)<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const el of document.getElementById('step-1').children)
+    el.animate?.([{transform:`translateY(${glide}px)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+(function watchFirstUse(){
+  const form=document.getElementById('step-1');
+  const start=e=>{
+    const control=e.target.closest('button,input,[role="radio"]'),part=control?.closest('.field,.card,.nav-btns');
+    if(!part)return;
+    // A tapped text box brings up the keyboard, which moves the page by itself: let that finish first
+    if(e.type==='click'&&control.matches('input'))setTimeout(focusMode,350,part);
+    else focusMode(part);
+  };
+  form.addEventListener('click',start,true);
+  form.addEventListener('input',start,true);
+})();
 
 // ═══════════ STEP ADDRESSES ═══════════
 // Each step gets its own address (/plan, /details, /payment, then /done), so the phone's Back
@@ -4324,7 +4359,7 @@ setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
   try{switched=sessionStorage.getItem('tmLangSwitch')==='1';sessionStorage.removeItem('tmLangSwitch');}catch(e){}
   const d=loadDraft();
   if(!d)return;
-  if(switched){restoreDraft(d,true);return;}
+  if(switched){restoreDraft(d,true);focusMode();return;}
   document.getElementById('resumeText').textContent=say(`Your application is saved on this device: ${draftSummary(d)}. IC and passport numbers are kept only until you close this tab. Start over to erase everything.`,`您的申请已保存在此设备上：${draftSummary(d)}。身份证和护照号码只保留到您关闭此分页。选“重新开始”会删除全部资料。`);
   const card=document.getElementById('resumeCard');
   card.hidden=false;
