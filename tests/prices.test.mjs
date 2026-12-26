@@ -25,7 +25,8 @@ const BROCHURE = {
   },
   D: [[23, 62, 57], [30, 83, 76], [45, 124, 114], [60, 165, 152], [15, 41, 38], [230, 620, 570]], // Columns: Individual, Senior, Family
 };
-const AREA1 = 'Australia, Bangladesh, Brunei, Cambodia, China, Hong Kong, India, Indonesia, Japan, South Korea, Laos, Macau, Maldives, Myanmar, New Zealand, Pakistan, Philippines, Singapore, Sri Lanka, Taiwan, Thailand, Vietnam'.split(', ');
+// The brochure's list, and Mongolia, which Henry confirmed is Area 1 (26 December 2026)
+const AREA1 = 'Australia, Bangladesh, Brunei, Cambodia, China, Hong Kong, India, Indonesia, Japan, South Korea, Laos, Macau, Maldives, Mongolia, Myanmar, New Zealand, Pakistan, Philippines, Singapore, Sri Lanka, Taiwan, Thailand, Vietnam'.split(', ');
 const AREA3 = ['United States', 'Canada', 'Nepal', 'Tibet'];
 
 const rate = (area, who, plan, row) => area === 'D' ? BROCHURE.D[row][WHO.indexOf(who)] : BROCHURE[area][who][row][PLANS.indexOf(plan)];
@@ -38,10 +39,11 @@ const table = (area, who, plan, days, annual) => {
   return price;
 };
 // Worked out in whole sen: the group discount, 8% service tax on domestic trips, then stamp duty.
-// Stamp duty as the site charges it: RM10 from RM150 up, none below
+// Confirmed by Henry on 26 December 2026: 5% off for any two or more on a group policy, seniors included;
+// stamp duty is RM10, waived when the premium is under RM150
 const expected = ({ area, days = 0, annual = false, family = false, adults = 1, seniors = 0 }, plan) => {
   const gross = family ? table(area, 'family', plan, days, annual) : table(area, 'adult', plan, days, annual) * adults + table(area, 'senior', plan, days, annual) * seniors;
-  const net = !family && adults >= 2 ? gross * 95 : gross * 100;
+  const net = !family && adults + seniors >= 2 ? gross * 95 : gross * 100;
   const taxed = area === 'D' ? Math.floor((net * 108 + 50) / 100) : net;
   return (taxed + (taxed >= 15000 ? 1000 : 0)) / 100;
 };
@@ -58,7 +60,7 @@ const take = name => {
 // The page's own price code, with stand-ins for the parts of the screen it writes to
 const site = new Function(`
   const screen = {}, document = { getElementById: id => (screen[id] ??= { textContent: '', style: {} }) };
-  ${['PREMIUMS', 'getBracket', 'applyTax', 'stampDutyAmount', 'taxInclNote', 'applyGroupDiscount', 'S', 'calcPremium', 'paxStr', 'cap', 'rm2', 'planLabel', 'planPriceNote', 'priceBreakdown',
+  ${['PREMIUMS', 'getBracket', 'isGroup', 'applyTax', 'stampDutyAmount', 'taxInclNote', 'applyGroupDiscount', 'S', 'calcPremium', 'paxStr', 'cap', 'rm2', 'planLabel', 'planPriceNote', 'priceBreakdown',
     'AREA1_COUNTRIES', 'AREA3_COUNTRIES', 'AREA_RANK', 'areaForPlace', 'tripArea', 'parseDay', 'daysBetween', 'MAX_TRIP_DAYS'].map(take).join('\n')}
   return { areaForPlace, tripArea, daysBetween, MAX_TRIP_DAYS, show(trip, plan) {
     const { area, days = 0, annual = false, family = false, adults = 1, seniors = 0, children = 0 } = trip;
@@ -87,7 +89,7 @@ test('every trip length from 1 to 180 days, and annual, is priced as in the broc
   assert.equal(n, 4 * 3 * 3 * 181); assert.equal(site.MAX_TRIP_DAYS, 180);
 });
 
-test('groups of up to 10 adults and 10 seniors add up, with 5% off for two or more adults', () => {
+test('groups of up to 10 adults and 10 seniors add up, with 5% off for two or more people, seniors included', () => {
   for (const area of AREAS) for (const plan of PLANS) for (const trip of [{ days: 4 }, { days: 8 }, { days: 14 }, { days: 25 }, { days: 40 }, { annual: true }])
     for (let adults = 0; adults <= 10; adults++) for (let seniors = adults ? 0 : 1; seniors <= 10; seniors++) check({ area, ...trip, adults, seniors }, plan);
 });
@@ -148,6 +150,11 @@ test('the FAQ premium tables match the brochure', () => {
   assert.deepEqual(tables[3], BROCHURE.D, 'the domestic table');
 });
 
+test('the FAQ lists the same Area 1 countries', () => {
+  const lists = [...read('public/faq.html').matchAll(/Area 1(?:<\/strong>)? \(Asia Pacific\): ([^.]+)\./g)].map(m => m[1].replace('Korea', 'South Korea').split(/, | and /));
+  assert.deepEqual(lists, [AREA1, AREA1]);
+});
+
 test('the example trips and the prices quoted in words are right', () => {
   const html = read('public/faq.html'), short = n => 'RM' + (Number.isInteger(n) ? n.toLocaleString('en-MY') : money(n));
   const EXAMPLES = { '7 days in Japan, one adult': { area: 1, days: 7 }, '10 days in Korea, family of four': { area: 1, days: 10, family: true, adults: 2 }, '14 days in Europe, two friends on one group policy': { area: 2, days: 14, adults: 2 },
@@ -168,14 +175,10 @@ test('the example trips and the prices quoted in words are right', () => {
   const llms = read('public/llms.txt'); assert.ok(llms.includes('from RM47 for 1 to 5 days') && llms.includes('RM23 for domestic'), 'llms.txt');
 });
 
-// Where the site and Tokio Marine's papers differ. These are shown as "todo" and don't fail the run.
-// Once Henry has the answer, change the page (or drop the check) and take the "todo" off.
-test('open question: 5% off for any two people on a group policy, seniors included', { todo: 'the page counts adults only' }, () => {
-  for (const [adults, seniors] of [[1, 1], [0, 2]]) assert.ok(site.show({ area: 1, days: 7, adults, seniors }, 'essential').items.some(i => /Group Discount/.test(i.label)), `${adults} adult(s) and ${seniors} senior(s) get no discount`);
-});
-test('open question: RM10 stamp duty on every policy, as the brochure says', { todo: 'the page charges none under RM150' }, () => {
-  assert.equal(site.show({ area: 1, days: 7 }, 'essential').total, 94);
-});
-test('open question: Mongolia is not in the brochure\'s Area 1', { todo: 'the page prices it as Area 1' }, () => {
-  assert.equal(site.areaForPlace('Mongolia'), '2');
+test('the discount and the review page say "group" for any two people, but not for one or a family', () => {
+  for (const [who, group] of [[{ adults: 2 }, true], [{ adults: 1, seniors: 1 }, true], [{ adults: 0, seniors: 2 }, true], [{ adults: 1 }, false], [{ adults: 0, seniors: 1 }, false], [{ family: true, adults: 2, children: 2 }, false]]) {
+    const s = site.show({ area: 1, days: 7, ...who }, 'essential');
+    assert.equal(s.items.some(i => i.label === '5% Group Discount'), group, JSON.stringify(who)); assert.equal(/5% group discount/.test(s.note), group, JSON.stringify(who));
+  }
+  assert.ok(page.includes("isGroup()?'Group':'Individual'"), 'the review page');
 });

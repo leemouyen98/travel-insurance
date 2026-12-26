@@ -1583,10 +1583,10 @@ function taxInclNote(base, isDomestic) {
   return parts.length ? 'incl. ' + parts.join(' & ') : '';
 }
 
-// 5% group discount: 2+ adults, individual/group policy only (not family)
+// A group policy: 2+ travellers of any age, seniors included, not on a family plan. It gets 5% off
+function isGroup() { return S.policyType !== 'family' && S.adults + S.seniors >= 2; }
 function applyGroupDiscount(base) {
-  const eligible = S.policyType !== 'family' && S.adults >= 2;
-  if (!eligible) return base;
+  if (!isGroup()) return base;
   return Math.round(base * 0.95 * 100) / 100;
 }
 
@@ -2363,8 +2363,7 @@ function planLabel(){
 // Plans show the all-in price (the same number as the price bar and the total payable),
 // with what it includes underneath.
 function planPriceNote(key){
-  const groupEligible = S.policyType !== 'family' && S.adults >= 2;
-  return [paxStr(), groupEligible ? '5% group discount' : '', taxInclNote(S.premiums[key], S.area === 'D')]
+  return [paxStr(), isGroup() ? '5% group discount' : '', taxInclNote(S.premiums[key], S.area === 'D')]
     .filter(Boolean).join(' · ');
 }
 
@@ -3265,7 +3264,7 @@ function renderReview(){
   const dates=S.tripType==='annual'
     ?(S.annualStart&&S.annualEnd?`${fmtRange(S.annualStart,S.annualEnd)} (12 months)`:'')
     :(S.dateFrom&&S.dateTo?`${fmtRange(S.dateFrom,S.dateTo)} (${S.days} day${S.days!==1?'s':''})`:'');
-  const cover=(S.tripType==='annual'?'Annual':'Single trip')+' · '+(S.policyType==='family'?'Family':S.adults>=2?'Group':'Individual');
+  const cover=(S.tripType==='annual'?'Annual':'Single trip')+' · '+(S.policyType==='family'?'Family':isGroup()?'Group':'Individual');
   const flights=collectFlights().map(f=>[f.departureFlightNumber,f.departureDate].filter(Boolean).join(' · '));
   const dests=S.destinations.filter(p=>p!=='Malaysia');
   const destination=dests.length?`${dests.join(', ')} · ${AREA_NAME[S.area]}`:(AREA_REVIEW[S.area]||'');

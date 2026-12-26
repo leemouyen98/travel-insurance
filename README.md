@@ -96,8 +96,7 @@ npm test
 
 `tests/prices.test.mjs` compares the page, the FAQ, `llms.txt` and the email to Henry with Tokio Marine's
 brochure (`public/assets/Explorer.pdf`, a picture, so its prices are typed into the test). If Tokio Marine
-changes its prices, change the test's tables first: the failures then list every place to update. Lines
-marked `TODO` are open questions about Tokio Marine's rules, not failures.
+changes its prices, change the test's tables first: the failures then list every place to update.
 
 For function typechecking:
 
