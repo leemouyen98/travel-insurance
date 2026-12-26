@@ -513,6 +513,9 @@ body{
 .pd-step-btn:hover{background:var(--bg)}
 .fy{color:var(--green);flex-shrink:0;margin-top:1px}
 /* ── A bad day: what the chosen plan would pay on an example day ── */
+.btn-share{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;margin-top:.5rem;padding:0 1.2rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.btn-share svg{width:18px;height:18px;flex:none}
+@media(hover:hover){.btn-share:hover{border-color:currentColor}}
 .bad-day{margin-bottom:1.2rem;padding:1.2rem 1.2rem 1.1rem;border-radius:var(--r);background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-card)}
 .bd-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0 1rem}
 .bd-btn{
@@ -1277,6 +1280,7 @@ body{
 
   <div class="nav-btns">
     <button class="btn-primary" onclick="goStep(3)">Continue · Traveller Details</button>
+    <button type="button" class="btn-share" onclick="shareQuote(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11.5H5v9h14v-9h-1"/></svg><span aria-live="polite">Share this quote</span></button>
   </div>
 </div>
 
@@ -1570,7 +1574,7 @@ const S={
 let cur=1;
 const STEP_LABELS=['Trip','Plan','Traveller Details','Review & Pay'];
 
-function goStep(n){
+function goStep(n,noCount){
   if(n<1)return;
   if(n>cur&&!validateStep(cur))return;
   const prev=cur;
@@ -1582,7 +1586,7 @@ function goStep(n){
   if(n===3)renderStep3();
   if(n===4){renderReview();if(!wizardTurnstileRendered)renderWizardTurnstile();}
   syncStepUrl(n,prev);
-  if(n>prev)countStep(STEP_COUNT_NAME[n]);
+  if(n>prev&&!noCount)countStep(STEP_COUNT_NAME[n]);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1596,6 +1600,7 @@ const STEP_TITLE=['',document.title,'Choose your plan · Tokio Marine Explorer',
 const NAV_SID=Math.random().toString(36).slice(2); // tells this page load's entries apart from a previous load's
 let navStack=[1],navPos=0,navExpectPop=0,navFromHistory=false,navDone=false;
 if('scrollRestoration' in history)history.scrollRestoration='manual'; // goStep scrolls to the top itself
+const SHARED_HASH=location.hash; // a shared quote (#q=…), read before the address is tidied below
 // Always open on the first step: a reload or shared link on /plan starts the form from the beginning
 history.replaceState({tmStep:1,i:0,sid:NAV_SID},'',STEP_PATH[1]+location.search);
 
@@ -3819,6 +3824,7 @@ document.getElementById('declaration').addEventListener('change',updateSubmitSta
 const DRAFT_KEY='tmExplorerDraft.v1';
 const DRAFT_TTL=3*24*60*60*1000;
 let draftTimer=null,draftDone=false;
+let draftHeld=false; // a shared quote is open over an application already saved on this device
 let pendingDraft=null; // step-3 details waiting for the traveller cards to be built
 
 function travellerIds(){
@@ -3907,6 +3913,7 @@ function buildDraft(){
 const ID_KEY='tmExplorerIds.v1';
 function saveDraft(){
   if(draftDone)return;
+  if(draftHeld&&cur<3)return; // only looking at a shared quote: keep the saved application
   if(!S.area&&!S.dateFrom&&!S.annualStart)return; // nothing worth keeping yet
   document.getElementById('resumeCard').hidden=true; // a new application replaces the old one
   const d=buildDraft(),ids={trav:{},nominees:d.nominees.map(n=>n.nric||'')};
@@ -3940,11 +3947,12 @@ function draftSummary(d){
   const dates=s.tripType==='annual'?'Annual cover':(s.dateFrom&&s.dateTo?fmtRange(s.dateFrom,s.dateTo):'');
   return[pax,area,dates].filter(Boolean).join(' · ');
 }
-function restoreDraft(d){
-  const s=d.S;
+// Puts a trip's answers back on step 1, from a saved draft or a shared quote
+function applyTrip(s){
   const tgl=(fn,val)=>document.querySelector(`.tgl-btn[onclick^="${fn}('${val}'"]`);
-  if(s.tripType==='annual')setTripType('annual',tgl('setTripType','annual'));
-  if(s.policyType==='family')setPolicyType('family',tgl('setPolicyType','family'));
+  const trip=s.tripType==='annual'?'annual':'single',policy=s.policyType==='family'?'family':'individual';
+  if(S.tripType!==trip)setTripType(trip,tgl('setTripType',trip));
+  if(S.policyType!==policy)setPolicyType(policy,tgl('setPolicyType',policy));
   S.adults=s.adults;S.seniors=s.seniors;S.children=s.children;
   syncStepperUI();
   S.destinations=Array.isArray(s.destinations)?s.destinations:[];
@@ -3958,8 +3966,12 @@ function restoreDraft(d){
     onDate();
   }
   S.plan=s.plan||'essential';
-  S.payMethod=s.payMethod||S.payMethod;
   calcPremium();
+}
+function restoreDraft(d){
+  draftHeld=false;
+  applyTrip(d.S);
+  S.payMethod=d.S.payMethod||S.payMethod;
 
   const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v;};
   set('emailInput',d.contact?.email);set('phoneInput',d.contact?.phone);
@@ -3990,6 +4002,52 @@ function restoreDraft(d){
   if(cur===4&&Date.now()-d.savedAt<30*60*1000&&awaitingSlip())setTimeout(nudgeUpload,400);
   scheduleDraftSave();
 }
+// ═══════════ SHARE THIS QUOTE ═══════════
+// A link that opens this quote for a travel partner, or for later. It holds only the trip and
+// the plan: never names, IC or passport numbers, or contact details.
+function quoteLink(){
+  const q={trip:S.tripType,policy:S.policyType,a:S.adults,s:S.seniors,c:S.children,area:S.area,to:S.destinations,plan:S.plan};
+  if(S.tripType==='annual')q.start=S.annualStart;else q.dates=[S.dateFrom,S.dateTo];
+  return location.origin+'/#q='+btoa(unescape(encodeURIComponent(JSON.stringify(q)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function shareQuote(btn){
+  const url=quoteLink();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){
+    const text=`Travel insurance quote, Tokio Marine Explorer: ${planLabel()}, ${draftSummary({S})}. RM${rm2(S.totals[S.plan])} in total`;
+    try{await navigator.share({title:STEP_TITLE[1],text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    const label=btn.querySelector('span');
+    label.textContent='Link copied';
+    clearTimeout(btn._t);
+    btn._t=setTimeout(()=>{label.textContent='Share this quote';},2000);
+  }catch(e){window.prompt('Copy this link:',url);}
+}
+// The link's contents are untrusted: only known answers and sensible numbers are used
+function readSharedQuote(){
+  const m=SHARED_HASH.match(/^#q=([A-Za-z0-9_-]{10,3000})$/);
+  if(!m)return null;
+  try{
+    const q=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+    const known=new Set([...DEST_NAMES,...POPULAR_DESTS.map(([v])=>v),'Malaysia']);
+    // A country this page doesn't know would change the area, and so the price: use the area sent instead
+    const destinations=Array.isArray(q.to)&&q.to.every(d=>known.has(d))?[...new Set(q.to)]:[];
+    const day=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(parseDay(v))&&isoDay(parseDay(v))===v?v:'';
+    const count=(v,min,max)=>Math.min(max,Math.max(min,Math.round(+v)||0));
+    const family=q.policy==='family';
+    const s={tripType:q.trip==='annual'?'annual':'single',policyType:family?'family':'individual',
+      adults:count(q.a,family?1:0,family?2:10),seniors:family?0:count(q.s,0,10),children:family?count(q.c,0,10):0,
+      destinations,area:tripArea(destinations)||(['D','1','2','3'].includes(q.area)?q.area:''),
+      dateFrom:day(q.dates?.[0]),dateTo:day(q.dates?.[1]),annualStart:day(q.start),
+      plan:['basic','essential','deluxe'].includes(q.plan)?q.plan:'essential'};
+    if(!s.adults&&!s.seniors)s.adults=1;
+    return s.area?s:null;
+  }catch(e){return null;}
+}
+// A shared link pasted into a tab that already has this page open
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#q='))location.reload();});
+
 setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
 (function initDraft(){
   const d=loadDraft();
@@ -3998,7 +4056,14 @@ setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
   const card=document.getElementById('resumeCard');
   card.hidden=false;
   document.getElementById('resumeBtn').onclick=()=>{card.hidden=true;restoreDraft(d);};
-  document.getElementById('resumeFresh').onclick=()=>{card.hidden=true;clearDraft();};
+  document.getElementById('resumeFresh').onclick=()=>{card.hidden=true;clearDraft();draftHeld=false;};
+})();
+(function initShared(){
+  const s=readSharedQuote();
+  if(!s)return;
+  draftHeld=!document.getElementById('resumeCard').hidden;
+  applyTrip(s);
+  goStep(2,true); // dates that have passed stop it at step 1, with the usual message
 })();
 
 // ═══════════ HELPERS ═══════════
