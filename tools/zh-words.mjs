@@ -35,6 +35,7 @@ export const FORM = [
   ['What clients say about Henry', '客户对 Henry 的评价'], ['Marketing Executive', '营销执行员'], ['Senior Accountant', '高级会计师'], ['Project Engineer', '项目工程师'],
   // Step 2
   ['>Choose your plan<', '>选择计划<'], ['Prices shown are calculated for your specific trip.', '以下保费按您的行程计算。'], ['aria-label="Plan"', 'aria-label="计划"'],
+  ['3 everyday examples', '3 个日常例子'],
   ["Pick one to see what this plan would pay, and what it wouldn't.", '选一种情况，看看这个计划会赔什么、不赔什么。'],
   ['<strong>CFAR (Deluxe only)</strong> reimburses 75% of your flight/accommodation expenses, up to RM5,000. Only valid if this policy is purchased within <strong>14 days</strong> of booking your flight/accommodation, and if you cancel <strong>more than 48 hours</strong> before departure. Not payable if any refund or credit is recoverable from another party.',
     '<strong>任何原因取消（CFAR，只限 Deluxe）</strong>赔您 75% 的机票和酒店费用，最高 RM5,000。条件是在订机票或酒店后 <strong>14 天内</strong>购买这份保单，并在出发前<strong>超过 48 小时</strong>取消。若可从其他方面取回任何退款或抵用额，则不赔。'],
