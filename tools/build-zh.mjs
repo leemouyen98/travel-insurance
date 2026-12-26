@@ -37,7 +37,7 @@ const KEEP = /Henry Lee|henrylee\.cc|Tokio Marine Insurans \(Malaysia\) Berhad|T
 function leftovers(html, name) {
   const left = [];
   outsideCode(html, part => {
-    part = part.slice(part.includes('<body') ? part.indexOf('<body') : 0).replace(/<!--[\s\S]*?-->/g, '').replace(/<blockquote lang="en">[\s\S]*?<\/blockquote>/g, '').replace(/<a [^>]*id="navLang"[\s\S]*?<\/a>/g, '');
+    part = part.slice(part.includes('<body') ? part.indexOf('<body') : 0).replace(/<!--[\s\S]*?-->/g, '').replace(/<blockquote lang="en">[\s\S]*?<\/blockquote>/g, '').replace(/<div [^>]*id="navLang"[\s\S]*?<\/div>/g, '');
     const said = [...part.replace(/<[^>]+>/g, '\n').split('\n'), ...[...part.matchAll(/\s(?:placeholder|aria-label|alt|title)="([^"]*)"/g)].map(m => m[1])];
     for (const t of said) if (/[A-Za-z]{2}/.test(t.replace(/&[a-z]+;|&#\w+;/g, ' ').replace(KEEP, ''))) left.push(t.trim());
     return '';
@@ -62,7 +62,12 @@ function head(html, path, { title, desc, ogTitle = title, ogDesc = desc, source 
 }
 // Links that have a Chinese page go to it
 const links = html => outsideCode(html, p => p.replace(/href="\/faq(#[^"]*)?"/g, 'href="/zh/faq$1"').replace(/href="\/"/g, 'href="/zh/"').replace(/href="https:\/\/www\.henrylee\.cc\/"/g, 'href="https://www.henrylee.cc/zh/"'));
-const button = (html, to) => outsideCode(html, p => p.replace(/<a href="[^"]*" class="nav-lang" id="navLang" lang="zh" hreflang="zh-Hans"([^>]*)>中文<\/a>/, (_, more) => `<a href="${to}" class="nav-lang" id="navLang" lang="en" hreflang="en"${more.replace("'zh'", "'en'")}>EN</a>`));
+// The language switch, turned round: 中 is the page in use and EN is the link
+const button = (html, to) => {
+  const re = /<div class="nav-lang" id="navLang">.*?<a [^>]*onclick="([^"]*)">中<\/a><\/div>/;
+  if (!re.test(html)) throw new Error('No language switch');
+  return html.replace(re, (_, click) => `<div class="nav-lang" id="navLang"><a href="${to}" data-lang="en" lang="en" hreflang="en" aria-label="English" onclick="${click.replace("'zh'", "'en'")}">EN</a><span class="sep" aria-hidden="true">|</span><span class="active" lang="zh" aria-current="true">中</span></div>`);
+};
 
 export function buildForm() {
   let html = translate(read('index.html'), FORM, 'index.html');

@@ -279,14 +279,14 @@ html[lang^="zh"] :is(.nav-title-name,.large-title-name){font-family:"Roboto Seri
 .nav-title-name{font-family:var(--font-display);font-size:1.02rem;font-weight:700;letter-spacing:-.02em;color:var(--text);text-decoration:none;line-height:1.15}
 .brand-dot{color:var(--accent-bright)}
 .nav-title-step{font-size:.75rem;color:var(--text-2)}
-.nav-lang{
-  position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  height:30px;min-width:30px;padding:0 .65rem;border-radius:999px;
-  background:var(--surface-2);color:var(--text);font-size:.78rem;font-weight:600;text-decoration:none;transition:opacity var(--ease);
-}
+/* Language switch: the same pill on every henrylee.cc site */
+.nav-lang{display:flex;align-items:center;flex-shrink:0;gap:4px;padding:4px 10px;border:1px solid var(--border);border-radius:20px;color:var(--text-2);font-size:12px;font-weight:400;line-height:1.375;white-space:nowrap}
+.nav-lang a{position:relative;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:none}
+.nav-lang a::after{content:'';position:absolute;inset:-15px -6px}
+.nav-lang .active{color:var(--text);font-weight:600}
+.nav-lang .sep{color:var(--border)}
+.nav-lang a:hover{color:var(--text)}
 .nav-lang[hidden]{display:none}
-.nav-lang::before{content:'';position:absolute;inset:-7px -3px}
-.nav-lang:hover{opacity:.7}
 .nav-wa{
   position:relative;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -1072,7 +1072,7 @@ html[lang^="zh"] :is(.nav-title-name,.large-title-name){font-family:"Roboto Seri
       <span class="nav-title-step" id="navStepLabel">Trip</span>
     </div>
     <div class="nav-right">
-    <a href="/zh/" class="nav-lang" id="navLang" lang="zh" hreflang="zh-Hans" onclick="switchLang(event)">中文</a>
+    <div class="nav-lang" id="navLang"><span class="active" lang="en" aria-current="true">EN</span><span class="sep" aria-hidden="true">|</span><a href="/zh/" data-lang="zh" lang="zh" hreflang="zh-Hans" aria-label="中文" onclick="switchLang(event)">中</a></div>
     <a href="https://wa.me/60126123540" class="nav-wa" target="_blank" rel="noopener" aria-label="WhatsApp Henry">
       <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.535 4.07 1.475 5.793L0 24l6.348-1.453A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.791 9.791 0 01-5.013-1.373l-.36-.213-3.727.853.876-3.618-.234-.371A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
     </a>

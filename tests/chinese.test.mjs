@@ -37,7 +37,7 @@ test('Google reads the same Chinese questions people see', () => {
 test('the Chinese pages stay in Chinese when you follow a link', () => {
   for (const f of ['public/zh/index.html', 'public/zh/faq.html']) {
     const html = words(read(f));
-    assert.ok(!/href="\/faq(?![^>]*navLang)/.test(html), f); assert.ok(!/href="\/"(?![^>]*navLang)/.test(html), f);
+    assert.ok(!/href="\/faq(?![^>]*data-lang)/.test(html), f); assert.ok(!/href="\/"(?![^>]*data-lang)/.test(html), f);
   }
 });
 
