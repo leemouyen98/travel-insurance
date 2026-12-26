@@ -8,8 +8,9 @@ Only `public/` is published as the website (`pages_build_output_dir` in `wrangle
 
 - `public/index.html`: the entire client-facing app — markup, styles, and quote/form logic all live inline in this one file.
 - `public/faq.html`: the plans & FAQ page, styled by `public/assets/page.css`.
+- `public/zh/index.html` and `public/zh/faq.html`: the Chinese pages, built from the two above. Don't edit them; see "Chinese pages".
 - `public/404.html`: the "not found" page for any unknown address.
-- `public/_redirects`: sends retired `/chat` links to `/`, and serves the form at each step's address (`/plan`, `/details`, `/payment`, `/done`).
+- `public/_redirects`: sends retired `/chat` links to `/`, and serves the form at each step's address (`/plan`, `/details`, `/payment`, `/done`, and the same under `/zh`).
 - `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`: for search engines and AI assistants.
 - `public/assets/`: images, the Explorer brochure and FAQ PDFs, and the Tokio Marine Assistance contact card linked from the pages.
 - `public/favicon.svg`, `public/apple-touch-icon.png`, `public/duitnow-qr.png`: icons and the DuitNow payment QR.
@@ -85,6 +86,20 @@ python3 -m http.server 8788 --directory public
 ```
 
 Then open [http://localhost:8788](http://localhost:8788).
+
+## Chinese pages
+
+The Chinese form is at `/zh/` and the Chinese FAQ at `/zh/faq`. After any change to `public/index.html` or `public/faq.html`, build them again:
+
+```bash
+npm run zh
+```
+
+- Fixed words on the form are in `tools/zh-words.mjs`, the FAQ in `tools/zh-faq.mjs`, country names in `tools/zh-places.mjs`.
+- Words the form's script shows sit beside the English in `public/index.html`, as `say('English','中文')`.
+- The build stops with a message if an English text changed or a new one has no Chinese yet. Prices come from the English pages, so they always match.
+- The email to Henry stays in English, with a line saying the client used the Chinese page.
+- `public/assets/og-travel-zh.jpg` is the picture WhatsApp shows for a Chinese link. It carries the "from RM58" price.
 
 ## Price checks
 

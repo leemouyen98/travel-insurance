@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>/* Someone who chose 中文 before goes straight to the Chinese page */
+try{if(document.documentElement.lang==='en'&&localStorage.getItem('travel_lang')==='zh')location.replace('/zh/'+location.search+location.hash);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
@@ -12,6 +14,9 @@
 <meta name="description" content="Get a travel insurance quote in minutes. Compare Basic, Essential and Deluxe plans, then submit your details online with Henry Lee, your Tokio Marine advisor.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://travel.henrylee.cc/">
+<link rel="alternate" hreflang="en-MY" href="https://travel.henrylee.cc/">
+<link rel="alternate" hreflang="zh-Hans-MY" href="https://travel.henrylee.cc/zh/">
+<link rel="alternate" hreflang="x-default" href="https://travel.henrylee.cc/">
 <meta property="og:title" content="Tokio Marine Explorer Travel Insurance | Henry Lee">
 <meta property="og:description" content="Get a travel insurance quote in minutes. Compare plans and submit your details online with Henry Lee, your Tokio Marine advisor.">
 <meta property="og:type" content="website">
@@ -131,7 +136,7 @@
       "@id": "https://travel.henrylee.cc/#website",
       "url": "https://travel.henrylee.cc/",
       "name": "Tokio Marine Explorer by Henry Lee",
-      "inLanguage": "en-MY",
+      "inLanguage": ["en-MY", "zh-Hans-MY"],
       "publisher": {
         "@id": "https://www.henrylee.cc/#agency"
       }
@@ -241,6 +246,13 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 
+/* Chinese page: the headings use the phone's own Chinese font, unsqueezed */
+html[lang^="zh"]{--font-display:var(--font-body)}
+html[lang^="zh"] :is(.panel-title,.hero-title,.success-title,.pd-name,.resume-title){letter-spacing:0;font-weight:700}
+html[lang^="zh"] :is(.pbox-note,.pbox-sub,.pd-sub,.rv-label){word-break:keep-all;overflow-wrap:anywhere}
+html[lang^="zh"] :is(p,.panel-sub,.info-box){text-wrap:pretty}
+html[lang^="zh"] :is(.nav-title-name,.large-title-name){font-family:"Roboto Serif",Georgia,serif}
+
 /* ── Layout ── */
 .wrap{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:0 1.25rem 5rem}
 
@@ -251,7 +263,8 @@ body{
   backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
   border-bottom:.5px solid var(--border);
 }
-.nav-bar{display:flex;align-items:center;gap:.4rem;padding:.6rem 1.25rem}
+.nav-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.4rem;padding:.6rem 1.25rem}
+.nav-right{justify-self:end;display:flex;align-items:center;gap:.5rem}
 .nav-back{
   position:relative;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -266,6 +279,14 @@ body{
 .nav-title-name{font-family:var(--font-display);font-size:1.02rem;font-weight:700;letter-spacing:-.02em;color:var(--text);text-decoration:none;line-height:1.15}
 .brand-dot{color:var(--accent-bright)}
 .nav-title-step{font-size:.75rem;color:var(--text-2)}
+.nav-lang{
+  position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  height:30px;min-width:30px;padding:0 .65rem;border-radius:999px;
+  background:var(--surface-2);color:var(--text);font-size:.78rem;font-weight:600;text-decoration:none;transition:opacity var(--ease);
+}
+.nav-lang[hidden]{display:none}
+.nav-lang::before{content:'';position:absolute;inset:-7px -3px}
+.nav-lang:hover{opacity:.7}
 .nav-wa{
   position:relative;
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -1050,9 +1071,12 @@ body{
       <a class="nav-title-name" href="https://www.henrylee.cc/" target="_blank" rel="noopener">Henry Lee<span class="brand-dot" aria-hidden="true">.</span></a>
       <span class="nav-title-step" id="navStepLabel">Trip</span>
     </div>
+    <div class="nav-right">
+    <a href="/zh/" class="nav-lang" id="navLang" lang="zh" hreflang="zh-Hans" onclick="switchLang(event)">中文</a>
     <a href="https://wa.me/60126123540" class="nav-wa" target="_blank" rel="noopener" aria-label="WhatsApp Henry">
       <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.096.535 4.07 1.475 5.793L0 24l6.348-1.453A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.791 9.791 0 01-5.013-1.373l-.36-.213-3.727.853.876-3.618-.234-.371A9.778 9.778 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
     </a>
+    </div>
   </div>
   <div class="progress-track" id="progressTrack" aria-hidden="true">
     <div class="progress-seg active" id="pseg-1"></div>
@@ -1524,6 +1548,19 @@ body{
 </div><!-- /wrap -->
 
 <script>
+// ═══════════ LANGUAGE ═══════════
+// English at /, Chinese at /zh/. tools/build-zh.mjs makes the Chinese page from this file, with the same
+// code: say() picks the words, so change both when you change one. What goes to Henry by email stays in
+// English on both pages.
+const ZH=document.documentElement.lang.startsWith('zh');
+const say=(en,zh)=>ZH?zh:en;
+const HOME=say('','/zh'); // where this language's addresses start
+const PLACE_ZH={}; // country names, filled in on the Chinese page from tools/zh-places.mjs
+const place=n=>PLACE_ZH[n]||n;
+const tight=t=>t.replace(/([一-龥]) (?=[一-龥])/g,'$1'); // no space between two Chinese characters
+const LOCALE=say('en-GB','zh-CN');
+const list=(items,and=say(' and ','和'))=>items.length>1?items.slice(0,-1).join(say(', ','、'))+and+items[items.length-1]:items[0]||'';
+
 // ═══════════ PREMIUM RATES ═══════════
 // Brackets: [≤5d, ≤10d, ≤18d, ≤31d, 32+d, annual]
 const PREMIUMS = {
@@ -1579,8 +1616,8 @@ function stampDutyAmount(base, isDomestic) {
 function taxInclNote(base, isDomestic) {
   const parts = [];
   if (isDomestic) parts.push('8% SST');
-  if (stampDutyAmount(base, isDomestic) > 0) parts.push('RM10 stamp duty');
-  return parts.length ? 'incl. ' + parts.join(' & ') : '';
+  if (stampDutyAmount(base, isDomestic) > 0) parts.push(say('RM10 stamp duty', 'RM10 印花税'));
+  return parts.length ? say('incl. ', '已含 ') + parts.join(say(' & ', ' 和 ')) : '';
 }
 
 // A group policy: 2+ travellers of any age, seniors included, not on a family plan. It gets 5% off
@@ -1610,7 +1647,7 @@ const S={
 
 // ═══════════ NAVIGATION ═══════════
 let cur=1;
-const STEP_LABELS=['Trip','Plan','Traveller Details','Review & Pay'];
+const STEP_LABELS=say(['Trip','Plan','Traveller Details','Review & Pay'],['行程','计划','旅客资料','确认及付款']);
 
 function goStep(n,noCount){
   if(n<1)return;
@@ -1633,8 +1670,8 @@ function goStep(n,noCount){
 // button goes back a step instead of leaving the form, and page analytics can see each step.
 // The browser's history is kept in step with the form: moving forward adds an entry, moving back
 // (the ‹ button or an Edit link) returns to the entry already there rather than stacking new ones.
-const STEP_PATH=['','/','/plan','/details','/payment'];
-const STEP_TITLE=['',document.title,'Choose your plan · Tokio Marine Explorer','Traveller details · Tokio Marine Explorer','Review & pay · Tokio Marine Explorer'];
+const STEP_PATH=['',HOME+'/',HOME+'/plan',HOME+'/details',HOME+'/payment'];
+const STEP_TITLE=['',document.title,...say(['Choose your plan','Traveller details','Review & pay'],['选择计划','旅客资料','确认及付款']).map(t=>t+' · Tokio Marine Explorer')];
 const NAV_SID=Math.random().toString(36).slice(2); // tells this page load's entries apart from a previous load's
 let navStack=[1],navPos=0,navExpectPop=0,navFromHistory=false,navDone=false;
 if('scrollRestoration' in history)history.scrollRestoration='manual'; // goStep scrolls to the top itself
@@ -1722,6 +1759,7 @@ function renderWizardTurnstile(){
     sitekey:TURNSTILE_SITEKEY,
     action:'submit_application',
     theme:'auto',
+    language:say('auto','zh-cn'),
     size:'flexible', // fills the column instead of a fixed 300px box, so it fits narrow phones
     appearance:'interaction-only',
     callback:(token)=>{ wizardTurnstileToken=token; wizardTurnstileFailed=false; updateSubmitState(); },
@@ -1762,39 +1800,39 @@ function validateStep(n){
     if(!S.area){
       const grid=document.getElementById('areaGrid');
       grid.classList.add('err');
-      showFieldError(grid,'Please select your coverage area.');
+      showFieldError(grid,say('Please select your coverage area.','请选择保障地区。'));
       return false;
     }
     if(S.tripType==='single'&&(!S.dateFrom||!S.dateTo)){
       if(!S.dateFrom)document.getElementById('dateFromBtn').classList.add('err');
       if(!S.dateTo)document.getElementById('dateToBtn').classList.add('err');
-      showFieldError(document.getElementById('dateSection'),'Please select both your departure and return dates.');
+      showFieldError(document.getElementById('dateSection'),say('Please select both your departure and return dates.','请选择出发和回程日期。'));
       return false;
     }
     if(S.tripType==='single'&&S.dateFrom&&S.dateFrom<todayStr){
       document.getElementById('dateFromBtn').classList.add('err');
-      showFieldError(document.getElementById('dateSection'),'Departure date cannot be in the past.');
+      showFieldError(document.getElementById('dateSection'),say('Departure date cannot be in the past.','出发日期不能早于今天。'));
       return false;
     }
     if(S.tripType==='single'&&S.days<1){
       document.getElementById('dateToBtn').classList.add('err');
-      showFieldError(document.getElementById('dateSection'),'Return date must be after departure date.');
+      showFieldError(document.getElementById('dateSection'),say('Return date must be after departure date.','回程日期必须在出发日期之后。'));
       return false;
     }
     if(S.tripType==='single'&&S.days>180){
       document.getElementById('dateToBtn').classList.add('err');
-      showFieldError(document.getElementById('dateSection'),"Trip length exceeds the maximum 180 consecutive days covered under this Policy. Please WhatsApp Henry for a custom arrangement.");
+      showFieldError(document.getElementById('dateSection'),say("Trip length exceeds the maximum 180 consecutive days covered under this Policy. Please WhatsApp Henry for a custom arrangement.","行程超过保单最长的连续 180 天。请 WhatsApp Henry 另作安排。"));
       return false;
     }
     if(S.tripType==='annual'&&!S.annualStart){
       const startEl=document.getElementById('annualStart');
       startEl.classList.add('err');
-      showFieldError(document.getElementById('annualDateSection'),'Please select a policy start date for the Annual plan.');
+      showFieldError(document.getElementById('annualDateSection'),say('Please select a policy start date for the Annual plan.','请选择全年计划的开始日期。'));
       return false;
     }
     if(S.tripType==='annual'&&S.annualStart&&S.annualStart<todayStr){
       document.getElementById('annualStart').classList.add('err');
-      showFieldError(document.getElementById('annualDateSection'),'Policy start date cannot be in the past.');
+      showFieldError(document.getElementById('annualDateSection'),say('Policy start date cannot be in the past.','保单开始日期不能早于今天。'));
       return false;
     }
   }
@@ -1805,7 +1843,7 @@ function validateStep(n){
     const owner=ti=>{
       const id=travellerIds()[ti];
       const nm=(document.getElementById(`name-${id}`)?.value||'').trim().split(/\s+/)[0];
-      return nm||`Traveller ${ti+1}`;
+      return nm||say(`Traveller ${ti+1}`,`旅客 ${ti+1}`);
     };
     const bad=[];
     document.querySelectorAll('#nomineeContainer .nom-block').forEach(block=>{
@@ -1815,9 +1853,9 @@ function validateStep(n){
       const nricEl=document.getElementById(`nom-nric-${nid}`);
       const relEl=document.getElementById(`nom-rel-${nid}`);
       const who=owner(+block.dataset.ti);
-      if(nricEl&&!nricEl.value.trim()){nricEl.classList.add('err');bad.push([nricEl,`${who}'s nominee, ${name}, needs an NRIC number.`]);}
+      if(nricEl&&!nricEl.value.trim()){nricEl.classList.add('err');bad.push([nricEl,say(`${who}'s nominee, ${name}, needs an NRIC number.`,`请填写 ${who} 的受益人 ${name} 的身份证号码。`)]);}
       // Henry needs the relationship to key the nominee into the insurer's system
-      if(relEl&&!relEl.value){relEl.classList.add('err');bad.push([relEl,`Please choose how ${name} is related to ${who}.`]);}
+      if(relEl&&!relEl.value){relEl.classList.add('err');bad.push([relEl,say(`Please choose how ${name} is related to ${who}.`,`请选择 ${name} 与 ${who} 的关系。`)]);}
     });
     if(bad.length){
       setAcc('accNominee',true);
@@ -1863,7 +1901,7 @@ function setPolicyType(type,btn){
   document.getElementById('childRow').style.display=isFamily?'flex':'none';
   document.getElementById('seniorRow').style.display=isFamily?'none':'flex';
   document.getElementById('familyNote').style.display=isFamily?'block':'none';
-  document.getElementById('adultDesc').textContent=isFamily?'Parent or guardian, age 18–70':'Age 30 days – 70 years';
+  document.getElementById('adultDesc').textContent=isFamily?say('Parent or guardian, age 18–70','父母或监护人，18 至 70 岁'):say('Age 30 days – 70 years','30 天至 70 岁');
   if(isFamily){
     S.seniors=0;
     if(S.adults<1)S.adults=1; // family always needs a parent/legal guardian
@@ -1927,14 +1965,19 @@ function onOptKey(e){
 const AREA1_COUNTRIES=['Australia','Bangladesh','Brunei','Cambodia','China','Hong Kong','India','Indonesia','Japan','South Korea','North Korea','Laos','Macau','Maldives','Mongolia','Myanmar','New Zealand','Pakistan','Philippines','Singapore','Sri Lanka','Taiwan','Thailand','Vietnam'];
 const AREA3_COUNTRIES=['United States','Canada','Nepal','Tibet'];
 // [value, chip label]. Chips use the same names as the result line, review page and email.
-const POPULAR_DESTS=[['Japan','Japan'],['South Korea','South Korea'],['China','China'],['Thailand','Thailand'],['Australia','Australia'],['Saudi Arabia','Saudi Arabia'],['Europe','Europe'],['United Kingdom','United Kingdom'],['United States','United States'],['Malaysia','Within Malaysia']];
+const POPULAR_DESTS=['Japan','South Korea','China','Thailand','Australia','Saudi Arabia','Europe','United Kingdom','United States'].map(v=>[v,place(v)]).concat([['Malaysia',say('Within Malaysia','马来西亚国内')]]);
 const DEST_ALIASES={usa:'United States',us:'United States',america:'United States',uk:'United Kingdom',britain:'United Kingdom',england:'United Kingdom',
   scotland:'United Kingdom',london:'United Kingdom',korea:'South Korea',seoul:'South Korea',uae:'United Arab Emirates',dubai:'United Arab Emirates',
   mecca:'Saudi Arabia',makkah:'Saudi Arabia',madinah:'Saudi Arabia',umrah:'Saudi Arabia',hajj:'Saudi Arabia',bali:'Indonesia',tokyo:'Japan',
   osaka:'Japan',bangkok:'Thailand',phuket:'Thailand',beijing:'China',shanghai:'China',hk:'Hong Kong',holland:'Netherlands',paris:'France',
-  europe:'Europe',turkiye:'Turkey','türkiye':'Turkey',istanbul:'Turkey',sabah:'Malaysia',sarawak:'Malaysia',langkawi:'Malaysia',penang:'Malaysia'};
+  europe:'Europe',turkiye:'Turkey','türkiye':'Turkey',istanbul:'Turkey',sabah:'Malaysia',sarawak:'Malaysia',langkawi:'Malaysia',penang:'Malaysia',
+  '东京':'Japan','大阪':'Japan','京都':'Japan','北海道':'Japan','冲绳':'Japan','首尔':'South Korea','釜山':'South Korea','济州岛':'South Korea','南韩':'South Korea','北韩':'North Korea',
+  '曼谷':'Thailand','普吉岛':'Thailand','清迈':'Thailand','合艾':'Thailand','北京':'China','上海':'China','广州':'China','云南':'China','中国大陆':'China','台北':'Taiwan','峇里岛':'Indonesia','峇厘岛':'Indonesia','巴厘岛':'Indonesia','印度尼西亚':'Indonesia',
+  '澳大利亚':'Australia','墨尔本':'Australia','悉尼':'Australia','纽西兰':'New Zealand','老挝':'Laos','文莱':'Brunei','狮城':'Singapore','孟加拉':'Bangladesh','马代':'Maldives','胡志明市':'Vietnam','岘港':'Vietnam','河内':'Vietnam',
+  '欧洲':'Europe','英格兰':'United Kingdom','苏格兰':'United Kingdom','伦敦':'United Kingdom','巴黎':'France','迪拜':'United Arab Emirates','杜拜':'United Arab Emirates','阿拉伯联合酋长国':'United Arab Emirates','沙特阿拉伯':'Saudi Arabia','朝圣':'Saudi Arabia','朝觐':'Saudi Arabia','副朝':'Saudi Arabia','麦加':'Saudi Arabia','麦地那':'Saudi Arabia','伊斯坦布尔':'Turkey',
+  '沙巴':'Malaysia','砂拉越':'Malaysia','砂劳越':'Malaysia','浮罗交怡':'Malaysia','兰卡威':'Malaysia','槟城':'Malaysia','吉隆坡':'Malaysia'};
 const AREA_RANK={D:0,'1':1,'2':2,'3':3};
-const AREA_NAME={D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'};
+const AREA_NAME={D:say('Domestic','国内'),'1':'Area 1','2':'Area 2','3':'Area 3'};
 let DEST_NAMES=[];
 let areaPickerOpen=false; // true once someone taps "Change area", until they change the countries
 
@@ -1951,24 +1994,24 @@ function tripArea(places){
   return abroad.map(areaForPlace).sort((a,b)=>AREA_RANK[b]-AREA_RANK[a])[0];
 }
 function renderDest(){
-  const extra=S.destinations.filter(d=>!POPULAR_DESTS.some(([v])=>v===d)).map(d=>[d,d]);
+  const extra=S.destinations.filter(d=>!POPULAR_DESTS.some(([v])=>v===d)).map(d=>[d,place(d)]);
   document.getElementById('destChips').innerHTML=POPULAR_DESTS.concat(extra).map(([v,l])=>{
     const on=S.destinations.includes(v);
     return `<button type="button" class="dest-chip${on?' on':''}" aria-pressed="${on}" data-dest="${esc(v)}">${esc(l)}</button>`;
   }).join('');
   const res=document.getElementById('destResult');
   const area=tripArea(S.destinations);
-  const abroad=S.destinations.filter(p=>p!=='Malaysia');
+  const abroad=S.destinations.filter(p=>p!=='Malaysia').map(place);
   res.className='dest-result';
   res.textContent=!area?''
-    :area==='D'?'✓ Trips within Malaysia use the Domestic plan.'
-    :abroad.length===1?`✓ ${abroad[0]} is in ${AREA_NAME[area]}.`
-    :abroad.length<=3?`✓ ${AREA_NAME[area]} covers ${abroad.slice(0,-1).join(', ')} and ${abroad[abroad.length-1]}.`
-    :`✓ ${AREA_NAME[area]} covers all ${abroad.length} places.`;
+    :area==='D'?say('✓ Trips within Malaysia use the Domestic plan.','✓ 马来西亚国内旅行用国内计划。')
+    :abroad.length===1?say(`✓ ${abroad[0]} is in ${AREA_NAME[area]}.`,`✓ ${abroad[0]}属于 ${AREA_NAME[area]}。`)
+    :abroad.length<=3?say(`✓ ${AREA_NAME[area]} covers ${list(abroad)}.`,`✓ ${AREA_NAME[area]} 涵盖${list(abroad)}。`)
+    :say(`✓ ${AREA_NAME[area]} covers all ${abroad.length} places.`,`✓ ${AREA_NAME[area]} 涵盖全部 ${abroad.length} 个目的地。`);
   // The countries have chosen the area, so the four area cards fold away
   const folded=!!area&&!areaPickerOpen;
   document.getElementById('areaPicker').hidden=folded;
-  if(folded)res.insertAdjacentHTML('beforeend',' <button type="button" class="dest-change" onclick="openAreaPicker()">Change area</button>');
+  if(folded)res.insertAdjacentHTML('beforeend',` <button type="button" class="dest-change" onclick="openAreaPicker()">${say('Change area','更改地区')}</button>`);
 }
 function openAreaPicker(){
   areaPickerOpen=true;
@@ -1994,9 +2037,9 @@ function findDest(text){
   const q=text.trim().toLowerCase();
   if(!q)return null;
   if(DEST_ALIASES[q])return DEST_ALIASES[q];
-  const exact=DEST_NAMES.find(n=>n.toLowerCase()===q);
+  const exact=DEST_NAMES.find(n=>n.toLowerCase()===q||place(n)===q); // in Chinese or English
   if(exact)return exact;
-  const starts=DEST_NAMES.filter(n=>n.toLowerCase().startsWith(q));
+  const starts=DEST_NAMES.filter(n=>n.toLowerCase().startsWith(q)||place(n).startsWith(q));
   return starts.length===1?starts[0]:null;
 }
 function addSearchedDest(){
@@ -2015,7 +2058,7 @@ function addSearchedDest(){
     document.getElementById('areaPicker').hidden=false;
     const res=document.getElementById('destResult');
     res.className='dest-result warn';
-    res.textContent=`Couldn't find "${typed}". Pick the area below, or WhatsApp Henry.`;
+    res.textContent=say(`Couldn't find "${typed}". Pick the area below, or WhatsApp Henry.`,`找不到“${typed}”。请在下方选择地区，或 WhatsApp Henry。`);
   }
 }
 // Picking an area card by hand overrides the countries
@@ -2026,7 +2069,7 @@ function pickArea(area,el){
 function setupDestinations(){
   // Country names come from the traveller nationality list, plus places it doesn't name
   DEST_NAMES=[...new Set([...COUNTRY_OPTIONS.matchAll(/<option value="[A-Z]{2}"[^>]*>([^<]+)<\/option>/g)].map(m=>m[1]).concat(['Tibet']))].sort();
-  document.getElementById('destList').innerHTML=DEST_NAMES.map(n=>`<option value="${esc(n)}">`).join('');
+  document.getElementById('destList').innerHTML=(ZH?Object.keys(PLACE_ZH):DEST_NAMES).map(n=>`<option value="${esc(place(n))}">`).join('');
   document.getElementById('destChips').addEventListener('click',e=>{
     const chip=e.target.closest('.dest-chip');
     if(chip)toggleDest(chip.dataset.dest);
@@ -2037,7 +2080,7 @@ function setupDestinations(){
   // A suggestion picked from the list goes in straight away. Plain typing waits for Enter
   // or leaving the field, so "Niger" isn't added on the way to typing "Nigeria".
   input.addEventListener('input',e=>{
-    if((!e.inputType||e.inputType==='insertReplacementText')&&DEST_NAMES.includes(input.value))addSearchedDest();
+    if((!e.inputType||e.inputType==='insertReplacementText')&&DEST_NAMES.some(n=>place(n)===input.value))addSearchedDest();
   });
   renderDest();
 }
@@ -2082,12 +2125,13 @@ function onDate(){
 const CAL={open:false,end:'from',view:null,hover:''};
 const CAL_TWO=matchMedia('(min-width:700px)');   // two months side by side where there's room
 const CAN_HOVER=matchMedia('(hover:hover)');
-const longDay=s=>parseDay(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const boxDay=s=>parseDay(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-const weekday=s=>parseDay(s).toLocaleDateString('en-GB',{weekday:'short'});
-const shortDay=s=>parseDay(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const longDay=s=>parseDay(s).toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const boxDay=s=>parseDay(s).toLocaleDateString(LOCALE,{day:'numeric',month:'short',year:'numeric'});
+const weekday=s=>parseDay(s).toLocaleDateString(LOCALE,{weekday:'short'});
+const shortDay=s=>parseDay(s).toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'short'});
 const monthStart=s=>{const d=parseDay(s);return new Date(d.getFullYear(),d.getMonth(),1);};
-const dayWord=n=>`${n} day${n!==1?'s':''}`;
+const dayWord=n=>say(`${n} day${n!==1?'s':''}`,`${n} 天`);
+const coverDays=n=>say(`${dayWord(n)} of cover`,`保障 ${n} 天`);
 
 function setDates(from,to){
   document.getElementById('dateFrom').value=from||'';
@@ -2100,14 +2144,14 @@ function syncDateBoxes(){
     const key=end==='from'?'dateFrom':'dateTo';
     const btn=document.getElementById(key+'Btn');
     // "Departure · Mon" over "28 Dec 2026": the weekday sits with the label so the date fits on one line
-    btn.querySelector('.db-label').textContent=(end==='from'?'Departure':'Return')+(val?` · ${weekday(val)}`:'');
-    document.getElementById(key+'Val').textContent=val?boxDay(val):'Add date';
+    btn.querySelector('.db-label').textContent=(end==='from'?say('Departure','出发'):say('Return','回程'))+(val?` · ${weekday(val)}`:'');
+    document.getElementById(key+'Val').textContent=val?boxDay(val):say('Add date','选择日期');
     btn.classList.toggle('filled',!!val);
     btn.classList.toggle('active',CAL.open&&CAL.end===end);
     btn.setAttribute('aria-expanded',CAL.open?'true':'false');
     if(val)btn.classList.remove('err');
   });
-  document.getElementById('dateDays').textContent=CAL.open?'':S.days?`${dayWord(S.days)} of cover`:'Trips up to 180 days.';
+  document.getElementById('dateDays').textContent=CAL.open?'':S.days?coverDays(S.days):say('Trips up to 180 days.','每次行程最长 180 天。');
 }
 
 function openCal(end){
@@ -2143,7 +2187,7 @@ function calShift(dir){
 function renderCal(){
   const two=CAL_TWO.matches;
   document.getElementById('calPanel').classList.toggle('two',two);
-  const dows=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span class="cal-dow" aria-hidden="true">${d}</span>`).join('');
+  const dows=say(['Mo','Tu','We','Th','Fr','Sa','Su'],['一','二','三','四','五','六','日']).map(d=>`<span class="cal-dow" aria-hidden="true">${d}</span>`).join('');
   let html='';
   for(let m=0;m<(two?2:1);m++){
     const first=new Date(CAL.view.getFullYear(),CAL.view.getMonth()+m,1);
@@ -2154,7 +2198,7 @@ function renderCal(){
       const iso=isoDay(new Date(first.getFullYear(),first.getMonth(),d));
       cells+=`<button type="button" class="cal-day" data-d="${iso}" tabindex="-1"><span>${d}</span></button>`;
     }
-    html+=`<div class="cal-month"><div class="cal-title">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div><div class="cal-grid">${dows}${cells}</div></div>`;
+    html+=`<div class="cal-month"><div class="cal-title">${first.toLocaleDateString(LOCALE,{month:'long',year:'numeric'})}</div><div class="cal-grid">${dows}${cells}</div></div>`;
   }
   document.getElementById('calMonths').innerHTML=html;
   document.getElementById('calPrev').disabled=CAL.view<=monthStart(todayStr);
@@ -2183,13 +2227,13 @@ function paintCal(){
     b.classList.toggle('in',!!(from&&end&&d>from&&d<end));
     b.tabIndex=d===focusDay?0:-1;
     b.setAttribute('aria-pressed',d===from||d===to?'true':'false');
-    b.setAttribute('aria-label',longDay(d)+(d===from?', departure':'')+(d===to?', return':''));
+    b.setAttribute('aria-label',longDay(d)+(d===from?say(', departure','，出发日'):'')+(d===to?say(', return','，回程日'):''));
   });
   document.getElementById('calPrompt').textContent=picking==='from'
-    ?'Tap your departure date'
-    :to?'Tap a day to change your return date':`Departing ${shortDay(from)}. Now tap your return date.`;
+    ?say('Tap your departure date','请点选出发日期')
+    :to?say('Tap a day to change your return date','点选其他日期，可更改回程日期'):say(`Departing ${shortDay(from)}. Now tap your return date.`,`${shortDay(from)}出发。请点选回程日期。`);
   const shown=from&&end?daysBetween(from,end):0;
-  document.getElementById('calSummary').textContent=shown?`${dayWord(shown)} of cover`:`Trips up to ${MAX_TRIP_DAYS} days`;
+  document.getElementById('calSummary').textContent=shown?coverDays(shown):say(`Trips up to ${MAX_TRIP_DAYS} days`,`每次行程最长 ${MAX_TRIP_DAYS} 天`);
   document.getElementById('calDone').hidden=!(from&&to);
 }
 
@@ -2258,7 +2302,7 @@ function onAnnualStart(){
     end.setDate(end.getDate()-1);
     const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const endStr=`${String(end.getDate()).padStart(2,'0')} ${months[end.getMonth()]} ${end.getFullYear()}`;
-    endEl.textContent=endStr;
+    endEl.textContent=say(endStr,zhDate(end));
     endEl.className='af-field filled';
     // Store ISO for payload
     S.annualStart=val;
@@ -2272,6 +2316,9 @@ function onAnnualStart(){
   }
   calcPremium();
 }
+
+// 1 March 2027 → 2027年3月1日
+function zhDate(d){return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;}
 
 // ═══════════ PREMIUM (bracket-based) ═══════════
 function calcPremium(){
@@ -2317,14 +2364,21 @@ function calcPremium(){
   const box=document.getElementById('premiumBox');
   box.style.display='flex';
   document.getElementById('pboxAmount').textContent='RM '+rm2(S.totals.essential);
-  document.getElementById('pboxNote').textContent=paxStr()+(S.tripType==='single'?` · ${S.days} day${S.days!==1?'s':''}`:' · Annual');
-  document.getElementById('pboxSub').textContent=(isDomestic?'Domestic plan':'Essential')+' · '+(taxInclNote(S.premiums.essential,isDomestic)||'total payable');
+  document.getElementById('pboxNote').textContent=paxStr()+(S.tripType==='single'?say(` · ${S.days} day${S.days!==1?'s':''}`,` · ${S.days}\u00a0天`):say(' · Annual',' · 全年'));
+  document.getElementById('pboxSub').textContent=(isDomestic?say('Domestic plan','国内计划'):'Essential')+' · '+(taxInclNote(S.premiums.essential,isDomestic)||say('total payable','应付总额'));
   document.getElementById('pillAmount').textContent='RM '+rm2(S.totals[S.plan]);
   document.getElementById('pillPax').textContent=paxStr();
 }
 
-function paxStr(){
+// zh: say it in Chinese. Henry's email asks for English with paxStr(false)
+function paxStr(zh=ZH){
   const p=[];
+  if(zh){
+    if(S.adults>0)p.push(S.adults+' 位成人');
+    if(S.seniors>0)p.push(S.seniors+' 位乐龄人士');
+    if(S.children>0)p.push(S.children+' 名孩子');
+    return p.join('、')||'—';
+  }
   if(S.adults>0)p.push(S.adults+(S.adults>1?' adults':' adult'));
   if(S.seniors>0)p.push(S.seniors+(S.seniors>1?' seniors':' senior'));
   if(S.children>0)p.push(S.children+(S.children>1?' children':' child'));
@@ -2338,32 +2392,43 @@ const PLAN_META=[
   {key:'deluxe',name:'Deluxe',feats:['RM550k Accidental Death','RM1M Medical Expenses','Lounge Access included','CFAR up to RM5k','Extreme Activities included']},
 ];
 
+// The feature lists above stay in English, because the code reads them; this is how the Chinese page shows them
+const FEAT_ZH={'Accidental Death':'意外身故','Medical Expenses':'医药费','Personal Accident Cover':'个人意外保障','Emergency Medical Evacuation':'紧急医疗运送',
+  'Lounge Access':'机场贵宾室','CFAR cover':'任何原因取消（CFAR）','CFAR up to RM5k':'任何原因取消（CFAR），最高 RM5,000','Extreme Activities':'极限活动'};
+const bigRm=v=>v.replace(/^RM([\d.]+)([kM])$/,(m,n,u)=>'RM'+Math.round(n*(u==='M'?1e6:1e3)).toLocaleString('en-MY'));
+function featText(f){
+  if(!ZH)return f;
+  const m=f.match(/^(RM[\d.]+[kM]) (.+)$/);
+  return m?`${FEAT_ZH[m[2]]} ${bigRm(m[1])}`:FEAT_ZH[f.replace(/^No | included$/g,'')]||f;
+}
+
 // Picks the best-fit tier for the trip in state — domestic has only one real plan, so it
 // returns null there. International trips default to Essential (best everyday value) and
 // step up to Deluxe where more is usually paid upfront. Deluxe has exactly Essential's limits:
 // it only adds CFAR and extreme activities, so the reasons must never claim higher cover.
-const CFAR_TERMS='cancel for any reason (75% of flights and hotels back, up to RM5,000, if you buy within 14 days of booking)';
+const CFAR_TERMS=say('cancel for any reason (75% of flights and hotels back, up to RM5,000, if you buy within 14 days of booking)','任何原因取消的保障（订购后 14 天内投保，可取回 75% 的机票和酒店费用，最高 RM5,000）');
 function recommendPlan(){
   if(S.area==='D')return null;
-  if(S.area==='3')return{key:'deluxe',reason:`Long-haul trips usually mean a lot paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`};
-  if(S.tripType==='annual')return{key:'deluxe',reason:`Deluxe has the same limits as Essential and adds extreme activities and ${CFAR_TERMS}.`};
-  if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:`Longer trips usually mean more paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`};
-  return{key:'essential',reason:'Great everyday value: higher limits than Basic, with lounge access included.'};
+  if(S.area==='3')return{key:'deluxe',reason:say(`Long-haul trips usually mean a lot paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`,`长途旅行通常要先付一大笔钱。Deluxe 的限额与 Essential 相同，再加上${CFAR_TERMS}。`)};
+  if(S.tripType==='annual')return{key:'deluxe',reason:say(`Deluxe has the same limits as Essential and adds extreme activities and ${CFAR_TERMS}.`,`Deluxe 的限额与 Essential 相同，再加上极限活动，以及${CFAR_TERMS}。`)};
+  if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:say(`Longer trips usually mean more paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`,`行程较长，先付的钱通常也较多。Deluxe 的限额与 Essential 相同，再加上${CFAR_TERMS}。`)};
+  return{key:'essential',reason:say('Great everyday value: higher limits than Basic, with lounge access included.','一般旅行最划算：限额比 Basic 高，还包括机场贵宾室。')};
 }
 
 // Extreme activities are covered only up to age 70, so say so when a senior is on the policy
 function seniorNote(text){
-  return S.seniors>0&&/^Extreme activities/i.test(text)?`${text} (up to age 70, so not for travellers 71+)`:text;
+  return S.seniors>0&&/^(Extreme activities|极限活动)/i.test(text)?say(`${text} (up to age 70, so not for travellers 71+)`,`${text}（保到 70 岁，不包括 71 岁及以上的旅客）`):text;
 }
 
-function planLabel(){
+function planLabel(zh=ZH){
+  if(zh)return S.area==='D'?'国内计划':cap(S.plan)+' 计划';
   return S.area==='D'?'Domestic Plan':cap(S.plan)+' Plan';
 }
 
 // Plans show the all-in price (the same number as the price bar and the total payable),
 // with what it includes underneath.
 function planPriceNote(key){
-  return [paxStr(), isGroup() ? '5% group discount' : '', taxInclNote(S.premiums[key], S.area === 'D')]
+  return [paxStr(), isGroup() ? say('5% group discount', '5% 团体折扣') : '', taxInclNote(S.premiums[key], S.area === 'D')]
     .filter(Boolean).join(' · ');
 }
 
@@ -2371,17 +2436,17 @@ function renderPlans(){
   const priceNote = planPriceNote;
 
   if(S.area==='D'){
-    document.getElementById('planSubnote').textContent='Domestic trips are covered by a single plan — no tiers to pick between.';
+    document.getElementById('planSubnote').textContent=say('Domestic trips are covered by a single plan — no tiers to pick between.','国内旅行只有一个计划，不用选择。');
     document.getElementById('plansGrid').className='plans-grid single';
     document.getElementById('plansGrid').innerHTML=`
       <div class="plan-card sel" style="cursor:default">
-        <div class="plan-name">Domestic Plan</div>
+        <div class="plan-name">${planLabel()}</div>
         <div class="plan-price">RM ${S.totals.essential>0?rm2(S.totals.essential):'—'}</div>
         <div class="plan-price-note">${priceNote('essential')}</div>
         <ul class="plan-feats">
-          <li><span class="fy feat-icon">✓</span>RM200k Personal Accident Cover</li>
-          <li><span class="fy feat-icon">✓</span>RM50k Medical Expenses</li>
-          <li><span class="fy feat-icon">✓</span>RM500k Emergency Medical Evacuation</li>
+          <li><span class="fy feat-icon">✓</span>${featText('RM200k Personal Accident Cover')}</li>
+          <li><span class="fy feat-icon">✓</span>${featText('RM50k Medical Expenses')}</li>
+          <li><span class="fy feat-icon">✓</span>${featText('RM500k Emergency Medical Evacuation')}</li>
         </ul>
         ${familyNote(['RM50k Medical Expenses','RM200k Personal Accident Cover'])}
       </div>`;
@@ -2397,9 +2462,9 @@ function renderPlans(){
   // A switch with every tier's price, then one card for the chosen tier, so a phone shows
   // the whole choice on one screen instead of three tall cards
   document.getElementById('plansGrid').innerHTML=`
-    <div class="plan-switch" role="radiogroup" aria-label="Plan">${PLAN_META.map(p=>`
+    <div class="plan-switch" role="radiogroup" aria-label="${say('Plan','计划')}">${PLAN_META.map(p=>`
       <button type="button" class="plan-seg${S.plan===p.key?' sel':''}" role="radio" aria-checked="${S.plan===p.key}" data-plan="${p.key}" onclick="selPlan('${p.key}')">
-        ${reco&&reco.key===p.key?'<span class="seg-badge" id="recoBadge">Recommended</span>':''}
+        ${reco&&reco.key===p.key?`<span class="seg-badge" id="recoBadge">${say('Recommended','推荐')}</span>`:''}
         <span class="seg-name">${p.name}</span>
         <span class="seg-price">RM ${S.totals[p.key]>0?rm2(S.totals[p.key]):'—'}</span>
       </button>`).join('')}
@@ -2417,8 +2482,8 @@ function showReco(reco){
   const rank=k=>PLAN_META.findIndex(p=>p.key===k);
   const on=!!reco&&rank(S.plan)<=rank(reco.key);
   // Hidden, not removed, so the plan buttons don't move under the finger that tapped them
-  document.getElementById('planSubnote').innerHTML='Prices shown are calculated for your specific trip.'
-    +(reco?` <span id="recoLine">We'd recommend ${cap(reco.key)} for this one.</span>`:'');
+  document.getElementById('planSubnote').innerHTML=say('Prices shown are calculated for your specific trip.','以下保费按您的行程计算。')
+    +(reco?` <span id="recoLine">${say(`We'd recommend ${cap(reco.key)} for this one.`,`这趟行程我们推荐 ${cap(reco.key)}。`)}</span>`:'');
   ['recoLine','recoBadge'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.visibility=on?'':'hidden';});
 }
 
@@ -2429,16 +2494,16 @@ function renderPlanDetail(priceNote,reco){
   const i=PLAN_META.findIndex(p=>p.key===S.plan),p=PLAN_META[i];
   const feats=p.feats.map(f=>{
     const yes=!f.startsWith('No ');
-    return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${yes?seniorNote(f):f.replace('No ','')}</li>`;
+    return `<li><span class="${yes?'fy':'fn'} feat-icon">${yes?'✓':'✗'}</span>${yes?seniorNote(featText(f)):say(f.replace('No ',''),featText(f))}</li>`;
   }).join('');
   const next=PLAN_META[i+1]; // nothing to step up to from the top tier
   const diff=next?S.totals[next.key]-S.totals[p.key]:0;
   const changes=next?tierDiff(p.feats,next.feats):[];
   const step=diff>0&&changes.length?`
     <div class="pd-step">
-      <div class="pd-step-head"><span>Step up to ${next.name}</span><span>+RM ${rm2(diff)}</span></div>
+      <div class="pd-step-head"><span>${say('Step up to','升级到')} ${next.name}</span><span>+RM ${rm2(diff)}</span></div>
       <ul>${changes.map(c=>`<li><span class="pd-mark">+</span>${seniorNote(c)}</li>`).join('')}</ul>
-      <button type="button" class="pd-step-btn" onclick="selPlan('${next.key}')">Switch to ${next.name}</button>
+      <button type="button" class="pd-step-btn" onclick="selPlan('${next.key}')">${say('Switch to','改选')} ${next.name}</button>
     </div>`:'';
   box.innerHTML=`
     <div class="pd-head">
@@ -2453,7 +2518,7 @@ function renderPlanDetail(priceNote,reco){
 
 // What the higher tier adds over the lower one: new benefits first, then higher limits
 function tierDiff(lower,higher){
-  const nice=t=>t.replace(/ included$/,'').split(' ').map((w,k)=>k===0||/^(RM|CFAR)/.test(w)?w:w.toLowerCase()).join(' ');
+  const nice=t=>ZH?featText(t):t.replace(/ included$/,'').split(' ').map((w,k)=>k===0||/^(RM|CFAR)/.test(w)?w:w.toLowerCase()).join(' ');
   const amount=/^(RM[\d.]+[kM]) (.+)$/;
   const added=[],raised=[];
   higher.forEach((f,k)=>{
@@ -2461,9 +2526,9 @@ function tierDiff(lower,higher){
     if(f===g||f.startsWith('No '))return;
     if(g.startsWith('No ')){added.push(nice(f));return;}
     const a=g.match(amount),b=f.match(amount);
-    if(a&&b)raised.push(`${nice(b[2])} ${a[1]} → ${b[1]}`);
+    if(a&&b)raised.push(say(`${nice(b[2])} ${a[1]} → ${b[1]}`,`${FEAT_ZH[b[2]]} ${bigRm(a[1])} → ${bigRm(b[1])}`));
   });
-  raised.sort((x,y)=>/^Medical/.test(y)-/^Medical/.test(x)); // medical matters most abroad
+  raised.sort((x,y)=>/^(Medical|医药)/.test(y)-/^(Medical|医药)/.test(x)); // medical matters most abroad
   return added.concat(raised);
 }
 
@@ -2474,11 +2539,11 @@ function familyNote(feats){
   const triple=f=>{
     const m=f.match(/^RM([\d.]+)(k|M)\b/);if(!m)return '';
     const k=parseFloat(m[1])*(m[2]==='M'?1000:1)*3;
-    return k>=1000?`RM${+(k/1000).toFixed(2)}M`:`RM${k}k`;
+    return ZH?bigRm(`RM${k}k`):k>=1000?`RM${+(k/1000).toFixed(2)}M`:`RM${k}k`;
   };
   const med=feats.find(f=>/Medical Expenses/.test(f)),acc=feats.find(f=>/Accidental Death|Personal Accident/.test(f));
-  const parts=[med&&`${triple(med)} medical`,acc&&`${triple(acc)} ${/Accidental Death/.test(acc)?'accidental death':'personal accident'}`].filter(Boolean);
-  return parts.length?`<div class="plan-fam-note"><b>Family total:</b> up to ${parts.join(', ')}</div>`:'';
+  const parts=[med&&say(`${triple(med)} medical`,`医药费 ${triple(med)}`),acc&&(/Accidental Death/.test(acc)?say(`${triple(acc)} accidental death`,`意外身故 ${triple(acc)}`):say(`${triple(acc)} personal accident`,`个人意外 ${triple(acc)}`))].filter(Boolean);
+  return parts.length?`<div class="plan-fam-note">${say(`<b>Family total:</b> up to ${parts.join(', ')}`,`<b>全家合计：</b>最高${parts.join('、')}`)}</div>`:'';
 }
 
 function updateCfarNote(){
@@ -2515,7 +2580,7 @@ const BD_LIMITS={
 // Example amounts, made up. Items are [what, how many, RM each]; `never` marks what the policy excludes.
 const BAD_DAYS={
   delay:{hours:13,spent:340},
-  bag:{suitcase:500,items:[['Jacket',1,800],['Pair of shoes',1,350],['Other clothes, 6 pieces',6,150]],never:['Toiletries and perfume',200]},
+  bag:{suitcase:500,items:[[say('Jacket','外套'),1,800],[say('Pair of shoes','鞋子一双'),1,350],[say('Other clothes, 6 pieces','其他衣物 6 件'),6,150]],never:[say('Toiletries and perfume','洗漱用品和香水'),200]},
   hospital:{bill:45000,followUp:1500,days:5,companion:4000},
   fall:{bill:14000,followUp:600,days:2}, // a domestic trip: accidents only
 };
@@ -2529,18 +2594,18 @@ function badDayLines(day,planKey){
   const bill=(what,loss,limit,note)=>lines.push({what,loss,pays:Math.min(loss,limit),note:limit?note:''});
   if(day==='delay'){
     const blocks=Math.floor(d.hours/6);
-    lines.push({what:`${d.hours} hours late`,loss:null,pays:Math.min(blocks*L.delay,L.delayMax),note:`${bdRm(L.delay)} for every full 6 hours, so ${bdRm(L.delay)} × ${blocks}`});
-    lines.push({what:'Airport hotel room and meals',loss:d.spent,pays:0,note:'Use the delay money for this',state:'From the above'});
-    if(planKey!=='domestic')lines.push({what:'Airport lounge pass',loss:null,pays:0,note:'For delays of 2 hours or more',state:L.lounge?'Included':'',ok:L.lounge});
+    lines.push({what:say(`${d.hours} hours late`,`延误 ${d.hours} 小时`),loss:null,pays:Math.min(blocks*L.delay,L.delayMax),note:say(`${bdRm(L.delay)} for every full 6 hours, so ${bdRm(L.delay)} × ${blocks}`,`每满 6 小时 ${bdRm(L.delay)}，所以是 ${bdRm(L.delay)} × ${blocks}`)});
+    lines.push({what:say('Airport hotel room and meals','机场附近的酒店和餐费'),loss:d.spent,pays:0,note:say('Use the delay money for this','用延误赔款来付'),state:say('From the above','由上面支付')});
+    if(planKey!=='domestic')lines.push({what:say('Airport lounge pass','机场贵宾室'),loss:null,pays:0,note:say('For delays of 2 hours or more','延误 2 小时或以上'),state:L.lounge?say('Included','包括'):'',ok:L.lounge});
   }else if(day==='bag'){
-    bill('Suitcase',d.suitcase,L.bag,`Up to ${bdRm(L.bag)} for the bag itself`);
-    d.items.forEach(([what,n,each])=>lines.push({what,loss:n*each,pays:n*Math.min(each,L.item),note:L.item?`Up to ${bdRm(L.item)} ${n>1?'each':'an item'}`:''}));
-    lines.push({what:d.never[0],loss:d.never[1],pays:0,note:L.item?"Things that get used up aren't covered":''});
+    bill(say('Suitcase','行李箱'),d.suitcase,L.bag,say(`Up to ${bdRm(L.bag)} for the bag itself`,`行李箱本身最高 ${bdRm(L.bag)}`));
+    d.items.forEach(([what,n,each])=>lines.push({what,loss:n*each,pays:n*Math.min(each,L.item),note:L.item?say(`Up to ${bdRm(L.item)} ${n>1?'each':'an item'}`,`每件最高 ${bdRm(L.item)}`):''}));
+    lines.push({what:d.never[0],loss:d.never[1],pays:0,note:L.item?say("Things that get used up aren't covered",'会用完的东西不受保'):''});
   }else{
-    bill('Hospital bill',d.bill,L.medical,`Medical expenses, up to ${bdRm(L.medical)}`);
-    bill('Check-ups back home',d.followUp,L.followUp,`Follow-up in Malaysia within 60 days, up to ${bdRm(L.followUp)}`);
-    if(d.companion)bill('Flight and hotel for your spouse to be with you',d.companion,L.companion,`One person, up to ${bdRm(L.companion)}`);
-    lines.push({what:`${d.days} full days in hospital`,loss:null,pays:L.daily*d.days,note:`Daily allowance, ${bdRm(L.daily)} a day`});
+    bill(say('Hospital bill','医院账单'),d.bill,L.medical,say(`Medical expenses, up to ${bdRm(L.medical)}`,`医药费，最高 ${bdRm(L.medical)}`));
+    bill(say('Check-ups back home','回家后复诊'),d.followUp,L.followUp,say(`Follow-up in Malaysia within 60 days, up to ${bdRm(L.followUp)}`,`60 天内在马来西亚的后续治疗，最高 ${bdRm(L.followUp)}`));
+    if(d.companion)bill(say('Flight and hotel for your spouse to be with you','配偶前来陪伴的机票和酒店'),d.companion,L.companion,say(`One person, up to ${bdRm(L.companion)}`,`一人，最高 ${bdRm(L.companion)}`));
+    lines.push({what:say(`${d.days} full days in hospital`,`住院 ${d.days} 整天`),loss:null,pays:L.daily*d.days,note:say(`Daily allowance, ${bdRm(L.daily)} a day`,`住院津贴，每天 ${bdRm(L.daily)}`)});
   }
   const pays=lines.reduce((t,l)=>t+l.pays,0),lost=lines.reduce((t,l)=>t+(l.loss||0),0);
   const inCash=lines.reduce((t,l)=>t+(l.loss===null?l.pays:0),0);
@@ -2550,23 +2615,28 @@ function badDayLines(day,planKey){
 }
 
 const BD_STORIES={
-  delay:{btn:'Delayed flight',h:'Friday, 9 pm. Your flight now leaves tomorrow morning.',p:'A technical fault makes it 13 hours late. You pay RM340 for a room near the airport and something to eat.',
-    tip:k=>`Ask the airline to confirm the hours and the reason in writing.${BD_LIMITS[k].lounge?' For the lounge pass, register your flight at least 24 hours before departure.':''}`},
-  bag:{btn:'Lost bag',h:'Day one. The carousel stops, and your bag isn\'t on it.',p:'After a long search, the airline says it\'s gone for good.',
-    tip:k=>k==='domestic'?'The Domestic Plan pays only if a checked-in bag arrives late: RM50 for every full 6 hours, up to RM200, and not on the flight home. Ask the airline what it will pay for a lost one.'
-      :'Report it to the airline within 24 hours and get a written report. Without receipts, it\'s up to RM200 for the bag and RM100 an item, for 5 items at most. Anything the airline pays you comes off the claim.'},
-  hospital:{btn:'Hospital overseas',h:'Day three, 2 am. The stomach pain won\'t stop.',p:'It\'s appendicitis. You have surgery that night and spend 5 full days in a hospital abroad.',
-    tip:()=>'Call Tokio Marine Travel Assistance on +603 7628 3877 before you\'re admitted, so they can arrange a guarantee with the hospital. Conditions you had before the trip aren\'t covered.'},
-  fall:{btn:'Hospital stay',h:'Day two, 10 am. Your rented bicycle hits a pothole.',p:'You break your wrist. You have surgery and spend 2 full days in hospital.',
-    tip:()=>'On a domestic trip, only accidents are covered. If you fall ill instead, such as with food poisoning, the hospital bill isn\'t covered.'},
+  delay:{btn:say('Delayed flight','航班延误'),h:say('Friday, 9 pm. Your flight now leaves tomorrow morning.','星期五晚上 9 点，您的航班改到明天早上才起飞。'),p:say('A technical fault makes it 13 hours late. You pay RM340 for a room near the airport and something to eat.','飞机出了故障，延误 13 小时。您花 RM340 在机场附近住一晚、吃点东西。'),
+    tip:k=>say(`Ask the airline to confirm the hours and the reason in writing.${BD_LIMITS[k].lounge?' For the lounge pass, register your flight at least 24 hours before departure.':''}`,
+      `请航空公司以书面证明延误的时间和原因。${BD_LIMITS[k].lounge?'要使用贵宾室，须在出发前至少 24 小时登记航班。':''}`)},
+  bag:{btn:say('Lost bag','行李遗失'),h:say('Day one. The carousel stops, and your bag isn\'t on it.','第一天，行李输送带停了，却没有您的行李。'),p:say('After a long search, the airline says it\'s gone for good.','航空公司找了很久，最后说找不回来了。'),
+    tip:k=>k==='domestic'?say('The Domestic Plan pays only if a checked-in bag arrives late: RM50 for every full 6 hours, up to RM200, and not on the flight home. Ask the airline what it will pay for a lost one.',
+        '国内计划只赔迟到的托运行李：每满 6 小时 RM50，最高 RM200，回程航班除外。行李遗失能赔多少，请问航空公司。')
+      :say('Report it to the airline within 24 hours and get a written report. Without receipts, it\'s up to RM200 for the bag and RM100 an item, for 5 items at most. Anything the airline pays you comes off the claim.',
+        '请在 24 小时内向航空公司报失，并拿到书面报告。没有收据时，行李箱最高赔 RM200，物品每件最高 RM100，最多 5 件。航空公司赔给您的钱会从索赔中扣除。')},
+  hospital:{btn:say('Hospital overseas','海外住院'),h:say('Day three, 2 am. The stomach pain won\'t stop.','第三天凌晨 2 点，肚子痛个不停。'),p:say('It\'s appendicitis. You have surgery that night and spend 5 full days in a hospital abroad.','原来是盲肠炎。您当晚动手术，在国外住院 5 整天。'),
+    tip:()=>say('Call Tokio Marine Travel Assistance on +603 7628 3877 before you\'re admitted, so they can arrange a guarantee with the hospital. Conditions you had before the trip aren\'t covered.',
+      '入院前请先拨打 Tokio Marine Travel Assistance +603 7628 3877，让他们向医院安排担保。出发前已有的病症不受保。')},
+  fall:{btn:say('Hospital stay','住院'),h:say('Day two, 10 am. Your rented bicycle hits a pothole.','第二天早上 10 点，您租的脚车撞上路洞。'),p:say('You break your wrist. You have surgery and spend 2 full days in hospital.','您的手腕骨折，要动手术，住院 2 整天。'),
+    tip:()=>say('On a domestic trip, only accidents are covered. If you fall ill instead, such as with food poisoning, the hospital bill isn\'t covered.',
+      '国内旅行只保意外。如果是生病，例如食物中毒，医院账单不受保。')},
 };
 
 // Under the chosen plan: the buttons, the story, then what each part pays
 function renderBadDay(){
-  const dom=S.area==='D',key=dom?'domestic':S.plan,name=dom?'Domestic Plan':cap(S.plan);
+  const dom=S.area==='D',key=dom?'domestic':S.plan,name=dom?say('Domestic Plan','国内计划'):cap(S.plan);
   const days=['delay','bag',dom?'fall':'hospital'];
   if(!days.includes(badDay))badDay=days[2]; // the hospital story changes between domestic and overseas
-  document.getElementById('bdTitle').textContent=`A bad day on ${dom?'the ':''}${name}`;
+  document.getElementById('bdTitle').textContent=say(`A bad day on ${dom?'the ':''}${name}`,`倒霉的一天，${name}${dom?'':' '}赔多少？`);
   const pick=document.getElementById('bdPick');
   if(!pick.children.length){
     pick.innerHTML='<button type="button" class="bd-btn"></button>'.repeat(3);
@@ -2577,29 +2647,30 @@ function renderBadDay(){
   const st=BD_STORIES[badDay],r=badDayLines(badDay,key);
   const lines=r.lines.map(l=>{
     const cls=l.pays||l.ok?'':l.state?' plain':' gap';
-    return `<div class="bd-line${cls}"><span>${esc(l.what)}</span><b>${l.loss===null?'':bdRm(l.loss)}</b><span class="bd-note">${esc(l.note)}</span><span class="bd-state">${l.pays?'Pays '+bdRm(l.pays):l.state||(l.loss===null?'Not included':'Not covered')}</span></div>`;
+    return `<div class="bd-line${cls}"><span>${esc(l.what)}</span><b>${l.loss===null?'':bdRm(l.loss)}</b><span class="bd-note">${esc(l.note)}</span><span class="bd-state">${l.pays?say('Pays ','赔 ')+bdRm(l.pays):l.state||(l.loss===null?say('Not included','不包括'):say('Not covered','不受保'))}</span></div>`;
   }).join('');
-  const cashBit=badDay==='delay'?(r.spare?`${bdRm(r.spare)} more than you spent.`:''):r.inCash&&!r.left?`${bdRm(r.inCash)} of it in cash, to use as you like.`:'';
-  const leftBit=!r.left?'Nothing left to pay in this example.':badDay!=='delay'&&r.inCash?`The ${bdRm(r.inCash)} paid in cash can go towards this.`:'';
-  const fam=S.policyType==='family'?' On a family policy, everyone\'s claims together can reach 3 times the limits for one person.':'';
+  const cashBit=badDay==='delay'?(r.spare?say(`${bdRm(r.spare)} more than you spent.`,`比您花的多 ${bdRm(r.spare)}。`):''):r.inCash&&!r.left?say(`${bdRm(r.inCash)} of it in cash, to use as you like.`,`其中 ${bdRm(r.inCash)} 是现金，由您自由使用。`):'';
+  const leftBit=!r.left?say('Nothing left to pay in this example.','在这个例子中，不必再付。'):badDay!=='delay'&&r.inCash?say(`The ${bdRm(r.inCash)} paid in cash can go towards this.`,`赔给您的现金 ${bdRm(r.inCash)} 可以用来付这笔钱。`):'';
+  const fam=S.policyType==='family'?say(' On a family policy, everyone\'s claims together can reach 3 times the limits for one person.','家庭保单全家的索赔合计，最高是一人限额的 3 倍。'):'';
   document.getElementById('bdCard').innerHTML=
     `<div class="bd-story"><h4>${st.h}</h4><p>${st.p}</p></div>${lines}`
-    +`<div class="bd-sum"><div class="${r.pays?'pays':''}"><span>${name} pays</span><b>${bdRm(r.pays)}</b><small>${cashBit}</small></div>`
-    +`<div class="${r.left?'some':''}"><span>${badDay==='bag'?"You'd still lose":"You'd still pay"}</span><b>${bdRm(r.left)}</b><small>${leftBit}</small></div></div>`
+    +`<div class="bd-sum"><div class="${r.pays?'pays':''}"><span>${say(`${name} pays`,tight(`${name} 赔偿`))}</span><b>${bdRm(r.pays)}</b><small>${cashBit}</small></div>`
+    +`<div class="${r.left?'some':''}"><span>${badDay==='bag'?say("You'd still lose",'您仍损失'):say("You'd still pay",'您还要自己付')}</span><b>${bdRm(r.left)}</b><small>${leftBit}</small></div></div>`
     +`<p class="bd-tip">${st.tip(key)}</p>`
-    +`<p class="bd-foot">Examples only, for one traveller. The amounts are made up${badDay==='bag'&&!dom?', and Tokio Marine pays what your things are worth today, not what you paid':''}. A real claim depends on what happened and the policy wording.${fam}</p>`;
+    +`<p class="bd-foot">${say(`Examples only, for one traveller. The amounts are made up${badDay==='bag'&&!dom?', and Tokio Marine pays what your things are worth today, not what you paid':''}. A real claim depends on what happened and the policy wording.`,
+      `以上只是例子，以一位旅客计算，金额为假设。${badDay==='bag'&&!dom?'Tokio Marine 按物品现在的价值赔偿，不是按您当初买的价钱。':''}实际赔偿视事发情况及保单条款而定。`)}${fam}</p>`;
 }
 
 // ═══════════ TRAVELLER BLOCKS ═══════════
 function renderTravBlocks(){
   const total=S.adults+S.seniors+S.children;
-  document.getElementById('detailsSubnote').textContent=`Fill in details for ${total} traveller${total>1?'s':''}.`;
+  document.getElementById('detailsSubnote').textContent=say(`Fill in details for ${total} traveller${total>1?'s':''}.`,`请填写 ${total} 位旅客的资料。`);
   // The main insured is whichever traveller is first overall (ti===0) — an Individual/Group
   // policy can be a senior travelling alone, so this isn't always the first Adult.
   let html='',idx=1,ti=0;
-  for(let i=0;i<S.adults;i++){html+=travBlock(idx++,ti===0?'Adult (Main Insured)':'Adult',`a${i}`,ti++);}
-  for(let i=0;i<S.seniors;i++){html+=travBlock(idx++,ti===0?'Senior (Main Insured)':'Senior (71–85)',`s${i}`,ti++);}
-  for(let i=0;i<S.children;i++){html+=travBlock(idx++,'Child (30 days–23 yrs)',`c${i}`,ti++);}
+  for(let i=0;i<S.adults;i++){html+=travBlock(idx++,ti===0?say('Adult (Main Insured)','成人（主要受保人）'):say('Adult','成人'),`a${i}`,ti++);}
+  for(let i=0;i<S.seniors;i++){html+=travBlock(idx++,ti===0?say('Senior (Main Insured)','乐龄（主要受保人）'):say('Senior (71–85)','乐龄（71–85 岁）'),`s${i}`,ti++);}
+  for(let i=0;i<S.children;i++){html+=travBlock(idx++,say('Child (30 days–23 yrs)','孩子（30 天–23 岁）'),`c${i}`,ti++);}
   document.getElementById('travBlocks').innerHTML=html;
 }
 
@@ -2801,31 +2872,41 @@ const COUNTRY_OPTIONS=`
         <option value="ZM">Zambia</option>
         <option value="ZW">Zimbabwe</option>`;
 
+// A country's name in English from its code, for Henry's email
+const countryEn=code=>(COUNTRY_OPTIONS.match(new RegExp(`value="${code}"[^>]*>([^<]+)<`))||[])[1]||code;
+// The Chinese page lists them in Chinese, in pinyin order, after Malaysia and Singapore
+const NATIONALITY_OPTIONS=!ZH?COUNTRY_OPTIONS:(()=>{
+  const code=Object.fromEntries([...COUNTRY_OPTIONS.matchAll(/value="([A-Z]{2})"[^>]*>([^<]+)</g)].map(m=>[m[2],m[1]]));
+  const opt=(n,sel='')=>`<option value="${code[n]}"${sel}>${place(n)}</option>`;
+  return opt('Malaysia',' selected')+opt('Singapore')+'<option disabled>──────────</option>'
+    +Object.keys(PLACE_ZH).filter(n=>code[n]&&n!=='Malaysia'&&n!=='Singapore').map(n=>opt(n)).join('');
+})();
+
 function travBlock(idx,type,id,ti){
   return`<div class="trav-block">
-    <div class="trav-title" id="trav-title-${id}" data-num="${idx}" data-type="${type}">Traveller ${idx} · ${type}</div>
+    <div class="trav-title" id="trav-title-${id}" data-num="${idx}" data-type="${type}">${say('Traveller','旅客')} ${idx} · ${type}</div>
     <div class="field">
-      <label class="label" for="name-${id}">Full Name <span class="req">*</span></label>
-      <input type="text" class="input" id="name-${id}" placeholder="As per NRIC / Passport"${idx===1?' autocomplete="name"':''}
+      <label class="label" for="name-${id}">${say('Full Name','全名')} <span class="req">*</span></label>
+      <input type="text" class="input" id="name-${id}" placeholder="${say('As per NRIC / Passport','与身份证或护照相同（英文）')}"${idx===1?' autocomplete="name"':''}
         oninput="syncTravName('${id}',${ti})">
     </div>
     <div class="field">
-      <label class="label" for="country-${id}">Nationality</label>
+      <label class="label" for="country-${id}">${say('Nationality','国籍')}</label>
       <select class="input" id="country-${id}" onchange="onCountryChange('${id}')">
-        ${COUNTRY_OPTIONS}
+        ${NATIONALITY_OPTIONS}
       </select>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label class="label" for="nric-${id}">NRIC / Passport <span class="req">*</span></label>
+      <label class="label" for="nric-${id}">${say('NRIC / Passport','身份证／护照号码')} <span class="req">*</span></label>
       <input type="text" class="input" id="nric-${id}" placeholder="000000-00-0000" maxlength="14"
         oninput="onIDInput(this,'${id}')" onblur="onIDBlur(this,'${id}')">
       <div class="autofill-row" id="autofill-${id}">
         <div>
-          <span class="label" id="dob-label-${id}">Date of Birth</span>
+          <span class="label" id="dob-label-${id}">${say('Date of Birth','出生日期')}</span>
           <div class="af-field" id="dob-${id}" aria-labelledby="dob-label-${id} dob-${id}">—</div>
         </div>
         <div>
-          <span class="label" id="gender-label-${id}">Gender</span>
+          <span class="label" id="gender-label-${id}">${say('Gender','性别')}</span>
           <div class="af-field" id="gender-${id}" aria-labelledby="gender-label-${id} gender-${id}">—</div>
         </div>
       </div>
@@ -2833,15 +2914,15 @@ function travBlock(idx,type,id,ti){
     <div id="manual-dob-gender-${id}" style="display:none">
       <div class="autofill-row">
         <div>
-          <label class="label" for="dob-input-${id}">Date of Birth</label>
+          <label class="label" for="dob-input-${id}">${say('Date of Birth','出生日期')}</label>
           <input type="date" class="af-input" id="dob-input-${id}" onchange="onManualDOB('${id}')">
         </div>
         <div>
-          <label class="label" for="gender-select-${id}">Gender</label>
+          <label class="label" for="gender-select-${id}">${say('Gender','性别')}</label>
           <select class="af-input" id="gender-select-${id}" onchange="onManualGender('${id}')">
-            <option value="" disabled selected>Select</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
+            <option value="" disabled selected>${say('Select','选择')}</option>
+            <option value="Male">${genderName('Male')}</option>
+            <option value="Female">${genderName('Female')}</option>
           </select>
         </div>
       </div>
@@ -2849,6 +2930,16 @@ function travBlock(idx,type,id,ti){
     <div class="field-err" id="age-warn-${id}" style="display:none"></div>
   </div>`;
 }
+
+// Date of birth and gender are shown in the page's language; the English Henry's email uses is kept
+// beside them (data-en), and survives the cards being rebuilt
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const genderName=g=>say(g,{Male:'男',Female:'女'}[g]||g);
+function putFact(el,en,shown){if(el){el.textContent=shown;el.dataset.en=en;}}
+function dobFacts(y,m,d){ // y, m, d as written, e.g. '1990','01','05'
+  return [`${d} ${MONTHS[+m-1]} ${y}`,say(`${d} ${MONTHS[+m-1]} ${y}`,`${+y}年${+m}月${+d}日`)];
+}
+const factEn=id=>document.getElementById(id)?.dataset.en||'';
 
 // ═══════════ AGE / ELIGIBILITY CROSS-CHECK ═══════════
 // Catches a traveller counted under the wrong age band (e.g. a senior counted as an
@@ -2898,7 +2989,7 @@ function checkTravellerAge(id,year,month,day){
     if(ageBand==='Senior'&&age>=0&&age<=70)return reclassifyTraveller(id,'Adult');
   }
   warnEl.className='field-err';
-  warnEl.textContent=`Age ${age} doesn't match this traveller's count — please check.`;
+  warnEl.textContent=say(`Age ${age} doesn't match this traveller's count — please check.`,`${age} 岁与这位旅客的类别不符，请检查。`);
   warnEl.style.display='flex';
 }
 // Moves one traveller between the Adult/Senior count buckets, re-renders the traveller
@@ -2912,8 +3003,8 @@ function reclassifyTraveller(id,newBand){
     name:document.getElementById(`name-${pfx}`)?.value||'',
     country:document.getElementById(`country-${pfx}`)?.value||'MY',
     nric:document.getElementById(`nric-${pfx}`)?.value||'',
-    dobText:document.getElementById(`dob-${pfx}`)?.textContent||'',
-    genderText:document.getElementById(`gender-${pfx}`)?.textContent||'',
+    dobText:document.getElementById(`dob-${pfx}`)?.textContent||'',dobEn:factEn(`dob-${pfx}`),
+    genderText:document.getElementById(`gender-${pfx}`)?.textContent||'',genderEn:factEn(`gender-${pfx}`),
     dobInput:document.getElementById(`dob-input-${pfx}`)?.value||'',
     genderSelect:document.getElementById(`gender-select-${pfx}`)?.value||''
   });
@@ -2936,13 +3027,13 @@ function reclassifyTraveller(id,newBand){
     if(r.country!=='MY')onCountryChange(pfx);
     const nricEl=document.getElementById(`nric-${pfx}`); if(nricEl)nricEl.value=r.nric;
     if(r.country==='MY'){
-      if(r.dobText&&r.dobText!=='—'){const dobEl=document.getElementById(`dob-${pfx}`);if(dobEl){dobEl.textContent=r.dobText;dobEl.className='af-field filled';}}
-      if(r.genderText&&r.genderText!=='—'){const gEl=document.getElementById(`gender-${pfx}`);if(gEl){gEl.textContent=r.genderText;gEl.className='af-field filled';}}
+      if(r.dobText&&r.dobText!=='—'){const dobEl=document.getElementById(`dob-${pfx}`);if(dobEl){putFact(dobEl,r.dobEn,r.dobText);dobEl.className='af-field filled';}}
+      if(r.genderText&&r.genderText!=='—'){const gEl=document.getElementById(`gender-${pfx}`);if(gEl){putFact(gEl,r.genderEn,r.genderText);gEl.className='af-field filled';}}
     }else{
       const dobInput=document.getElementById(`dob-input-${pfx}`); if(dobInput){dobInput.value=r.dobInput;dobInput.classList.toggle('filled',!!r.dobInput);}
       const genderSelect=document.getElementById(`gender-select-${pfx}`); if(genderSelect){genderSelect.value=r.genderSelect;genderSelect.classList.toggle('filled',!!r.genderSelect);}
-      if(r.dobText&&r.dobText!=='—'){const dobEl=document.getElementById(`dob-${pfx}`);if(dobEl)dobEl.textContent=r.dobText;}
-      if(r.genderText&&r.genderText!=='—'){const gEl=document.getElementById(`gender-${pfx}`);if(gEl)gEl.textContent=r.genderText;}
+      if(r.dobText&&r.dobText!=='—'){const dobEl=document.getElementById(`dob-${pfx}`);putFact(dobEl,r.dobEn,r.dobText);}
+      if(r.genderText&&r.genderText!=='—'){const gEl=document.getElementById(`gender-${pfx}`);putFact(gEl,r.genderEn,r.genderText);}
     }
     syncTravName(pfx,ti);
   };
@@ -2957,12 +3048,12 @@ function reclassifyTraveller(id,newBand){
   calcPremium();
   updateNav();
   const total=S.adults+S.seniors+S.children;
-  document.getElementById('detailsSubnote').textContent=`Fill in details for ${total} traveller${total>1?'s':''}.`;
+  document.getElementById('detailsSubnote').textContent=say(`Fill in details for ${total} traveller${total>1?'s':''}.`,`请填写 ${total} 位旅客的资料。`);
 
   const noteEl=document.getElementById(`age-warn-${newId}`);
   if(noteEl){
     noteEl.className='age-note';
-    noteEl.textContent=`✓ Recounted as ${newBand} — total updated to RM ${rm2(S.totals[S.plan])}.`;
+    noteEl.textContent=say(`✓ Recounted as ${newBand} — total updated to RM ${rm2(S.totals[S.plan])}.`,`✓ 已改为${newBand==='Senior'?'乐龄':'成人'}，总额更新为 RM ${rm2(S.totals[S.plan])}。`);
     noteEl.style.display='flex';
   }
 }
@@ -2989,7 +3080,7 @@ function onCountryChange(id){
     if(genderSel)genderSel.value='';
   }else{
     input.value='';
-    input.placeholder='Passport No.';
+    input.placeholder=say('Passport No.','护照号码');
     input.maxLength=20;
     if(hint)hint.style.display='none';
     if(autofill)autofill.style.display='none';
@@ -2997,8 +3088,8 @@ function onCountryChange(id){
     // Clear NRIC-derived values when switching away from MY
     const dobEl=document.getElementById(`dob-${id}`);
     const gEl=document.getElementById(`gender-${id}`);
-    if(dobEl){dobEl.textContent='—';dobEl.className='af-field';}
-    if(gEl){gEl.textContent='—';gEl.className='af-field';}
+    if(dobEl){putFact(dobEl,'','—');dobEl.className='af-field';}
+    if(gEl){putFact(gEl,'','—');gEl.className='af-field';}
   }
 }
 
@@ -3008,12 +3099,11 @@ function onManualDOB(id){
   const dobEl=document.getElementById(`dob-${id}`);
   if(val){
     const [y,m,d]=val.split('-');
-    const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    if(dobEl){dobEl.textContent=`${d} ${months[parseInt(m)-1]} ${y}`;}
+    putFact(dobEl,...dobFacts(y,m,d));
     if(inp)inp.classList.add('filled');
     checkTravellerAge(id,parseInt(y),parseInt(m),parseInt(d));
   }else{
-    if(dobEl){dobEl.textContent='—';}
+    putFact(dobEl,'','—');
     if(inp)inp.classList.remove('filled');
     clearAgeWarning(id);
   }
@@ -3024,10 +3114,10 @@ function onManualGender(id){
   const val=sel?.value;
   const gEl=document.getElementById(`gender-${id}`);
   if(val){
-    if(gEl){gEl.textContent=val;}
+    putFact(gEl,val,genderName(val));
     if(sel)sel.classList.add('filled');
   }else{
-    if(gEl){gEl.textContent='—';}
+    putFact(gEl,'','—');
     if(sel)sel.classList.remove('filled');
   }
 }
@@ -3054,14 +3144,13 @@ function parseNRIC(el,pfx){
   if(raw.length<12){clearAgeWarning(pfx);return;}
   const yy=raw.slice(0,2),mm=raw.slice(2,4),dd=raw.slice(4,6);
   const yr=(parseInt(yy)<=parseInt(new Date().getFullYear().toString().slice(2))?'20':'19')+yy;
-  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const mi=parseInt(mm)-1;
-  const dob=mi>=0&&mi<12?`${dd} ${months[mi]} ${yr}`:'Invalid';
+  const dob=mi>=0&&mi<12?dobFacts(yr,mm,dd):['',say('Invalid','无效')];
   const gender=parseInt(raw[11])%2===1?'Male':'Female';
   const dobEl=document.getElementById('dob-'+pfx);
   const gEl=document.getElementById('gender-'+pfx);
-  if(dobEl){dobEl.textContent=dob;dobEl.className='af-field filled';}
-  if(gEl){gEl.textContent=gender;gEl.className='af-field filled';}
+  if(dobEl){putFact(dobEl,...dob);dobEl.className='af-field filled';}
+  if(gEl){putFact(gEl,gender,genderName(gender));gEl.className='af-field filled';}
   if(mi>=0&&mi<12)checkTravellerAge(pfx,parseInt(yr),parseInt(mm),parseInt(dd));
   else clearAgeWarning(pfx);
 }
@@ -3074,11 +3163,11 @@ function syncTravName(id, ti) {
   if (titleEl) {
     const num = titleEl.dataset.num;
     const type = titleEl.dataset.type;
-    titleEl.textContent = name ? `Traveller ${num} · ${name}` : `Traveller ${num} · ${type}`;
+    titleEl.textContent = `${say('Traveller', '旅客')} ${num} · ${name || type}`;
   }
   // Update nominee section header (only visible when multiple travellers)
   const nomHeader = document.getElementById(`nom-header-${ti}`);
-  if (nomHeader) nomHeader.textContent = name || `Traveller ${ti + 1}`;
+  if (nomHeader) nomHeader.textContent = name || `${say('Traveller', '旅客')} ${ti + 1}`;
   refreshNomineeQuick();
 }
 
@@ -3103,12 +3192,12 @@ function copyPayNumber(text,btn){
     const ta=document.createElement('textarea');
     ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
     document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); flash('Copied!'); }
-    catch(e){ flash('Copy failed'); }
+    try{ document.execCommand('copy'); flash(say('Copied!','已复制')); }
+    catch(e){ flash(say('Copy failed','复制失败')); }
     document.body.removeChild(ta);
   };
   if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(()=>flash('Copied!')).catch(fallback);
+    navigator.clipboard.writeText(text).then(()=>flash(say('Copied!','已复制'))).catch(fallback);
   } else fallback();
 }
 // A phone can't scan a QR code shown on its own screen, so on a phone the bank transfer
@@ -3127,8 +3216,8 @@ const PAY_TO={
   const grid=document.querySelector('.pay-grid');
   const opt=m=>grid.querySelector(`.pay-opt[data-pay="${m}"]`);
   opt('bank').querySelector('.pay-name-row').appendChild(opt('duitnow').querySelector('.pay-rec'));
-  opt('bank').querySelector('.pay-detail').textContent='Copy the account number, pay in your banking app';
-  opt('duitnow').querySelector('.pay-detail').textContent='Save the QR, then scan it from your photos';
+  opt('bank').querySelector('.pay-detail').textContent=say('Copy the account number, pay in your banking app','复制户口号码，在银行 App 付款');
+  opt('duitnow').querySelector('.pay-detail').textContent=say('Save the QR, then scan it from your photos','保存 QR 码，再从相册扫描');
   grid.prepend(opt('bank'));
   S.payMethod='bank';
   grid.querySelectorAll('.pay-opt').forEach(o=>{
@@ -3143,31 +3232,31 @@ function selPay(method,el){
   el.classList.add('sel');el.setAttribute('aria-checked','true');
   const amount=(S.totals[S.plan]||0).toFixed(2);
   const field=(label,value,copy)=>`<div class="pay-field"><div><div class="pf-label">${label}</div><div class="pf-val">${value}</div></div>${
-    copy?`<button type="button" class="pf-copy" onclick="copyPayNumber('${copy}',this)" aria-label="Copy ${label.toLowerCase()}">Copy</button>`:''}</div>`;
-  const amountField=field('Amount',`RM ${rm2(+amount)}`,amount);
+    copy?`<button type="button" class="pf-copy" onclick="copyPayNumber('${copy}',this)" aria-label="${say(`Copy ${label.toLowerCase()}`,`复制${label}`)}">${say('Copy','复制')}</button>`:''}</div>`;
+  const amountField=field(say('Amount','金额'),`RM ${rm2(+amount)}`,amount);
   // One action per numbered step, so people can follow along while switching apps
   const steps=list=>`<ol class="pay-steps">${list.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>`;
   const pay=`<strong>RM ${amount}</strong>`;
-  const receipt='Screenshot the receipt and upload it below.';
+  const receipt=say('Screenshot the receipt and upload it below.','把收据截图，在下方上传。');
   const qrSteps=!IS_PHONE
-    ?[`Scan the QR code below with your phone's banking app or eWallet.`,`Pay ${pay}.`,receipt]
-    :[IS_IPHONE?'Press and hold the QR code below, then tap <strong>Save to Photos</strong>.':'Tap <strong>Download QR</strong> below.',
-      'Open your banking app and go to <strong>DuitNow QR</strong>.',
-      `Choose the saved QR from your photos and pay ${pay}.`,receipt];
+    ?[say(`Scan the QR code below with your phone's banking app or eWallet.`,'用手机的银行 App 或电子钱包扫描下方的 QR 码。'),say(`Pay ${pay}.`,`付款 ${pay}。`),receipt]
+    :[IS_IPHONE?say('Press and hold the QR code below, then tap <strong>Save to Photos</strong>.','长按下方的 QR 码，再点<strong>存储到“照片”</strong>。'):say('Tap <strong>Download QR</strong> below.','点下方的<strong>下载 QR 码</strong>。'),
+      say('Open your banking app and go to <strong>DuitNow QR</strong>.','打开银行 App，进入 <strong>DuitNow QR</strong>。'),
+      say(`Choose the saved QR from your photos and pay ${pay}.`,`从相册选择刚保存的 QR 码，付款 ${pay}。`),receipt];
   const inst={
     duitnow:amountField+steps(qrSteps),
-    tng:amountField+field('Phone no.',PAY_TO.tng.number,PAY_TO.tng.copy)+field('Name',PAY_TO.tng.to)
-      +steps(["Open Touch 'n Go eWallet and tap <strong>Transfer</strong>.",`Send ${pay} to the number above.`,receipt]),
-    bank:amountField+field('Account no.',PAY_TO.bank.number,PAY_TO.bank.copy)+field('Name',PAY_TO.bank.to)
-      +steps(['Open your banking app.',`Transfer ${pay} to the account above.`,receipt]),
+    tng:amountField+field(say('Phone no.','电话号码'),PAY_TO.tng.number,PAY_TO.tng.copy)+field(say('Name','收款人'),PAY_TO.tng.to)
+      +steps([say("Open Touch 'n Go eWallet and tap <strong>Transfer</strong>.","打开 Touch 'n Go eWallet，点 <strong>Transfer</strong>。"),say(`Send ${pay} to the number above.`,`转账 ${pay} 到上面的号码。`),receipt]),
+    bank:amountField+field(say('Account no.','户口号码'),PAY_TO.bank.number,PAY_TO.bank.copy)+field(say('Name','收款人'),PAY_TO.bank.to)
+      +steps([say('Open your banking app.','打开银行 App。'),say(`Transfer ${pay} to the account above.`,`转账 ${pay} 到上面的户口。`),receipt]),
   };
   const pi=document.getElementById('payInst');
   pi.style.display='block';
   pi.innerHTML=inst[method];
   document.getElementById('duitnowQR').style.display=method==='duitnow'?'block':'none';
   document.getElementById('qrDownload').style.display=IS_PHONE&&IS_IPHONE?'none':'';
-  document.getElementById('qrCaption').textContent=!IS_PHONE?"Scan with your phone's banking app"
-    :IS_IPHONE?'Press and hold to save to Photos':'DuitNow QR · Lee Mou Yen';
+  document.getElementById('qrCaption').textContent=!IS_PHONE?say("Scan with your phone's banking app",'用手机的银行 App 扫描')
+    :IS_IPHONE?say('Press and hold to save to Photos','长按可存储到“照片”'):'DuitNow QR · Lee Mou Yen';
   document.getElementById('uploadSection').style.display='block';
 }
 
@@ -3180,8 +3269,8 @@ function onUpload(el){
   if(!el.files.length)return;
   const f=el.files[0];
   document.querySelectorAll('#uploadSection [data-verr]').forEach(e=>e.remove());
-  const problem=f.size>SLIP_MAX_BYTES?'This file is over 5MB. Please choose a smaller one: a screenshot of the receipt works.'
-    :!SLIP_TYPES.includes(f.type)?'Please upload the receipt as a JPG, PNG or PDF. A screenshot works too.':'';
+  const problem=f.size>SLIP_MAX_BYTES?say('This file is over 5MB. Please choose a smaller one: a screenshot of the receipt works.','文件超过 5MB。请选择较小的文件，收据的截图也可以。')
+    :!SLIP_TYPES.includes(f.type)?say('Please upload the receipt as a JPG, PNG or PDF. A screenshot works too.','请上传 JPG、PNG 或 PDF 格式的收据，截图也可以。'):'';
   if(problem){
     el.value='';
     document.getElementById('uploadPreview').style.display='none';
@@ -3232,20 +3321,22 @@ document.addEventListener('visibilitychange',()=>{
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 // Line items that add up to the total payable. Used on the review page and in the
-// email to Henry, so both show the same numbers.
+// email to Henry, so both show the same numbers. label is the English for the email, shown is what the page shows.
 function priceBreakdown(){
   const p=S.plan,isDomestic=S.area==='D';
   const gross=S.gross[p]||0,net=S.premiums[p]||0;
   const afterSST=isDomestic?Math.round(net*1.08*100)/100:net;
-  const length=S.tripType==='annual'?'12 months':`${S.days} day${S.days!==1?'s':''}`;
-  const items=[{label:`${planLabel()} · ${paxStr()} · ${length}`,value:gross}];
-  if(gross>net)items.push({label:'5% Group Discount',value:-Math.round((gross-net)*100)/100});
-  if(isDomestic)items.push({label:'8% Service Tax',value:Math.round((afterSST-net)*100)/100});
-  items.push({label:'Stamp Duty',value:stampDutyAmount(net,isDomestic)});
+  const annual=S.tripType==='annual',length=annual?'12 months':`${S.days} day${S.days!==1?'s':''}`,lengthZh=annual?'12 个月':`${S.days} 天`;
+  const line=(label,zh,value)=>({label,shown:say(label,zh),value});
+  const items=[line(`${planLabel(false)} · ${paxStr(false)} · ${length}`,`${planLabel(true)} · ${paxStr(true)} · ${lengthZh}`,gross)];
+  if(gross>net)items.push(line('5% Group Discount','5% 团体折扣',-Math.round((gross-net)*100)/100));
+  if(isDomestic)items.push(line('8% Service Tax','8% 服务税',Math.round((afterSST-net)*100)/100));
+  items.push(line('Stamp Duty','印花税',stampDutyAmount(net,isDomestic)));
   return items;
 }
 
-const AREA_REVIEW={D:'Domestic · within Malaysia','1':'Area 1 · Asia & Oceania','2':'Area 2 · worldwide except USA, Canada, Nepal & Tibet','3':'Area 3 · worldwide, incl. USA & Canada'};
+const AREA_REVIEW=say({D:'Domestic · within Malaysia','1':'Area 1 · Asia & Oceania','2':'Area 2 · worldwide except USA, Canada, Nepal & Tibet','3':'Area 3 · worldwide, incl. USA & Canada'},
+  {D:'马来西亚国内','1':'Area 1 · 亚洲和大洋洲','2':'Area 2 · 全球（美国、加拿大、尼泊尔和西藏除外）','3':'Area 3 · 全球（包括美国和加拿大）'});
 
 // Everything the client entered, grouped the way they entered it, each group with an Edit
 // link back to its step, then the price line by line.
@@ -3256,20 +3347,21 @@ function renderReview(){
 
   const val=id=>(document.getElementById(id)?.value||'').trim();
   const shown=id=>{const t=document.getElementById(id)?.textContent.trim();return t&&t!=='—'?t:'';};
-  const missing='<span class="rv-empty">Not given</span>';
+  const missing=`<span class="rv-empty">${say('Not given','未填写')}</span>`;
   const row=(label,value,cls='',rowCls='')=>`<div class="rv-row${rowCls}"><span class="rv-label">${label}</span><span class="rv-val${cls}">${value||missing}</span></div>`;
   const section=(title,step,body)=>`<section class="rv-section"><div class="rv-head"><h2 class="rv-title">${title}</h2>`
-    +`<button type="button" class="rv-edit" onclick="goStep(${step})" aria-label="Edit ${title.toLowerCase()}">Edit</button></div>${body}</section>`;
+    +`<button type="button" class="rv-edit" onclick="goStep(${step})" aria-label="${say(`Edit ${title.toLowerCase()}`,`修改${title}`)}">${say('Edit','修改')}</button></div>${body}</section>`;
 
   const dates=S.tripType==='annual'
-    ?(S.annualStart&&S.annualEnd?`${fmtRange(S.annualStart,S.annualEnd)} (12 months)`:'')
-    :(S.dateFrom&&S.dateTo?`${fmtRange(S.dateFrom,S.dateTo)} (${S.days} day${S.days!==1?'s':''})`:'');
-  const cover=(S.tripType==='annual'?'Annual':'Single trip')+' · '+(S.policyType==='family'?'Family':isGroup()?'Group':'Individual');
-  const flights=collectFlights().map(f=>[f.departureFlightNumber,f.departureDate].filter(Boolean).join(' · '));
-  const dests=S.destinations.filter(p=>p!=='Malaysia');
-  const destination=dests.length?`${dests.join(', ')} · ${AREA_NAME[S.area]}`:(AREA_REVIEW[S.area]||'');
-  const trip=row('Destination',esc(destination))+row('Dates',esc(dates))+row('Cover',esc(cover))
-    +row('Travellers',esc(paxStr()))+(flights.length?row('Flights',flights.map(esc).join('<br>')):'');
+    ?(S.annualStart&&S.annualEnd?say(`${fmtRange(S.annualStart,S.annualEnd)} (12 months)`,`${fmtRange(S.annualStart,S.annualEnd)}（12 个月）`):'')
+    :(S.dateFrom&&S.dateTo?say(`${fmtRange(S.dateFrom,S.dateTo)} (${S.days} day${S.days!==1?'s':''})`,`${fmtRange(S.dateFrom,S.dateTo)}（${S.days} 天）`):'');
+  const cover=say((S.tripType==='annual'?'Annual':'Single trip')+' · '+(S.policyType==='family'?'Family':isGroup()?'Group':'Individual'),
+    (S.tripType==='annual'?'全年':'单次行程')+' · '+(S.policyType==='family'?'家庭':isGroup()?'团体':'个人'));
+  const flights=collectFlights().map(f=>[f.departureFlightNumber,f.shownDate].filter(Boolean).join(' · '));
+  const dests=S.destinations.filter(p=>p!=='Malaysia').map(place);
+  const destination=dests.length?`${dests.join(say(', ','、'))} · ${AREA_NAME[S.area]}`:(AREA_REVIEW[S.area]||'');
+  const trip=row(say('Destination','目的地'),esc(destination))+row(say('Dates','日期'),esc(dates))+row(say('Cover','保障类型'),esc(cover))
+    +row(say('Travellers','旅客'),esc(paxStr()))+(flights.length?row(say('Flights','航班'),flights.map(esc).join('<br>')):'');
 
   const nominees=collectNominees();
   const people=travellerIds().map((id,ti)=>{
@@ -3278,28 +3370,28 @@ function renderReview(){
     const idNo=val(`nric-${id}`);
     // Each part stays on one line, so a wrap never splits a date or a number
     const meta=[
-      idNo?(isMY?`NRIC ${idNo}`:`Passport ${idNo} (${sel.options[sel.selectedIndex].text})`):'',
+      idNo?(isMY?say(`NRIC ${idNo}`,`身份证 ${idNo}`):say(`Passport ${idNo} (${place(countryEn(sel.value))})`,`护照 ${idNo}（${place(countryEn(sel.value))}）`)):'',
       shown(`dob-${id}`),shown(`gender-${id}`)
     ].filter(Boolean).map(t=>`<span class="nw">${esc(t)}</span>`).join(' · ');
     const noms=nominees.filter(n=>n.travellerIndex===ti)
-      .map(n=>n.name+(n.relationship?`, ${n.relationship.toLowerCase()}`:'')+(n.share?`, ${n.share}%`:''));
+      .map(n=>[n.name,say(n.relationship.toLowerCase(),relName(n.relationship)),n.share?`${n.share}%`:''].filter(Boolean).join(say(', ','，')));
     const name=val(`name-${id}`);
     return `<div class="rv-person"><div class="rv-person-name">${name?esc(name):missing}</div>`
       +`<div class="rv-person-meta">${meta||missing}</div>`
-      +(noms.length?`<div class="rv-person-meta">Nominee: ${esc(noms.join('; '))}</div>`:'')+`</div>`;
+      +(noms.length?`<div class="rv-person-meta">${say('Nominee: ','受益人：')}${esc(noms.join(say('; ','；')))}</div>`:'')+`</div>`;
   }).join('');
 
   const stacked=(label,value)=>row(label,value).replace('class="rv-row"','class="rv-row rv-stack"');
-  const contact=stacked('Email',esc(val('emailInput')))+stacked('Mobile',esc(val('phoneInput')))
-    +stacked('Address',esc(val('addressInput')))+stacked('Occupation',esc(val('occInput')));
+  const contact=stacked(say('Email','电邮'),esc(val('emailInput')))+stacked(say('Mobile','手机号码'),esc(val('phoneInput')))
+    +stacked(say('Address','地址'),esc(val('addressInput')))+stacked(say('Occupation','职业'),esc(val('occInput')));
 
   const money=x=>x<0?`−RM ${rm2(Math.abs(x))}`:`RM ${rm2(x)}`;
-  const price=priceBreakdown().map(it=>row(esc(it.label),
-      it.label==='Stamp Duty'&&it.value===0?'Waived (under RM150)':money(it.value),' rv-money'+(it.value<0?' rv-saving':''),' rv-price')).join('')
-    +`<div class="rv-total"><span class="rv-total-label">Total payable</span><span class="rv-total-amount">RM ${rm2(S.totals[S.plan]||0)}</span></div>`;
+  const price=priceBreakdown().map(it=>row(esc(it.shown),
+      it.label==='Stamp Duty'&&it.value===0?say('Waived (under RM150)','免付（保费低于 RM150）'):money(it.value),' rv-money'+(it.value<0?' rv-saving':''),' rv-price')).join('')
+    +`<div class="rv-total"><span class="rv-total-label">${say('Total payable','应付总额')}</span><span class="rv-total-amount">RM ${rm2(S.totals[S.plan]||0)}</span></div>`;
 
   document.getElementById('reviewCard').innerHTML=
-    section('Trip',1,trip)+section('Travellers',3,people)+section('Contact',3,contact)+section(planLabel(),2,price);
+    section(say('Trip','行程'),1,trip)+section(say('Travellers','旅客'),3,people)+section(say('Contact','联络资料'),3,contact)+section(planLabel(),2,price);
   document.getElementById('pillAmount').textContent='RM '+rm2(S.totals[S.plan]||0);
   document.getElementById('pillPlan').textContent=planLabel();
   updateSubmitState();
@@ -3308,12 +3400,18 @@ function renderReview(){
 // "10–17 Feb 2027", "28 Feb – 3 Mar 2027", or both dates in full across a new year
 function fmtRange(a,b){
   const A=new Date(a+'T00:00:00'),B=new Date(b+'T00:00:00');
+  if(ZH){ // 2027年2月10日至17日, 2027年2月28日至3月3日, or both in full across a new year
+    const to=zhDate(B);
+    return zhDate(A)+'至'+(A.getFullYear()!==B.getFullYear()?to:A.getMonth()!==B.getMonth()?to.replace(/^\d+年/,''):`${B.getDate()}日`);
+  }
   if(A.getFullYear()!==B.getFullYear())return `${fmtDate(a)} – ${fmtDate(b)}`;
   const mon=d=>d.toLocaleDateString('en-GB',{month:'short'});
   if(A.getMonth()===B.getMonth())return `${A.getDate()}–${B.getDate()} ${mon(B)} ${B.getFullYear()}`;
   return `${A.getDate()} ${mon(A)} – ${B.getDate()} ${mon(B)} ${B.getFullYear()}`;
 }
 
+// Always in English: this is the date Henry's email carries. showDate() is what the page shows
+const showDate=s=>say(fmtDate(s),zhDate(new Date(s+'T00:00:00')));
 function fmtDate(s){
   const d=new Date(s+'T00:00:00');
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -3321,6 +3419,7 @@ function fmtDate(s){
 
 // ═══════════ NOMINEE MANAGEMENT ═══════════
 let nomineeIds = 0;
+const relName = v => say(v, { Spouse: '配偶', Parent: '父母', Child: '子女', Sibling: '兄弟姐妹', Other: '其他' }[v] || v);
 
 function getTravellerList() {
   // Returns [{index, label}] based on current S state and step-2 name inputs
@@ -3329,19 +3428,19 @@ function getTravellerList() {
   for (let i = 0; i < S.adults; i++) {
     const id = `a${i}`;
     const name = document.getElementById(`name-${id}`)?.value?.trim();
-    list.push({ index: idx, id, label: name || (idx === 0 ? 'Adult (Main Insured)' : `Adult ${i + 1}`) });
+    list.push({ index: idx, id, label: name || (idx === 0 ? say('Adult (Main Insured)', '成人（主要受保人）') : say(`Adult ${i + 1}`, `成人 ${i + 1}`)) });
     idx++;
   }
   for (let i = 0; i < S.seniors; i++) {
     const id = `s${i}`;
     const name = document.getElementById(`name-${id}`)?.value?.trim();
-    list.push({ index: idx, id, label: name || (idx === 0 ? 'Senior (Main Insured)' : `Senior ${i + 1}`) });
+    list.push({ index: idx, id, label: name || (idx === 0 ? say('Senior (Main Insured)', '乐龄（主要受保人）') : say(`Senior ${i + 1}`, `乐龄 ${i + 1}`)) });
     idx++;
   }
   for (let i = 0; i < S.children; i++) {
     const id = `c${i}`;
     const name = document.getElementById(`name-${id}`)?.value?.trim();
-    list.push({ index: idx, id, label: name || `Child ${i + 1}` });
+    list.push({ index: idx, id, label: name || say(`Child ${i + 1}`, `孩子 ${i + 1}`) });
     idx++;
   }
   return list;
@@ -3367,10 +3466,10 @@ function renderNomineeSections() {
       <div class="nom-list" id="nomList-${t.index}"></div>
       <div class="nom-quick" id="nomQuick-${t.index}"></div>
       <div class="nom-alloc-bar">
-        <span id="nomAllocText-${t.index}">0% allocated</span>
-        <span id="nomAllocRem-${t.index}">100% remaining</span>
+        <span id="nomAllocText-${t.index}">${say('0% allocated', '已分配 0%')}</span>
+        <span id="nomAllocRem-${t.index}">${say('100% remaining', '剩余 100%')}</span>
       </div>
-      <button type="button" class="btn-add-nominee" onclick="addNominee(${t.index})">+ Add Nominee</button>
+      <button type="button" class="btn-add-nominee" onclick="addNominee(${t.index})">${say('+ Add Nominee', '+ 添加受益人')}</button>
     `;
     container.appendChild(sec);
   });
@@ -3387,22 +3486,22 @@ function addNominee(ti) {
   div.id = `nom-block-${nid}`;
   div.dataset.ti = ti;
   div.innerHTML = `
-    <div class="nom-block-title">Nominee ${num}</div>
-    <button type="button" class="nom-remove" onclick="removeNominee(${nid},${ti})" title="Remove" aria-label="Remove this nominee">✕</button>
-    <div class="field"><label class="label" for="nom-name-${nid}">Full Name</label><input type="text" class="input" id="nom-name-${nid}" placeholder="As per NRIC"></div>
+    <div class="nom-block-title">${say('Nominee', '受益人')} ${num}</div>
+    <button type="button" class="nom-remove" onclick="removeNominee(${nid},${ti})" title="${say('Remove', '移除')}" aria-label="${say('Remove this nominee', '移除这位受益人')}">✕</button>
+    <div class="field"><label class="label" for="nom-name-${nid}">${say('Full Name', '全名')}</label><input type="text" class="input" id="nom-name-${nid}" placeholder="${say('As per NRIC', '与身份证相同（英文）')}"></div>
     <div class="two-col">
-      <div class="field" style="margin-bottom:0"><label class="label" for="nom-nric-${nid}">NRIC</label><input type="text" class="input" id="nom-nric-${nid}" placeholder="000000-00-0000" maxlength="14"></div>
+      <div class="field" style="margin-bottom:0"><label class="label" for="nom-nric-${nid}">${say('NRIC', '身份证号码')}</label><input type="text" class="input" id="nom-nric-${nid}" placeholder="000000-00-0000" maxlength="14"></div>
       <div class="field" style="margin-bottom:0">
-        <label class="label" for="nom-rel-${nid}">Relationship</label>
+        <label class="label" for="nom-rel-${nid}">${say('Relationship', '关系')}</label>
         <select class="input" id="nom-rel-${nid}">
-          <option value="">Select…</option>
-          <option>Spouse</option><option>Parent</option><option>Child</option><option>Sibling</option><option>Other</option>
+          <option value="">${say('Select…', '选择…')}</option>
+          ${['Spouse', 'Parent', 'Child', 'Sibling', 'Other'].map(v => `<option value="${v}">${relName(v)}</option>`).join('')}
         </select>
       </div>
     </div>
     <div class="field" style="margin-bottom:0;margin-top:.65rem">
-      <label class="label" for="nom-alloc-${nid}">Allocation %</label>
-      <input type="number" class="input" id="nom-alloc-${nid}" min="1" max="100" placeholder="e.g. 50"
+      <label class="label" for="nom-alloc-${nid}">${say('Allocation %', '分配比例 %')}</label>
+      <input type="number" class="input" id="nom-alloc-${nid}" min="1" max="100" placeholder="${say('e.g. 50', '例如：50')}"
         oninput="updateNomAlloc(${ti})" style="max-width:120px">
     </div>
   `;
@@ -3430,7 +3529,7 @@ function refreshNomineeQuick() {
     const others = ids.map((oid, oi) => ({ oid, oi, name: (document.getElementById(`name-${oid}`)?.value || '').trim() }))
       .filter(o => o.oi !== ti && o.name && !taken.includes(o.name.toLowerCase()));
     box.innerHTML = others.length
-      ? '<span class="nom-quick-label">Add a fellow traveller:</span>' + others.map(o =>
+      ? `<span class="nom-quick-label">${say('Add a fellow traveller:', '从同行旅客中添加：')}</span>` + others.map(o =>
           `<button type="button" class="dest-chip nom-chip" data-ti="${ti}" data-from="${o.oid}">+ ${esc(o.name)}</button>`).join('')
       : '';
   });
@@ -3471,7 +3570,7 @@ function nameEachOther() {
   refreshCoupleCard();
   scheduleDraftSave();
   // Show the two filled-in nominees, clear of the sticky header
-  window.scrollTo({ top: acc.getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' });
+  window.scrollTo({ top: document.getElementById('accNominee').getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' });
 }
 function dismissCouple() {
   coupleDismissed = true;
@@ -3510,7 +3609,7 @@ function renumberNominees(ti) {
   const list = document.getElementById(`nomList-${ti}`);
   if (!list) return;
   list.querySelectorAll('.nom-block').forEach((el, i) => {
-    el.querySelector('.nom-block-title').textContent = `Nominee ${i + 1}`;
+    el.querySelector('.nom-block-title').textContent = `${say('Nominee', '受益人')} ${i + 1}`;
   });
 }
 
@@ -3527,11 +3626,11 @@ function updateNomAlloc(ti) {
   const textEl = document.getElementById(`nomAllocText-${ti}`);
   const remEl = document.getElementById(`nomAllocRem-${ti}`);
   if (textEl) {
-    textEl.textContent = `${total}% allocated`;
+    textEl.textContent = say(`${total}% allocated`, `已分配 ${total}%`);
     textEl.className = total > 100 ? 'nom-alloc-warn' : '';
   }
   if (remEl) {
-    remEl.textContent = total > 100 ? `exceeds 100% by ${(total - 100).toFixed(1)}%` : `${Math.max(0, rem)}% remaining`;
+    remEl.textContent = total > 100 ? say(`exceeds 100% by ${(total - 100).toFixed(1)}%`, `超出 ${(total - 100).toFixed(1)}%`) : say(`${Math.max(0, rem)}% remaining`, `剩余 ${Math.max(0, rem)}%`);
     remEl.className = total > 100 ? 'nom-alloc-warn' : '';
   }
 }
@@ -3577,15 +3676,15 @@ function _addOneFlight(list, date) {
   div.className = 'flight-block';
   div.id = `flight-block-${id}`;
   div.innerHTML = `
-    <div class="flight-block-title">Flight ${list.children.length + 1}</div>
-    <button type="button" class="flight-remove" onclick="removeFlight(${id})" title="Remove" aria-label="Remove this flight">✕</button>
+    <div class="flight-block-title">${say('Flight', '航班')} ${list.children.length + 1}</div>
+    <button type="button" class="flight-remove" onclick="removeFlight(${id})" title="${say('Remove', '移除')}" aria-label="${say('Remove this flight', '移除这个航班')}">✕</button>
     <div class="two-col">
       <div class="field" style="margin-bottom:0">
-        <label class="label" for="flt-num-${id}">Flight No.</label>
-        <input type="text" class="input" id="flt-num-${id}" placeholder="e.g. MH 88" autocapitalize="characters">
+        <label class="label" for="flt-num-${id}">${say('Flight No.', '航班编号')}</label>
+        <input type="text" class="input" id="flt-num-${id}" placeholder="${say('e.g. MH 88', '例如：MH 88')}" autocapitalize="characters">
       </div>
       <div class="field" style="margin-bottom:0">
-        <label class="label" for="flt-dep-${id}">Date</label>
+        <label class="label" for="flt-dep-${id}">${say('Date', '日期')}</label>
         <input type="date" class="af-input" id="flt-dep-${id}">
       </div>
     </div>`;
@@ -3604,26 +3703,28 @@ function removeFlight(id) {
 
 function renumberFlights() {
   document.querySelectorAll('#flightList .flight-block').forEach((el, i) => {
-    el.querySelector('.flight-block-title').textContent = `Flight ${i + 1}`;
+    el.querySelector('.flight-block-title').textContent = `${say('Flight', '航班')} ${i + 1}`;
   });
 }
 
 function collectFlights() {
   return Array.from(document.querySelectorAll('#flightList .flight-block')).map(el => {
-    const id = el.id.replace('flight-block-', '');
+    const id = el.id.replace('flight-block-', ''), date = document.getElementById(`flt-dep-${id}`)?.value;
     return {
       departureFlightNumber: document.getElementById(`flt-num-${id}`)?.value || '',
-      departureDate: document.getElementById(`flt-dep-${id}`)?.value ? fmtDate(document.getElementById(`flt-dep-${id}`).value) : '',
+      departureDate: date ? fmtDate(date) : '',
+      shownDate: date ? showDate(date) : '', // for the page; not sent
     };
   }).filter(f => f.departureFlightNumber || f.departureDate);
 }
 
 // ═══════════ SUBMIT ═══════════
+const SUBMITTING=say('Submitting…','提交中…');
 async function doSubmit(){
   if(submitMissing().length){updateSubmitState();return;}
   const btn=document.getElementById('submitBtn');
   document.getElementById('submitFail').hidden=true;
-  btn.textContent='Submitting…';btn.disabled=true;
+  btn.textContent=SUBMITTING;btn.disabled=true;
 
   // Build travellers array. occupation/address attach to whichever traveller is first
   // overall (ti===0) — an Individual/Group policy can be a senior travelling alone, so
@@ -3637,9 +3738,9 @@ async function doSubmit(){
       fullName:document.getElementById(`name-${id}`)?.value||'',
       idNumber:document.getElementById(`nric-${id}`)?.value||'',
       nationality:document.getElementById(`country-${id}`)?.value||'MY',
-      nationalityName:(()=>{const sel=document.getElementById(`country-${id}`);return sel?.options[sel.selectedIndex]?.text||'';})(),
-      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return /\d/.test(v)?v:'';})(),
-      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').trim().toLowerCase();return /^(male|female)$/.test(v)?v:'';})(),
+      nationalityName:countryEn(document.getElementById(`country-${id}`)?.value||'MY'),
+      dateOfBirth:factEn(`dob-${id}`),
+      gender:factEn(`gender-${id}`).toLowerCase(),
       ageBand:'Adult',
       occupation:isMain?(document.getElementById('occInput')?.value||''):'',
       address:isMain?(document.getElementById('addressInput')?.value||''):''
@@ -3652,9 +3753,9 @@ async function doSubmit(){
       fullName:document.getElementById(`name-${id}`)?.value||'',
       idNumber:document.getElementById(`nric-${id}`)?.value||'',
       nationality:document.getElementById(`country-${id}`)?.value||'MY',
-      nationalityName:(()=>{const sel=document.getElementById(`country-${id}`);return sel?.options[sel.selectedIndex]?.text||'';})(),
-      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return /\d/.test(v)?v:'';})(),
-      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').trim().toLowerCase();return /^(male|female)$/.test(v)?v:'';})(),
+      nationalityName:countryEn(document.getElementById(`country-${id}`)?.value||'MY'),
+      dateOfBirth:factEn(`dob-${id}`),
+      gender:factEn(`gender-${id}`).toLowerCase(),
       ageBand:'Senior',
       occupation:isMain?(document.getElementById('occInput')?.value||''):'',
       address:isMain?(document.getElementById('addressInput')?.value||''):''
@@ -3667,9 +3768,9 @@ async function doSubmit(){
       fullName:document.getElementById(`name-${id}`)?.value||'',
       idNumber:document.getElementById(`nric-${id}`)?.value||'',
       nationality:document.getElementById(`country-${id}`)?.value||'MY',
-      nationalityName:(()=>{const sel=document.getElementById(`country-${id}`);return sel?.options[sel.selectedIndex]?.text||'';})(),
-      dateOfBirth:(()=>{const v=document.getElementById(`dob-${id}`)?.textContent||'';return /\d/.test(v)?v:'';})(),
-      gender:(()=>{const v=(document.getElementById(`gender-${id}`)?.textContent||'').trim().toLowerCase();return /^(male|female)$/.test(v)?v:'';})(),
+      nationalityName:countryEn(document.getElementById(`country-${id}`)?.value||'MY'),
+      dateOfBirth:factEn(`dob-${id}`),
+      gender:factEn(`gender-${id}`).toLowerCase(),
       ageBand:'Child',
       occupation:isMain?(document.getElementById('occInput')?.value||''):'',
       address:isMain?(document.getElementById('addressInput')?.value||''):''
@@ -3679,12 +3780,13 @@ async function doSubmit(){
   const proposerName=travellers[0]?.fullName||'';
 
   // Build optional data
-  const flights=collectFlights();
+  const flights=collectFlights().map(({departureFlightNumber,departureDate})=>({departureFlightNumber,departureDate}));
 
   const nominees=collectNominees();
 
   const payload={
     source:'wizard',
+    language:say('en','zh'),
     proposer:{
       name:proposerName,
       mobile:document.getElementById('phoneInput').value,
@@ -3704,7 +3806,7 @@ async function doSubmit(){
     },
     quote:{
       total:S.totals[S.plan],
-      items:priceBreakdown()
+      items:priceBreakdown().map(({label,value})=>({label,value}))
     },
     paymentMethod:S.payMethod,
     insuredTravellers:travellers,
@@ -3722,7 +3824,7 @@ async function doSubmit(){
   try{
     res=await fetch('/api/submit',{method:'POST',body:fd});
   }catch(e){
-    submitFailed("Your application didn't go through. Please check your internet connection and try again.",payload,'offline');
+    submitFailed(say("Your application didn't go through. Please check your internet connection and try again.",'申请未能提交。请检查网络连接后再试一次。'),payload,'offline');
     return;
   }
   // A reply that isn't ours (a Cloudflare error page, say) has no JSON: that's still a failure
@@ -3731,18 +3833,18 @@ async function doSubmit(){
     // 4xx: something the customer can put right (the slip, the security check); 5xx: ours
     const fixable=res.status>=400&&res.status<500;
     submitFailed(res.status===403
-      ?'The security check did not go through. Please complete it again and press Submit.'
-      :data.error||(res.status===413
-      ?'Your payment slip is too large. Please upload a file under 5MB.'
-      :"Sorry, your application didn't go through. The problem is on our side, not anything you did."),payload,fixable?'fix':'server');
+      ?say('The security check did not go through. Please complete it again and press Submit.','安全检查没有通过。请再做一次，然后按“提交申请”。')
+      :say(data.error,ERROR_ZH[data.code])||(res.status===413
+      ?say('Your payment slip is too large. Please upload a file under 5MB.',ERROR_ZH['slip-size'])
+      :say("Sorry, your application didn't go through. The problem is on our side, not anything you did.",'抱歉，申请未能提交。问题出在我们这边，与您无关。')),payload,fixable?'fix':'server');
     return;
   }
   // Success
   showSuccess(data.ref);
   navDone=true;
   countStep('submitted');
-  document.title='Application submitted · Tokio Marine Explorer';
-  history.pushState({tmDone:1},'','/done'+location.search);
+  document.title=say('Application submitted','申请已提交')+' · Tokio Marine Explorer';
+  history.pushState({tmDone:1},'',HOME+'/done'+location.search);
   clearDraft(true);
   document.getElementById('step-4').classList.remove('active');
   document.querySelector('.nav-wrap').style.display='none';
@@ -3758,10 +3860,15 @@ async function doSubmit(){
 // servers, so those are better typed into the chat itself.
 // kind: 'offline' (no connection), 'fix' (the customer can put it right now) or 'server' (ours)
 const FAIL_NEXT={
-  offline:"Everything you've filled in is still here, including your payment slip. Try again once you're back online, or send your application to Henry on WhatsApp now:",
-  fix:"Everything else you've filled in is still here, including your payment slip. Put that right and press Submit again, or send your application to Henry on WhatsApp now:",
-  server:"Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:"
+  offline:say("Everything you've filled in is still here, including your payment slip. Try again once you're back online, or send your application to Henry on WhatsApp now:",
+    '您填写的资料和付款收据都还在。恢复上网后可再试一次，或现在就通过 WhatsApp 把申请发给 Henry：'),
+  fix:say("Everything else you've filled in is still here, including your payment slip. Put that right and press Submit again, or send your application to Henry on WhatsApp now:",
+    '其他资料和付款收据都还在。请改好后再按“提交申请”，或现在就通过 WhatsApp 把申请发给 Henry：'),
+  server:say("Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:",
+    '您填写的资料都还在，可以过几分钟再试。或现在就通过 WhatsApp 把申请发给 Henry：')
 };
+// The server's own messages (functions/api/submit.ts) are in English; it sends a code with each
+const ERROR_ZH={'slip-size':'付款收据太大。请上传 5MB 以下的文件。','slip-type':'付款收据必须是 JPG、PNG 或 PDF 文件。',names:'请填写每位旅客的全名。'};
 function submitFailed(msg,payload,kind='server'){
   document.getElementById('errBanner').textContent=msg;
   document.getElementById('failText').textContent=FAIL_NEXT[kind]||FAIL_NEXT.server;
@@ -3770,7 +3877,7 @@ function submitFailed(msg,payload,kind='server'){
   box.hidden=false;
   box.scrollIntoView({behavior:'smooth',block:'center'});
   const btn=document.getElementById('submitBtn');
-  btn.textContent='Submit Application';
+  btn.textContent=say('Submit Application','提交申请');
   if(wizardTurnstileWidgetId!=null)turnstile.reset(wizardTurnstileWidgetId);
   wizardTurnstileToken='';
   wizardTurnstileFailed=false;
@@ -3779,37 +3886,40 @@ function submitFailed(msg,payload,kind='server'){
   countStep('failed');
 }
 function backupMessage(p){
-  const {where,when,total,pay}=tripFacts();
-  const travellers=p.insuredTravellers.map((t,i)=>
-    `${i+1}. ${t.fullName.trim()||'(name not filled in)'}${/\d/.test(t.dateOfBirth)?`, born ${t.dateOfBirth}`:''}`);
-  const later=['IC/passport numbers'];
-  if(p.nominees.length)later.push('nominee details');
-  if(hasSlip())later.push('payment slip');
-  const laterList=later.length>1?later.slice(0,-1).join(', ')+' and '+later[later.length-1]:later[0];
+  const {where,when,total,pay}=tripFacts(),comma=say(', ','，'),colon=say(': ','：');
+  const travellers=p.insuredTravellers.map((t,i)=>{
+    const born=t.dateOfBirth&&document.getElementById(`dob-${travellerIds()[i]}`)?.textContent;
+    return `${i+1}. ${t.fullName.trim()||say('(name not filled in)','（未填姓名）')}${born?say(`, born ${born}`,`，${born}出生`):''}`;
+  });
+  const later=[say('IC/passport numbers','身份证或护照号码')];
+  if(p.nominees.length)later.push(say('nominee details','受益人资料'));
+  if(hasSlip())later.push(say('payment slip','付款收据'));
+  const flights=collectFlights();
   const lines=[
-    "Hi Henry, I tried to apply for Tokio Marine Explorer travel insurance on your website, but it didn't go through. My details:",
+    say("Hi Henry, I tried to apply for Tokio Marine Explorer travel insurance on your website, but it didn't go through. My details:",
+      'Hi Henry，我在您的网站申请 Tokio Marine Explorer 旅游保险，但没有提交成功。我的资料：'),
     '',
-    `Trip: ${[where,when].filter(Boolean).join(', ')}`,
-    `Plan: ${planLabel()}, ${total}${pay?`, ${hasSlip()?'paid':'paying'} by ${pay}`:''}`,
-    `Travellers (${paxStr()}):`,
+    say('Trip','行程')+colon+[where,when].filter(Boolean).join(comma),
+    say('Plan','计划')+colon+[planLabel(),total,pay&&say(`${hasSlip()?'paid':'paying'} by ${pay}`,tight(`${hasSlip()?'已用':'将用'} ${pay} 付款`))].filter(Boolean).join(comma),
+    say(`Travellers (${paxStr()}):`,`旅客（${paxStr()}）：`),
     ...travellers
   ];
-  if(p.proposer.mobile)lines.push(`Mobile: ${p.proposer.mobile}`);
-  if(p.proposer.email)lines.push(`Email: ${p.proposer.email}`);
-  if(p.flights.length)lines.push('Flight: '+p.flights.map(f=>[f.departureFlightNumber,f.departureDate].filter(Boolean).join(' on ')).join('; '));
-  lines.push('',`I can send my ${laterList} here.`);
+  if(p.proposer.mobile)lines.push(say('Mobile','手机号码')+colon+p.proposer.mobile);
+  if(p.proposer.email)lines.push(say('Email','电邮')+colon+p.proposer.email);
+  if(flights.length)lines.push(say('Flight','航班')+colon+flights.map(f=>[f.departureFlightNumber,f.shownDate].filter(Boolean).join(say(' on ',' '))).join(say('; ','；')));
+  lines.push('',say(`I can send my ${list(later)} here.`,`我可以在这里发${list(later)}给您。`));
   return lines.join('\n');
 }
 
 // ═══════════ SUCCESS ═══════════
 // A receipt of what was sent, with the reference from the server, and a WhatsApp message
 // to Henry with the same details filled in, so the conversation starts with context.
-const PAY_NAME={duitnow:'DuitNow QR',tng:"Touch 'n Go",bank:'bank transfer'};
+const PAY_NAME={duitnow:'DuitNow QR',tng:"Touch 'n Go",bank:say('bank transfer','银行转账')};
 // Where, when, how much and how paid, in words: for the success screen and both WhatsApp messages
 function tripFacts(){
-  const dests=S.destinations.filter(p=>p!=='Malaysia');
+  const dests=S.destinations.filter(p=>p!=='Malaysia').map(place);
   return {
-    where:dests.length?dests.join(', '):S.area==='D'?'Within Malaysia':(AREA_NAME[S.area]||''),
+    where:dests.length?dests.join(say(', ','、')):S.area==='D'?say('Within Malaysia','马来西亚国内'):(AREA_NAME[S.area]||''),
     when:S.tripType==='annual'
       ?(S.annualStart&&S.annualEnd?fmtRange(S.annualStart,S.annualEnd):'')
       :(S.dateFrom&&S.dateTo?fmtRange(S.dateFrom,S.dateTo):''),
@@ -3822,18 +3932,18 @@ function showSuccess(ref){
   const row=(label,inner,cls='')=>`<div class="ss-row${cls}"><span class="ss-label">${label}</span>${inner}</div>`;
   const val=t=>`<span class="ss-val">${esc(t)}</span>`;
   document.getElementById('successSummary').innerHTML=
-    (ref?row('Reference',`<span class="ss-ref">${val(ref)}<button type="button" class="pf-copy" onclick="copyPayNumber('${esc(ref)}',this)" aria-label="Copy reference">Copy</button></span>`,' ss-stack'):'')
-    +row('Plan',val(`${planLabel()} · ${total}`))
-    +row('Trip',`<span class="ss-val">${esc(where)}${where&&when?' · ':''}${when?`<span class="nw">${esc(when)}</span>`:''}</span>`)
-    +row('Travellers',val(paxStr()))
-    +(pay?row('Paid by',val(cap(pay))):'');
+    (ref?row(say('Reference','参考编号'),`<span class="ss-ref">${val(ref)}<button type="button" class="pf-copy" onclick="copyPayNumber('${esc(ref)}',this)" aria-label="${say('Copy reference','复制参考编号')}">${say('Copy','复制')}</button></span>`,' ss-stack'):'')
+    +row(say('Plan','计划'),val(`${planLabel()} · ${total}`))
+    +row(say('Trip','行程'),`<span class="ss-val">${esc(where)}${where&&when?' · ':''}${when?`<span class="nw">${esc(when)}</span>`:''}</span>`)
+    +row(say('Travellers','旅客'),val(paxStr()))
+    +(pay?row(say('Paid by','付款方式'),val(cap(pay))):'');
   const name=(document.getElementById(`name-${travellerIds()[0]}`)?.value||'').trim();
   const msg=[
-    "Hi Henry, I've just applied for Tokio Marine Explorer travel insurance.",
-    ref&&`Reference: ${ref}`,
-    name&&`Name: ${name}`,
-    `Trip: ${[where,when].filter(Boolean).join(', ')}`,
-    `Plan: ${planLabel()}, ${total}${pay?`, paid by ${pay}`:''}`,
+    say("Hi Henry, I've just applied for Tokio Marine Explorer travel insurance.",'Hi Henry，我刚申请了 Tokio Marine Explorer 旅游保险。'),
+    ref&&say(`Reference: ${ref}`,`参考编号：${ref}`),
+    name&&say(`Name: ${name}`,`姓名：${name}`),
+    say('Trip: ','行程：')+[where,when].filter(Boolean).join(say(', ','，')),
+    say(`Plan: ${planLabel()}, ${total}${pay?`, paid by ${pay}`:''}`,`计划：${planLabel()}，${total}${pay?tight(`，已用 ${pay} 付款`):''}`),
   ].filter(Boolean).join('\n');
   document.getElementById('successWa').href=`https://wa.me/60126123540?text=${encodeURIComponent(msg)}`;
 }
@@ -3845,21 +3955,21 @@ function submitMissing(){
   const missing=[];
   const slipNeeded=document.getElementById('uploadSection').style.display!=='none';
   const slip=document.getElementById('file-input');
-  if(slipNeeded&&!(slip.files&&slip.files.length))missing.push('upload your payment slip');
-  if(!document.getElementById('declaration').checked)missing.push('tick the declaration');
+  if(slipNeeded&&!(slip.files&&slip.files.length))missing.push(say('upload your payment slip','上传付款收据'));
+  if(!document.getElementById('declaration').checked)missing.push(say('tick the declaration','勾选声明'));
   if(!wizardTurnstileToken)missing.push(
-    wizardTurnstileAsking?'tick "Verify you are human" above'
-    :wizardTurnstileFailed?'refresh the page (the security check didn\'t finish)'
-    :'wait a moment for the security check');
+    wizardTurnstileAsking?say('tick "Verify you are human" above','完成上方的真人验证')
+    :wizardTurnstileFailed?say('refresh the page (the security check didn\'t finish)','刷新页面（安全检查没有完成）')
+    :say('wait a moment for the security check','稍等安全检查完成'));
   return missing;
 }
 function updateSubmitState(){
   const btn=document.getElementById('submitBtn');
-  if(btn.textContent==='Submitting…')return;
+  document.getElementById('navLang').hidden=hasSlip(); // changing language would lose the receipt
+  if(btn.textContent===SUBMITTING)return;
   const missing=submitMissing();
   btn.disabled=missing.length>0;
-  const list=missing.length>1?missing.slice(0,-1).join(', ')+' and '+missing[missing.length-1]:missing[0];
-  document.getElementById('submitHint').textContent=missing.length?`To submit, ${list}.`:'';
+  document.getElementById('submitHint').textContent=missing.length?say(`To submit, ${list(missing)}.`,`提交前，请先${list(missing,'，并')}。`):'';
 }
 document.getElementById('declaration').addEventListener('change',updateSubmitState);
 
@@ -3987,11 +4097,11 @@ function loadDraft(){
 }
 function draftSummary(d){
   const s=d.S;
-  const n=(c,w)=>c?`${c} ${w}${c>1?(w==='child'?'ren':'s'):''}`:'';
-  const pax=[n(s.adults,'adult'),n(s.seniors,'senior'),n(s.children,'child')].filter(Boolean).join(', ');
-  const places=(s.destinations||[]).filter(p=>p!=='Malaysia');
-  const area=places.length?places.join(', '):({D:'Domestic','1':'Area 1','2':'Area 2','3':'Area 3'}[s.area]||'');
-  const dates=s.tripType==='annual'?'Annual cover':(s.dateFrom&&s.dateTo?fmtRange(s.dateFrom,s.dateTo):'');
+  const n=(c,w,zh)=>c?say(`${c} ${w}${c>1?(w==='child'?'ren':'s'):''}`,c+zh):'';
+  const pax=[n(s.adults,'adult',' 位成人'),n(s.seniors,'senior',' 位乐龄人士'),n(s.children,'child',' 名孩子')].filter(Boolean).join(say(', ','、'));
+  const places=(s.destinations||[]).filter(p=>p!=='Malaysia').map(place);
+  const area=places.length?places.join(say(', ','、')):(AREA_NAME[s.area]||'');
+  const dates=s.tripType==='annual'?say('Annual cover','全年保障'):(s.dateFrom&&s.dateTo?fmtRange(s.dateFrom,s.dateTo):'');
   return[pax,area,dates].filter(Boolean).join(' · ');
 }
 // Puts a trip's answers back on step 1, from a saved draft or a shared quote
@@ -4015,7 +4125,8 @@ function applyTrip(s){
   S.plan=s.plan||'essential';
   calcPremium();
 }
-function restoreDraft(d){
+// switched: the client just changed language on this tab, so carry on quietly from the same step
+function restoreDraft(d,switched=false){
   draftHeld=false;
   applyTrip(d.S);
   S.payMethod=d.S.payMethod||S.payMethod;
@@ -4041,8 +4152,9 @@ function restoreDraft(d){
   // dates have since passed stops at step 1 with the usual error. Without the ID numbers it
   // stops at the details step, where they're typed again.
   let target=Math.min(Math.max(d.step||1,1),4);
-  if(idsMissing&&target>3)target=3;
+  if(idsMissing&&target>3&&!switched)target=3;
   for(let n=2;n<=target;n++){goStep(n);if(cur!==n)break;}
+  if(switched){scheduleDraftSave();return;}
   if(cur===3&&idsMissing)document.getElementById('idNote').hidden=false;
   // Safari can reload a page left open while paying in the banking app. If they were on
   // the payment step minutes ago, they're most likely back with a receipt.
@@ -4055,21 +4167,21 @@ function restoreDraft(d){
 function quoteLink(){
   const q={trip:S.tripType,policy:S.policyType,a:S.adults,s:S.seniors,c:S.children,area:S.area,to:S.destinations,plan:S.plan};
   if(S.tripType==='annual')q.start=S.annualStart;else q.dates=[S.dateFrom,S.dateTo];
-  return location.origin+'/#q='+btoa(unescape(encodeURIComponent(JSON.stringify(q)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return location.origin+HOME+'/#q='+btoa(unescape(encodeURIComponent(JSON.stringify(q)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 async function shareQuote(btn){
   const url=quoteLink();
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){
-    const text=`Travel insurance quote, Tokio Marine Explorer: ${planLabel()}, ${draftSummary({S})}. RM${rm2(S.totals[S.plan])} in total`;
+    const text=say(`Travel insurance quote, Tokio Marine Explorer: ${planLabel()}, ${draftSummary({S})}. RM${rm2(S.totals[S.plan])} in total`,`Tokio Marine Explorer 旅游保险报价：${planLabel()}，${draftSummary({S})}，总额 RM${rm2(S.totals[S.plan])}`);
     try{await navigator.share({title:STEP_TITLE[1],text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}
   }
   try{
     await navigator.clipboard.writeText(url);
     const label=btn.querySelector('span');
-    label.textContent='Link copied';
+    label.textContent=say('Link copied','链接已复制');
     clearTimeout(btn._t);
-    btn._t=setTimeout(()=>{label.textContent='Share this quote';},2000);
-  }catch(e){window.prompt('Copy this link:',url);}
+    btn._t=setTimeout(()=>{label.textContent=say('Share this quote','分享这份报价');},2000);
+  }catch(e){window.prompt(say('Copy this link:','复制这个链接：'),url);}
 }
 // The link's contents are untrusted: only known answers and sensible numbers are used
 function readSharedQuote(){
@@ -4092,14 +4204,33 @@ function readSharedQuote(){
     return s.area?s:null;
   }catch(e){return null;}
 }
+// ═══════════ CHANGE LANGUAGE ═══════════
+// The other language is another page, so what's filled in goes with the client: through the saved
+// application, or in the address when they're only looking at a shared quote.
+function switchLang(e){
+  e.preventDefault();
+  let to=say('/zh/','/')+location.search,kept=false;
+  try{localStorage.setItem('travel_lang',say('zh','en'));}catch(err){}
+  if(S.area||S.dateFrom||S.annualStart){
+    if(!draftHeld||cur>=3){
+      saveDraft();
+      try{kept=!!localStorage.getItem(DRAFT_KEY);sessionStorage.setItem('tmLangSwitch','1');}catch(err){}
+    }
+    if(!kept&&S.area)to+=quoteLink().replace(/^[^#]*/,'');
+  }
+  location.replace(to);
+}
 // A shared link pasted into a tab that already has this page open
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#q='))location.reload();});
 
 setupDestinations(); // needs COUNTRY_OPTIONS, defined further down the script
 (function initDraft(){
+  let switched=false;
+  try{switched=sessionStorage.getItem('tmLangSwitch')==='1';sessionStorage.removeItem('tmLangSwitch');}catch(e){}
   const d=loadDraft();
   if(!d)return;
-  document.getElementById('resumeText').textContent=`Your application is saved on this device: ${draftSummary(d)}. IC and passport numbers are kept only until you close this tab. Start over to erase everything.`;
+  if(switched){restoreDraft(d,true);return;}
+  document.getElementById('resumeText').textContent=say(`Your application is saved on this device: ${draftSummary(d)}. IC and passport numbers are kept only until you close this tab. Start over to erase everything.`,`您的申请已保存在此设备上：${draftSummary(d)}。身份证和护照号码只保留到您关闭此分页。选“重新开始”会删除全部资料。`);
   const card=document.getElementById('resumeCard');
   card.hidden=false;
   document.getElementById('resumeBtn').onclick=()=>{card.hidden=true;restoreDraft(d);};

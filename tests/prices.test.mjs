@@ -57,10 +57,11 @@ const take = name => {
   assert.ok(m, `index.html no longer has ${name}`);
   return m[0];
 };
-// The page's own price code, with stand-ins for the parts of the screen it writes to
-const site = new Function(`
+// The page's own price code, with stand-ins for the parts of the screen it writes to. zh: as on the Chinese page
+const siteIn = zh => new Function(`
+  const ZH = ${zh};
   const screen = {}, document = { getElementById: id => (screen[id] ??= { textContent: '', style: {} }) };
-  ${['PREMIUMS', 'getBracket', 'isGroup', 'applyTax', 'stampDutyAmount', 'taxInclNote', 'applyGroupDiscount', 'S', 'calcPremium', 'paxStr', 'cap', 'rm2', 'planLabel', 'planPriceNote', 'priceBreakdown',
+  ${['say', 'PREMIUMS', 'getBracket', 'isGroup', 'applyTax', 'stampDutyAmount', 'taxInclNote', 'applyGroupDiscount', 'S', 'calcPremium', 'paxStr', 'cap', 'rm2', 'planLabel', 'planPriceNote', 'priceBreakdown',
     'AREA1_COUNTRIES', 'AREA3_COUNTRIES', 'AREA_RANK', 'areaForPlace', 'tripArea', 'parseDay', 'daysBetween', 'MAX_TRIP_DAYS'].map(take).join('\n')}
   return { areaForPlace, tripArea, daysBetween, MAX_TRIP_DAYS, show(trip, plan) {
     const { area, days = 0, annual = false, family = false, adults = 1, seniors = 0, children = 0 } = trip;
@@ -68,8 +69,10 @@ const site = new Function(`
     calcPremium();
     return { total: S.totals[plan], shown: screen.pillAmount.textContent, items: priceBreakdown(), note: planPriceNote(plan) };
   } };`)();
+const site = siteIn(false), siteZh = siteIn(true);
 const label = (t, plan) => `Area ${t.area}, ${t.annual ? 'annual' : t.days + ' days'}, ${t.family ? 'family' : `${t.adults ?? 1} adult(s), ${t.seniors ?? 0} senior(s)`}, ${plan}`;
-const check = (trip, plan) => {
+const check = (trip, plan) => { checkOn(site, trip, plan); checkOn(siteZh, trip, plan); };
+const checkOn = (site, trip, plan) => {
   const s = site.show(trip, plan), want = expected(trip, plan);
   assert.equal(s.shown, 'RM ' + money(want), label(trip, plan));
   assert.ok(Math.abs(s.total - want) < 0.001, `${label(trip, plan)}: the price sent with the form is ${s.total}`);

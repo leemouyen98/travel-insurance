@@ -262,6 +262,8 @@ export const onRequestOptions = async () =>
 // form offers to send the application to Henry on WhatsApp.
 const SERVER_FAULT = "Sorry, your application didn't go through. The problem is on our side, not anything you did.";
 
+// Errors the client can put right carry a code as well, so the Chinese page can say them in Chinese.
+
 // Sends the notification email. A network error, a timeout, a rate limit or a Resend server
 // error gets one more try a moment later. Both tries carry the same idempotency key (the
 // reference), so if the first one did send and only its reply was lost, Henry still gets
@@ -330,7 +332,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const missingNames = travellersRaw.filter(t => !String(t.fullName || "").trim());
     if (missingNames.length > 0) {
       return json(
-        { error: `Full name is required for all travellers. ${missingNames.length} traveller(s) missing.` },
+        { error: `Full name is required for all travellers. ${missingNames.length} traveller(s) missing.`, code: "names" },
         400
       );
     }
@@ -343,10 +345,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     let attachments: Array<{ filename: string; content: string }> = [];
     if (attachment instanceof File) {
       if (attachment.size > MAX_ATTACHMENT_BYTES) {
-        return json({ error: "Payment slip is too large. Please upload a file under 5MB." }, 400);
+        return json({ error: "Payment slip is too large. Please upload a file under 5MB.", code: "slip-size" }, 400);
       }
       if (!attachment.type || !ALLOWED_ATTACHMENT_TYPES.has(attachment.type)) {
-        return json({ error: "Payment slip must be a JPG, PNG or PDF file." }, 400);
+        return json({ error: "Payment slip must be a JPG, PNG or PDF file.", code: "slip-type" }, 400);
       }
       const buffer = await attachment.arrayBuffer();
       attachments = [{ filename: attachment.name, content: bytesToBase64(new Uint8Array(buffer)) }];
@@ -362,6 +364,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const isAnnual = payload.product.insuranceType === "annual";
     const tripRows = [
       row("Reference",     ref),
+      payload.language === "zh" ? row("Language", "Applied on the Chinese page") : "",
       row("Trip Type",     fmt(INSURANCE_TYPE_LABELS, payload.product.insuranceType)),
       row("Policy Type",   fmt(POLICY_TYPE_LABELS, payload.product.policyType)),
       row("Coverage Area", fmt(COVERAGE_AREA_LABELS, payload.product.coverageArea)),

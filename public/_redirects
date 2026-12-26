@@ -10,3 +10,7 @@
 /details  /  200
 /payment  /  200
 /done     /  200
+/zh/plan     /zh/  200
+/zh/details  /zh/  200
+/zh/payment  /zh/  200
+/zh/done     /zh/  200
