@@ -5,7 +5,7 @@ export const FORM = [
   // Top of the page
   ['aria-label="Back"', 'aria-label="返回"'], ['id="navStepLabel">Trip<', 'id="navStepLabel">行程<'], ['aria-label="WhatsApp Henry"', 'aria-label="WhatsApp 联络 Henry"'],
   ['>Essential Plan<', '>Essential 计划<'],
-  ['alt="Henry Lee, your Tokio Marine advisor"', 'alt="您的 Tokio Marine 顾问 Henry Lee"'], ['Your Tokio Marine travel insurance advisor', '您的 Tokio Marine 旅游保险顾问'],
+  ['alt="Henry Lee, your Tokio Marine advisor"', 'alt="您的 Tokio Marine 顾问 Henry Lee"'], ['Your Tokio Marine advisor', '您的 Tokio Marine 顾问'], ['Champion Agent 2025 · 8× MDRT', '2025年度冠军代理 · 8× MDRT'],
   ['>Welcome back<', '>欢迎回来<'], ['Continue where you left off', '继续上次的申请'], ['>Start over<', '>重新开始<'],
   ['alt="Travel with Tokio Marine Explorer"', 'alt="带着 Tokio Marine Explorer 去旅行"'],
   ['Travel with Confidence,<br>with Tokio Marine Explorer', '安心出门旅行，<br>有 Tokio Marine Explorer'],

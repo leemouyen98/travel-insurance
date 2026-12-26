@@ -33,7 +33,7 @@ function translate(html, words, name) {
 }
 
 // Names and terms that stay in English on the Chinese pages
-const KEEP = /Henry Lee|henrylee\.cc|Tokio Marine Insurans \(Malaysia\) Berhad|Tokio Marine Travel Assistance|Tokio Marine Explorer|Tokio Marine|Explorer|WhatsApp|Henry|Basic|Essential|Deluxe|Area|DuitNow|Touch 'n Go|eWallet|Emily Wong|Li Jiun|Seet Jiun Wen|Mastercard Flight Delay (?:Lounge|Pass)|COVID-19|CFAR|PIDM|PDPA|Mpox|JPG|PNG|PDF|FAQ|QR|App|RM[\d.,]*|name@email\.com|\d+MB|cover note|KL\b/g;
+const KEEP = /Henry Lee|henrylee\.cc|Tokio Marine Insurans \(Malaysia\) Berhad|Tokio Marine Travel Assistance|Tokio Marine Explorer|Tokio Marine|Explorer|WhatsApp|Henry|Basic|Essential|Deluxe|Area|DuitNow|Touch 'n Go|eWallet|Emily Wong|Li Jiun|Seet Jiun Wen|Mastercard Flight Delay (?:Lounge|Pass)|COVID-19|CFAR|MDRT|PIDM|PDPA|Mpox|JPG|PNG|PDF|FAQ|QR|App|RM[\d.,]*|name@email\.com|\d+MB|cover note|KL\b/g;
 function leftovers(html, name) {
   const left = [];
   outsideCode(html, part => {
