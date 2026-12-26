@@ -2357,23 +2357,32 @@ function renderPlans(){
   document.getElementById('plansGrid').className='plan-switcher';
   document.getElementById('tierNotes').style.display='';
   const reco=recommendPlan();
-  document.getElementById('planSubnote').textContent=reco
-    ?`Prices shown are calculated for your specific trip. We'd recommend ${cap(reco.key)} for this one.`
-    :'Prices shown are calculated for your specific trip.';
   // A switch with every tier's price, then one card for the chosen tier, so a phone shows
   // the whole choice on one screen instead of three tall cards
   document.getElementById('plansGrid').innerHTML=`
     <div class="plan-switch" role="radiogroup" aria-label="Plan">${PLAN_META.map(p=>`
       <button type="button" class="plan-seg${S.plan===p.key?' sel':''}" role="radio" aria-checked="${S.plan===p.key}" data-plan="${p.key}" onclick="selPlan('${p.key}')">
-        ${reco&&reco.key===p.key?'<span class="seg-badge">Recommended</span>':''}
+        ${reco&&reco.key===p.key?'<span class="seg-badge" id="recoBadge">Recommended</span>':''}
         <span class="seg-name">${p.name}</span>
         <span class="seg-price">RM ${S.totals[p.key]>0?rm2(S.totals[p.key]):'—'}</span>
       </button>`).join('')}
     </div>
     <div class="plan-detail" id="planDetail" aria-live="polite"></div>`;
+  showReco(reco);
   renderPlanDetail(priceNote,reco);
   renderBadDay();
   updateCfarNote();
+}
+
+// The recommendation above the plans and its badge. Never points down: once someone has
+// chosen a higher plan than the one recommended, both go away.
+function showReco(reco){
+  const rank=k=>PLAN_META.findIndex(p=>p.key===k);
+  const on=!!reco&&rank(S.plan)<=rank(reco.key);
+  // Hidden, not removed, so the plan buttons don't move under the finger that tapped them
+  document.getElementById('planSubnote').innerHTML='Prices shown are calculated for your specific trip.'
+    +(reco?` <span id="recoLine">We'd recommend ${cap(reco.key)} for this one.</span>`:'');
+  ['recoLine','recoBadge'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.visibility=on?'':'hidden';});
 }
 
 // The chosen tier in full, plus what moving one tier up adds, worked out from the feature lists
@@ -2447,6 +2456,7 @@ function selPlan(plan){
     const on=b.dataset.plan===plan;
     b.classList.toggle('sel',on);b.setAttribute('aria-checked',String(on));
   });
+  showReco(recommendPlan());
   renderPlanDetail(planPriceNote,recommendPlan());
   renderBadDay();
   // "Switch to …" is replaced as the card redraws, so keep keyboard focus on the switch
