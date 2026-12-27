@@ -113,6 +113,8 @@ npm test
 brochure (`public/assets/Explorer.pdf`, a picture, so its prices are typed into the test). If Tokio Marine
 changes its prices, change the test's tables first: the failures then list every place to update.
 
+`tests/details.test.mjs` checks that nobody reaches payment with a required detail missing, or an age the price doesn't fit.
+
 For function typechecking:
 
 ```bash

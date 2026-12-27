@@ -688,6 +688,7 @@ html[lang^="zh"] :is(.nav-title-name,.large-title-name){font-family:"Roboto Seri
 }
 .af-input:focus{box-shadow:0 0 0 2px var(--gold)}
 .af-input.filled{color:var(--text);box-shadow:0 0 0 1px var(--green-border)}
+.af-input.err{box-shadow:0 0 0 2px var(--red)}
 .af-input[type="date"]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
 @media(prefers-color-scheme:dark){.af-input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.65}}
 
@@ -1936,6 +1937,14 @@ function clearFieldErrors(){
   });
   document.querySelectorAll('.err').forEach(el=>el.classList.remove('err'));
 }
+// One field's red outline and message, gone as soon as the client starts putting it right
+function clearFieldError(el){
+  if(!el?.classList.contains('err'))return;
+  el.classList.remove('err');
+  const msg=document.getElementById(el.getAttribute('aria-describedby'));
+  if(msg?.matches('[data-verr]')){msg.remove();el.removeAttribute('aria-describedby');}
+}
+document.getElementById('step-3').addEventListener('input',e=>clearFieldError(e.target));
 
 function validateStep(n){
   clearFieldErrors();
@@ -1988,7 +1997,10 @@ function validateStep(n){
       const nm=(document.getElementById(`name-${id}`)?.value||'').trim().split(/\s+/)[0];
       return nm||say(`Traveller ${ti+1}`,`旅客 ${ti+1}`);
     };
-    const bad=[];
+    // Nobody reaches payment with a required detail missing or an age the price doesn't fit.
+    // An adult who should be a senior (or the other way round) is recounted first.
+    while(travellerIds().some(recountByAge));
+    const details=[...travellerIds().flatMap(travellerProblems),...contactProblems()],bad=[];
     document.querySelectorAll('#nomineeContainer .nom-block').forEach(block=>{
       const nid=block.id.replace('nom-block-','');
       const name=document.getElementById(`nom-name-${nid}`)?.value?.trim();
@@ -2000,9 +2012,10 @@ function validateStep(n){
       // Henry needs the relationship to key the nominee into the insurer's system
       if(relEl&&!relEl.value){relEl.classList.add('err');bad.push([relEl,say(`Please choose how ${name} is related to ${who}.`,`请选择 ${name} 与 ${who} 的关系。`)]);}
     });
-    if(bad.length){
-      setAcc('accNominee',true);
-      bad.forEach(([el,msg],k)=>showFieldError(el,msg,k===0));
+    if(bad.length)setAcc('accNominee',true);
+    const problems=[...details,...bad];
+    if(problems.length){
+      problems.forEach(([el,msg],k)=>{el.classList.add('err');showFieldError(el,msg,k===0);});
       return false;
     }
   }
@@ -3065,7 +3078,7 @@ function travBlock(idx,type,id,ti){
     <div id="manual-dob-gender-${id}" style="display:none">
       <div class="autofill-row">
         <div>
-          <label class="label" for="dob-input-${id}">${say('Date of Birth','出生日期')}</label>
+          <label class="label" for="dob-input-${id}">${say('Date of Birth','出生日期')} <span class="req">*</span></label>
           <input type="date" class="af-input" id="dob-input-${id}" onchange="onManualDOB('${id}')">
         </div>
         <div>
@@ -3110,38 +3123,98 @@ function ageBandFromId(id){
   if(id.startsWith('c'))return'Child';
   return null;
 }
+// Why this age can't go on this policy as counted, in the client's words; '' when it can
 function eligibilityIssue(ageBand,age,policyType){
-  if(age==null||age<0)return null;
-  if(ageBand==='Senior'&&(age<71||age>85))return `age ${age} is outside the Senior band (71–85)`;
-  if(ageBand==='Adult'){
-    const min=policyType==='family'?18:0;
-    if(age<min||age>70)return `age ${age} is outside the Adult band (${policyType==='family'?'18–70':'under 70'})`;
+  if(age==null)return'';
+  if(age<0)return say('This date of birth is in the future. Please check it.','出生日期晚于今天，请检查。');
+  if(age>85)return say(`Explorer covers travellers up to age 85, and this traveller is ${age}. Please WhatsApp Henry before you continue.`,`Explorer 只保到 85 岁，这位旅客 ${age} 岁。继续之前，请先 WhatsApp Henry。`);
+  if(ageBand==='Senior'&&age<71)return say(`Seniors are 71 to 85, and this traveller is ${age}.`,`乐龄人士为 71 至 85 岁，这位旅客 ${age} 岁。`);
+  if(ageBand==='Adult'&&policyType==='family'&&(age<18||age>70))return say(`Adults on a Family policy must be 18 to 70, and this traveller is ${age}. Please go back to the first step and change the travellers or the policy type.`,`家庭保单的成人须为 18 至 70 岁，这位旅客 ${age} 岁。请回到第一步，更改旅客人数或保单类型。`);
+  if(ageBand==='Adult'&&age>70)return say(`Adults are up to 70, and this traveller is ${age}.`,`成人为 70 岁或以下，这位旅客 ${age} 岁。`);
+  if(ageBand==='Child'&&age>23)return say(`Children on a Family policy must be 23 or under, and this traveller is ${age}. Please go back to the first step and change the travellers or the policy type.`,`家庭保单的孩子须为 23 岁或以下，这位旅客 ${age} 岁。请回到第一步，更改旅客人数或保单类型。`);
+  return'';
+}
+// [year, month, day] when that day exists, otherwise null
+function realDay(y,m,d){
+  const t=new Date(y,m-1,d);
+  return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d?[y,m,d]:null;
+}
+// A Malaysian IC number starts with the date of birth, YYMMDD
+function nricBirth(nric){
+  const raw=nric.replace(/\D/g,'');
+  if(raw.length!==12)return null;
+  const yy=+raw.slice(0,2);
+  return realDay((yy<=new Date().getFullYear()%100?2000:1900)+yy,+raw.slice(2,4),+raw.slice(4,6));
+}
+const isMalaysian=id=>document.getElementById(`country-${id}`)?.value==='MY';
+// The box a traveller's date of birth comes from: the IC number, or the date for a passport
+const birthInput=id=>document.getElementById(`${isMalaysian(id)?'nric':'dob-input'}-${id}`);
+function travellerBirth(id){
+  const val=birthInput(id)?.value||'';
+  if(isMalaysian(id))return nricBirth(val);
+  return val?realDay(...val.split('-').map(Number)):null;
+}
+// Moves a traveller to the right age band if they're counted under the wrong one; true if it did
+function recountByAge(id){
+  const born=travellerBirth(id);
+  return!!born&&!!eligibilityIssue(ageBandFromId(id),ageFromParts(...born),S.policyType)&&checkTravellerAge(id,...born);
+}
+// What still has to be put right for one traveller: [the box, what to say under it]
+function travellerProblems(id){
+  const el=k=>document.getElementById(`${k}-${id}`),nric=el('nric'),bad=[];
+  if(!el('name').value.trim())bad.push([el('name'),say('Please enter the full name, as in the IC or passport.','请填写全名，与身份证或护照相同。')]);
+  const born=travellerBirth(id);
+  if(isMalaysian(id)){
+    const digits=nric.value.replace(/\D/g,'').length;
+    if(!digits)bad.push([nric,say('Please enter the IC number.','请填写身份证号码。')]);
+    else if(digits!==12)bad.push([nric,say('A Malaysian IC number has 12 digits. For a foreign passport, change the nationality first.','马来西亚身份证号码有 12 位数字。如果使用外国护照，请先更改国籍。')]);
+    else if(!born)bad.push([nric,say("The first 6 digits aren't a real date of birth. Please check the IC number.",'前 6 位数字不是有效的出生日期，请检查身份证号码。')]);
+  }else{
+    if(!nric.value.trim())bad.push([nric,say('Please enter the passport number.','请填写护照号码。')]);
+    if(!born)bad.push([el('dob-input'),say('Please enter the date of birth.','请填写出生日期。')]);
   }
-  if(ageBand==='Child'&&age>23)return `age ${age} is outside the Child band (23 or under)`;
-  return null;
+  if(born){
+    const start=S.tripType==='annual'?S.annualStart:S.dateFrom;
+    const issue=eligibilityIssue(ageBandFromId(id),ageFromParts(...born),S.policyType)
+      ||(start&&(parseDay(start)-new Date(born[0],born[1]-1,born[2]))/864e5<29.5?say('Travellers must be at least 30 days old when the trip starts. Please WhatsApp Henry before you continue.','旅客在行程开始时须满 30 天。继续之前，请先 WhatsApp Henry。'):'');
+    if(issue){clearAgeWarning(id);bad.push([birthInput(id),issue]);}
+  }
+  return bad;
+}
+function contactProblems(){
+  const el=k=>document.getElementById(k+'Input'),val=k=>el(k).value.trim(),bad=[];
+  const digits=val('phone').replace(/\D/g,'').length;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')))bad.push([el('email'),val('email')?say("This email address doesn't look right. Please check it.",'电邮地址似乎不正确，请检查。'):say('Please enter your email address.','请填写电邮地址。')]);
+  if(digits<8||digits>15)bad.push([el('phone'),val('phone')?say("This mobile number doesn't look right. Please check it.",'手机号码似乎不正确，请检查。'):say('Please enter your mobile number.','请填写手机号码。')]);
+  if(!val('address'))bad.push([el('address'),say('Please enter your home address.','请填写住家地址。')]);
+  if(!val('occ'))bad.push([el('occ'),say('Please enter your occupation.','请填写职业。')]);
+  return bad;
 }
 function clearAgeWarning(id){
   const warnEl=document.getElementById(`age-warn-${id}`);
   if(warnEl){warnEl.style.display='none';warnEl.className='field-err';warnEl.textContent='';}
 }
+// Returns true when it moved the traveller to another age band
 function checkTravellerAge(id,year,month,day){
   const warnEl=document.getElementById(`age-warn-${id}`);
-  if(!warnEl)return;
+  if(!warnEl)return false;
   const ageBand=ageBandFromId(id);
   const age=ageFromParts(year,month,day);
-  const issue=ageBand&&age!=null?eligibilityIssue(ageBand,age,S.policyType):null;
-  if(!issue){clearAgeWarning(id);return;}
+  const issue=ageBand?eligibilityIssue(ageBand,age,S.policyType):'';
+  if(!issue){clearAgeWarning(id);return false;}
 
   // Adult <-> Senior mixups auto-correct — an Individual/Group policy can be a senior
   // travelling alone, so moving the last adult to Senior is fine; anything else (Child
-  // band, or a family policy where an adult is required) just gets a short note.
+  // band, or a family policy where an adult is required) gets a message, and Continue stops there.
   if(S.policyType!=='family'){
-    if(ageBand==='Adult'&&age>=71&&age<=85)return reclassifyTraveller(id,'Senior');
-    if(ageBand==='Senior'&&age>=0&&age<=70)return reclassifyTraveller(id,'Adult');
+    if(ageBand==='Adult'&&age>=71&&age<=85){reclassifyTraveller(id,'Senior');return true;}
+    if(ageBand==='Senior'&&age>=0&&age<=70){reclassifyTraveller(id,'Adult');return true;}
   }
+  clearFieldError(birthInput(id)); // the same message from Continue, if it's there
   warnEl.className='field-err';
-  warnEl.textContent=say(`Age ${age} doesn't match this traveller's count — please check.`,`${age} 岁与这位旅客的类别不符，请检查。`);
+  warnEl.textContent=issue;
   warnEl.style.display='flex';
+  return false;
 }
 // Moves one traveller between the Adult/Senior count buckets, re-renders the traveller
 // blocks (which rebuilds every id), and restores everyone's already-entered details —
@@ -3218,6 +3291,7 @@ function onCountryChange(id){
   const manual=document.getElementById(`manual-dob-gender-${id}`);
   if(!input)return;
   clearAgeWarning(id);
+  [input,document.getElementById(`dob-input-${id}`)].forEach(clearFieldError);
   if(country==='MY'){
     input.placeholder='000000-00-0000';
     input.maxLength=14;
@@ -3293,16 +3367,14 @@ function fmtNRIC(el){
 function parseNRIC(el,pfx){
   const raw=el.value.replace(/\D/g,'');
   if(raw.length<12){clearAgeWarning(pfx);return;}
-  const yy=raw.slice(0,2),mm=raw.slice(2,4),dd=raw.slice(4,6);
-  const yr=(parseInt(yy)<=parseInt(new Date().getFullYear().toString().slice(2))?'20':'19')+yy;
-  const mi=parseInt(mm)-1;
-  const dob=mi>=0&&mi<12?dobFacts(yr,mm,dd):['',say('Invalid','无效')];
+  const born=nricBirth(raw);
+  const dob=born?dobFacts(String(born[0]),raw.slice(2,4),raw.slice(4,6)):['',say('Invalid','无效')];
   const gender=parseInt(raw[11])%2===1?'Male':'Female';
   const dobEl=document.getElementById('dob-'+pfx);
   const gEl=document.getElementById('gender-'+pfx);
   if(dobEl){putFact(dobEl,...dob);dobEl.className='af-field filled';}
   if(gEl){putFact(gEl,gender,genderName(gender));gEl.className='af-field filled';}
-  if(mi>=0&&mi<12)checkTravellerAge(pfx,parseInt(yr),parseInt(mm),parseInt(dd));
+  if(born)checkTravellerAge(pfx,...born);
   else clearAgeWarning(pfx);
 }
 
