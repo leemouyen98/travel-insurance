@@ -61,7 +61,7 @@ function head(html, path, { title, desc, ogTitle = title, ogDesc = desc, source 
   return once(html, '<!DOCTYPE html>\n', `<!DOCTYPE html>\n<!-- Built from ${source} by tools/build-zh.mjs. Change that file and run npm run zh; don't edit this one. -->\n`);
 }
 // Links that have a Chinese page go to it
-const links = html => outsideCode(html, p => p.replace(/href="\/faq(#[^"]*)?"/g, 'href="/zh/faq$1"').replace(/href="\/"/g, 'href="/zh/"').replace(/href="https:\/\/www\.henrylee\.cc\/"/g, 'href="https://www.henrylee.cc/zh/"').replace(/href="https:\/\/www\.henrylee\.cc\/schedule\/clarity\/"/g, 'href="https://www.henrylee.cc/zh/schedule/"'));
+const links = html => outsideCode(html, p => p.replace(/href="\/faq(#[^"]*)?"/g, 'href="/zh/faq$1"').replace(/href="\/"/g, 'href="/zh/"').replace(/href="https:\/\/www\.henrylee\.cc\/"/g, 'href="https://www.henrylee.cc/zh/"').replace(/href="https:\/\/www\.henrylee\.cc\/schedule\/clarity\/"/g, 'href="https://www.henrylee.cc/zh/schedule/clarity/"'));
 // The language switch, turned round: 中 is the page in use and EN is the link
 const button = (html, to) => {
   const re = /<div class="nav-lang" id="navLang">.*?<a [^>]*onclick="([^"]*)">中<\/a><\/div>/;
