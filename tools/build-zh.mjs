@@ -90,7 +90,7 @@ export function buildFaq() {
   html = button(links(html), '/faq');
   // The copy of the questions that search engines read is made from the Chinese answers on the page
   const plain = h => h.replace(/<\/(?:p|li)>|<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/([。：；，？]) /g, '$1').trim();
-  const qa = [...html.matchAll(/<h3 id="[^"]+">(.*?)<\/h3>\s*<div class="answer">(.*?)<\/div>/g)].map(m => ({ '@type': 'Question', name: plain(m[1]), acceptedAnswer: { '@type': 'Answer', text: plain(m[2]) } }));
+  const qa = [...html.matchAll(/<details class="q" id="[^"]+"><summary><h3>(.*?)<\/h3><\/summary><div class="answer">(.*?)<\/div>/g)].map(m => ({ '@type': 'Question', name: plain(m[1]), acceptedAnswer: { '@type': 'Answer', text: plain(m[2]) } }));
   const ld = html.match(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/), data = JSON.parse(ld[1]), [page, crumbs] = data['@graph'];
   if (qa.length !== page.mainEntity.length) throw new Error(`faq.html shows ${qa.length} questions but gives Google ${page.mainEntity.length}`);
   Object.assign(page, { '@id': SITE + '/zh/faq#faq', url: SITE + '/zh/faq', name: 'Tokio Marine Explorer 旅游保险：计划、保费与常见问题', inLanguage: 'zh-Hans-MY', mainEntity: qa });

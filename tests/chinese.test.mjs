@@ -21,16 +21,16 @@ test('every table and example on the Chinese FAQ has the same numbers as the Eng
 });
 
 test('every figure in an English answer is in the Chinese one', () => {
-  const answers = f => [...read(f).matchAll(/<h3 id="([^"]+)">.*?<\/h3>\s*<div class="answer">(.*?)<\/div>/g)].map(m => [m[1], m[2].replace(/<[^>]+>/g, ' ')]);
+  const answers = f => [...read(f).matchAll(/<details class="q" id="([^"]+)"><summary><h3>.*?<\/h3><\/summary><div class="answer">(.*?)<\/div>/g)].map(m => [m[1], m[2].replace(/<[^>]+>/g, ' ')]);
   const zh = Object.fromEntries(answers('public/zh/faq.html')), en = answers('public/faq.html');
-  assert.equal(en.length, Object.keys(zh).length);
+  assert.ok(en.length > 20); assert.equal(en.length, Object.keys(zh).length);
   // Every RM amount, percentage and phone number. RM1 million is RM100 万
   for (const [id, text] of en) for (const n of text.replace(/RM1 million/g, 'RM100 万').match(/RM[\d.,]*\d(?: 万)?|\d+%|\+603[ \d]+\d/g) || []) assert.ok(zh[id].includes(n), `${id}: ${n}`);
 });
 
 test('Google reads the same Chinese questions people see', () => {
   const html = read('public/zh/faq.html'), page = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'][0];
-  assert.equal(page.mainEntity.length, [...html.matchAll(/<h3 id="/g)].length);
+  assert.equal(page.mainEntity.length, [...html.matchAll(/<details class="q" id="/g)].length);
   for (const q of page.mainEntity) { assert.ok(html.includes(`>${q.name}</h3>`), q.name); assert.ok(!/[<>]|undefined/.test(q.acceptedAnswer.text)); }
 });
 
