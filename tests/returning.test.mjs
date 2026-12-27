@@ -46,3 +46,9 @@ test('several countries, no country, and Chinese all read properly', () => {
   const zh = messages(send({ language: 'zh' }, { destinationsShown: ['日本', '韩国'] }));
   assert.ok(zh[0].startsWith('👋 Hi Test Person，您好！欢迎回来')); assert.ok(zh[0].includes('前往日本、韩国的旅游保险申请')); assert.ok(zh[1].includes('在日本、韩国玩得开心'));
 });
+
+test('the WhatsApp buttons reach a Malaysian mobile however it was typed, and a foreign one as given', () => {
+  const to = mobile => send({ proposer: { name: 'Test Person', mobile, email: '' } }).html.match(/wa\.me\/(\d+)/)?.[1];
+  for (const v of ['012 612 3540', '126123540', '+60126123540', '60126123540', '+60 (0)12-612 3540', '0060126123540']) assert.equal(to(v), '60126123540', v);
+  assert.equal(to('+65 9123 4567'), '6591234567'); assert.equal(to('+1 212 555 0100'), '12125550100');
+});

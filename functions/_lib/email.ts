@@ -21,8 +21,11 @@ const { row, section, soft, link, chip, button, page } = emailStyle({ name: "TM 
 const esc = (v: unknown) => (v == null || String(v).trim() === "" ? "—" : escapeHtml(String(v)));
 const rm = (n: number) => `${n < 0 ? "−" : ""}RM${rm2(n)}`;
 function waNumber(mobile: unknown): string {
-  let d = String(mobile ?? "").replace(/\D/g, "");
+  const raw = String(mobile ?? "").trim();
+  let d = raw.replace(/\D/g, "").replace(/^00/, "").replace(/^600/, "60");
   if (d.startsWith("0")) d = "6" + d;
+  // Autofill can drop the 0 of a Malaysian mobile: 126123540
+  else if (!/^(\+|00)/.test(raw) && /^1\d{8,9}$/.test(d)) d = "60" + d;
   return d.length >= 8 ? d : "";
 }
 function receivedLabel(at: Date) {

@@ -445,6 +445,10 @@ html[lang^="zh"] :is(.nav-title-name,.large-title-name){font-family:"Roboto Seri
 .input:focus{box-shadow:0 0 0 2px var(--gold)}
 .input::placeholder{color:var(--text-3)}
 .input.err{box-shadow:0 0 0 2px var(--red)}
+/* The browser paints a box it filled in yellow: cover that with the box's own colour */
+.input:-webkit-autofill{-webkit-text-fill-color:var(--text);caret-color:var(--text);box-shadow:inset 0 0 0 100px var(--surface-2)}
+.input:-webkit-autofill:focus{box-shadow:0 0 0 2px var(--gold),inset 0 0 0 100px var(--surface-2)}
+.input.err:-webkit-autofill{box-shadow:0 0 0 2px var(--red),inset 0 0 0 100px var(--surface-2)}
 .hint{font-size:.8rem;color:var(--text-2);margin-top:.35rem;line-height:1.5}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 @media(max-width:460px){.two-col{grid-template-columns:1fr}}
@@ -686,6 +690,8 @@ html[lang^="zh"] :is(.nav-title-name,.large-title-name){font-family:"Roboto Seri
   cursor:pointer;transition:box-shadow var(--ease);outline:none;width:100%;
   -webkit-appearance:none;appearance:none;
 }
+.dob-typed{cursor:text}
+.dob-typed::placeholder{color:var(--text-3)}
 .af-input:focus{box-shadow:0 0 0 2px var(--gold)}
 .af-input.filled{color:var(--text);box-shadow:0 0 0 1px var(--green-border)}
 .af-input.err{box-shadow:0 0 0 2px var(--red)}
@@ -2024,6 +2030,7 @@ function validateStep(n){
   }
   if(n===3){
     document.getElementById('idNote').hidden=true;
+    tidyPhone();
     // Each problem gets its own message under its field, naming the traveller the nominee
     // belongs to (one person is often the nominee for several travellers).
     const owner=ti=>{
@@ -3112,7 +3119,8 @@ function travBlock(idx,type,id,ti){
       <div class="autofill-row">
         <div>
           <label class="label" for="dob-input-${id}">${say('Date of Birth','出生日期')} <span class="req">*</span></label>
-          <input type="date" class="af-input" id="dob-input-${id}" onchange="onManualDOB('${id}')">
+          <input type="text" class="af-input dob-typed" id="dob-input-${id}" inputmode="numeric" autocomplete="off" placeholder="${say('DD/MM/YYYY','日/月/年')}"
+            oninput="fmtDOB(this)" onblur="onManualDOB('${id}')">
         </div>
         <div class="t-full">
           <label class="label" for="gender-select-${id}">${say('Gender','性别')}</label>
@@ -3173,7 +3181,7 @@ function markReturning(){
 function switchBirthBox(ids){
   ids.forEach(id=>{
     const box=document.getElementById(`dob-input-${id}`),born=nricBirth(document.getElementById(`nric-${id}`).value);
-    if(isQuick(id)&&isMalaysian(id)&&!box.value&&born)box.value=born.map(n=>String(n).padStart(2,'0')).join('-');
+    if(isQuick(id)&&isMalaysian(id)&&!box.value&&born)box.value=dobText(born.map(n=>String(n).padStart(2,'0')).join('-'));
     clearAgeWarning(id);
     showBirth(id);
   });
@@ -3246,7 +3254,21 @@ const birthInput=id=>document.getElementById(`${hasIC(id)?'nric':'dob-input'}-${
 function travellerBirth(id){
   const val=birthInput(id)?.value||'';
   if(hasIC(id))return nricBirth(val);
-  return val?realDay(...val.split('-').map(Number)):null;
+  const typed=dobText(val).match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+  return typed?realDay(+typed[3],+typed[2],+typed[1]):null;
+}
+// A date of birth is typed, day first: a phone's date wheel opens on today, decades away. The slashes
+// go in by themselves. Also reads 5/1/1990, and 1990-01-05 from an application saved before this.
+function dobText(v){
+  const iso=v.match(/^(\d{4})-(\d\d)-(\d\d)$/);
+  const d=iso?iso[3]+iso[2]+iso[1]:v.replace(/(^|\D)(\d)(?=\D)/g,(m,before,n)=>before+'0'+n).replace(/\D/g,'').slice(0,8);
+  return[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/');
+}
+function fmtDOB(el){const v=dobText(el.value);if(el.value!==v)el.value=v;}
+function dobProblem(el){
+  return[el,!el.value.trim()?say('Please enter the date of birth.','请填写出生日期。')
+    :/^\d\d\/\d\d\/\d{4}$/.test(el.value)?say("This date doesn't exist. Please check it, day first.",'没有这个日期，请检查（先填日，再填月）。')
+    :say('Please enter the full date, for example 15/01/1990.','请填写完整日期，例如 15/01/1990。')];
 }
 // Fills in the date of birth that's shown and sent
 function showBirth(id){
@@ -3266,7 +3288,7 @@ function travellerProblems(id){
   if(!el('name').value.trim())bad.push([el('name'),say('Please enter the full name, as in the IC or passport.','请填写全名，与身份证或护照相同。')]);
   const born=travellerBirth(id);
   if(isQuick(id)){
-    if(!born)bad.push([el('dob-input'),say('Please enter the date of birth.','请填写出生日期。')]);
+    if(!born)bad.push(dobProblem(el('dob-input')));
   }else if(isMalaysian(id)){
     const digits=nric.value.replace(/\D/g,'').length;
     if(!digits)bad.push([nric,say('Please enter the IC number.','请填写身份证号码。')]);
@@ -3274,7 +3296,7 @@ function travellerProblems(id){
     else if(!born)bad.push([nric,say("The first 6 digits aren't a real date of birth. Please check the IC number.",'前 6 位数字不是有效的出生日期，请检查身份证号码。')]);
   }else{
     if(!nric.value.trim())bad.push([nric,say('Please enter the passport number.','请填写护照号码。')]);
-    if(!born)bad.push([el('dob-input'),say('Please enter the date of birth.','请填写出生日期。')]);
+    if(!born)bad.push(dobProblem(el('dob-input')));
   }
   if(born){
     const start=S.tripType==='annual'?S.annualStart:S.dateFrom;
@@ -3284,11 +3306,23 @@ function travellerProblems(id){
   }
   return bad;
 }
+// Autofill often gives +60126123540, or drops the 0: 126123540. Shows a Malaysian mobile as
+// 012 612 3540, however it was filled in, and leaves any other number as typed.
+function phoneText(v){
+  const raw=v.trim(),abroad=/^(\+|00)/.test(raw);
+  let d=raw.replace(/\D/g,'').replace(/^00/,'');
+  if(/^600?1\d{8,9}$/.test(d))d='0'+d.replace(/^600?/,'');
+  else if(abroad)return raw;
+  else if(/^1\d{8,9}$/.test(d))d='0'+d;
+  return/^01\d{8,9}$/.test(d)?d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1 $2 $3'):raw;
+}
+function tidyPhone(){const el=document.getElementById('phoneInput'),v=phoneText(el.value);if(el.value!==v)el.value=v;}
+['change','blur'].forEach(t=>document.getElementById('phoneInput').addEventListener(t,tidyPhone));
 function contactProblems(){
   const el=k=>document.getElementById(k+'Input'),val=k=>el(k).value.trim(),bad=[];
   const digits=val('phone').replace(/\D/g,'').length,short=shortContact();
   if(!short&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')))bad.push([el('email'),val('email')?say("This email address doesn't look right. Please check it.",'电邮地址似乎不正确，请检查。'):say('Please enter your email address.','请填写电邮地址。')]);
-  if(digits<8||digits>15)bad.push([el('phone'),val('phone')?say("This mobile number doesn't look right. Please check it.",'手机号码似乎不正确，请检查。'):say('Please enter your mobile number.','请填写手机号码。')]);
+  if(digits<8||digits>15||/^01(?!\d{8,9}$)/.test(val('phone').replace(/\D/g,'')))bad.push([el('phone'),val('phone')?say("This mobile number doesn't look right. Please check it.",'手机号码似乎不正确，请检查。'):say('Please enter your mobile number.','请填写手机号码。')]);
   if(short)return bad;
   if(!val('address'))bad.push([el('address'),say('Please enter your home address.','请填写住家地址。')]);
   if(!val('occ'))bad.push([el('occ'),say('Please enter your occupation.','请填写职业。')]);
@@ -3424,19 +3458,10 @@ function onCountryChange(id){
 }
 
 function onManualDOB(id){
-  const inp=document.getElementById(`dob-input-${id}`);
-  const val=inp?.value;
-  const dobEl=document.getElementById(`dob-${id}`);
-  if(val){
-    const [y,m,d]=val.split('-');
-    putFact(dobEl,...dobFacts(y,m,d));
-    if(inp)inp.classList.add('filled');
-    checkTravellerAge(id,parseInt(y),parseInt(m),parseInt(d));
-  }else{
-    putFact(dobEl,'','—');
-    if(inp)inp.classList.remove('filled');
-    clearAgeWarning(id);
-  }
+  const born=travellerBirth(id);
+  showBirth(id);
+  if(born)checkTravellerAge(id,...born);
+  else clearAgeWarning(id);
 }
 
 function onManualGender(id){
@@ -4333,7 +4358,7 @@ function applyTravellerFields(vals){
     if(country!=='MY'&&el('country')){el('country').value=country;onCountryChange(id);}
     if(el('name')&&vals[`name-${id}`]){el('name').value=vals[`name-${id}`];syncTravName(id,ti);}
     if(el('nric')&&vals[`nric-${id}`])el('nric').value=vals[`nric-${id}`];
-    if(vals[`dob-input-${id}`])el('dob-input').value=vals[`dob-input-${id}`];
+    if(vals[`dob-input-${id}`])el('dob-input').value=dobText(vals[`dob-input-${id}`]);
     if(!hasIC(id))showBirth(id);
     if(country!=='MY'&&el('gender-select')&&vals[`gender-select-${id}`]){el('gender-select').value=vals[`gender-select-${id}`];onManualGender(id);}
   });

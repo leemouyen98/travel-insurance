@@ -15,7 +15,7 @@ const problems = (boxes, { policyType = 'individual', start = day(30), zh = fals
   const ZH = ${zh};
   const document = { getElementById: id => id in boxes ? { id, value: boxes[id] } : null };
   const clearAgeWarning = () => {};
-  ${['say', 'parseDay', 'ageBandFromId', 'ageFromParts', 'travellerIds', 'isNew', 'isQuick', 'shortContact', 'eligibilityIssue', 'realDay', 'nricBirth', 'isMalaysian', 'hasIC', 'birthInput', 'travellerBirth', 'travellerProblems', 'contactProblems'].map(take).join('\n')}
+  ${['say', 'parseDay', 'ageBandFromId', 'ageFromParts', 'travellerIds', 'isNew', 'isQuick', 'shortContact', 'eligibilityIssue', 'realDay', 'nricBirth', 'dobText', 'dobProblem', 'isMalaysian', 'hasIC', 'birthInput', 'travellerBirth', 'travellerProblems', 'contactProblems'].map(take).join('\n')}
   return [...ids.flatMap(travellerProblems), ...contactProblems()].map(([el, msg]) => [el.id, msg]);
 `)(boxes, { policyType, returning, tripType: 'single', dateFrom: start, ...Object.fromEntries([['adults', 'a'], ['seniors', 's'], ['children', 'c']].map(([k, c]) => [k, ids.filter(id => id[0] === c).length])) }, ids);
 
@@ -85,4 +85,20 @@ test('a new traveller in a returning group gives an IC or passport number, and t
   const ids = ['a0', 'a1'], opts = { returning: true, ids };
   assert.deepEqual(where(problems({ ...last(born(35)), ...last('', 'a1', '1') }, opts)), ['nric-a1']);
   assert.deepEqual(where(problems({ ...last(born(35), 'a1'), ...last('', 'a0', '1') }, opts)), ['nric-a0', 'emailInput', 'addressInput', 'occInput']);
+});
+
+test('a date of birth can be typed as digits, with or without slashes, and has to be whole and real', () => {
+  const dobText = new Function(`${take('dobText')}; return dobText;`)();
+  for (const [typed, shown] of [['15011990', '15/01/1990'], ['1501', '15/01'], ['15', '15'], ['5/1/1990', '05/01/1990'], ['15-01-1990', '15/01/1990'], ['1990-01-15', '15/01/1990'], ['', '']]) assert.equal(dobText(typed), shown, typed);
+  assert.deepEqual(problems(foreign('15/01/1990')), []);
+  const said = dob => problems(foreign(dob)).map(([, msg]) => msg).join();
+  assert.match(said(''), /enter the date of birth/); assert.match(said('15/01/90'), /full date/); assert.match(said('31/02/1990'), /doesn't exist/); assert.match(said('01/15/1990'), /doesn't exist/);
+});
+
+test('a Malaysian mobile number reads the same however autofill gives it', () => {
+  const phoneText = new Function(`${take('phoneText')}; return phoneText;`)();
+  for (const v of ['126123540', '0126123540', '+60126123540', '60126123540', '+60 12-612 3540', '+60 (0)12 612 3540', '0060126123540', ' 012-612 3540 ']) assert.equal(phoneText(v), '012 612 3540', v);
+  assert.equal(phoneText('+601112345678'), '011 1234 5678'); assert.equal(phoneText('1112345678'), '011 1234 5678');
+  for (const v of ['+65 9123 4567', '+1 212 555 0100', '03-1234 5678', '0123', '']) assert.equal(phoneText(v), v);
+  assert.deepEqual(where(problems({ ...local('900115-14-5678'), phoneInput: '012 345 678' })), ['phoneInput']);
 });
