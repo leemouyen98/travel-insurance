@@ -6,18 +6,18 @@ import { readFileSync } from 'node:fs';
 const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 // A top-level function or one-line const, exactly as the page has it
 const take = name => {
-  const m = page.match(new RegExp(`^(?:const ${name}=[^\\n]*;$|function ${name}\\([^\\n]*\\}(?: *//[^\\n]*)?$|function ${name}\\([\\s\\S]*?^\\}$)`, 'm'));
+  const m = page.match(new RegExp(`^(?:const ${name}=[^\\n]*;(?: *//[^\\n]*)?$|function ${name}\\([^\\n]*\\}(?: *//[^\\n]*)?$|function ${name}\\([\\s\\S]*?^\\}$)`, 'm'));
   assert.ok(m, `index.html no longer has ${name}`);
   return m[0];
 };
 // The page's own checks, with the boxes given as { id: value }
-const problems = (boxes, { policyType = 'individual', start = day(30), zh = false, ids = ['a0'] } = {}) => new Function('boxes', 'S', 'ids', `
+const problems = (boxes, { policyType = 'individual', start = day(30), zh = false, ids = ['a0'], returning = false } = {}) => new Function('boxes', 'S', 'ids', `
   const ZH = ${zh};
   const document = { getElementById: id => id in boxes ? { id, value: boxes[id] } : null };
   const clearAgeWarning = () => {};
-  ${['say', 'parseDay', 'ageBandFromId', 'ageFromParts', 'eligibilityIssue', 'realDay', 'nricBirth', 'isMalaysian', 'birthInput', 'travellerBirth', 'travellerProblems', 'contactProblems'].map(take).join('\n')}
+  ${['say', 'parseDay', 'ageBandFromId', 'ageFromParts', 'travellerIds', 'isNew', 'isQuick', 'shortContact', 'eligibilityIssue', 'realDay', 'nricBirth', 'isMalaysian', 'hasIC', 'birthInput', 'travellerBirth', 'travellerProblems', 'contactProblems'].map(take).join('\n')}
   return [...ids.flatMap(travellerProblems), ...contactProblems()].map(([el, msg]) => [el.id, msg]);
-`)(boxes, { policyType, tripType: 'single', dateFrom: start }, ids);
+`)(boxes, { policyType, returning, tripType: 'single', dateFrom: start, ...Object.fromEntries([['adults', 'a'], ['seniors', 's'], ['children', 'c']].map(([k, c]) => [k, ids.filter(id => id[0] === c).length])) }, ids);
 
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -66,4 +66,23 @@ test('a baby has to be 30 days old when the trip starts', () => {
 test('every traveller is checked, not only the first', () => {
   const two = { ...local('900115-14-5678'), ...local('', 'a1') };
   assert.deepEqual(where(problems(two, { ids: ['a0', 'a1'] })), ['nric-a1']);
+});
+
+const last = (dob, id = 'a0', fresh = '') => ({ phoneInput: '012 345 6789', emailInput: '', addressInput: '', occInput: '', [`name-${id}`]: 'Test Person', [`new-${id}`]: fresh, [`country-${id}`]: 'MY', [`nric-${id}`]: '', [`dob-input-${id}`]: dob });
+
+test('a returning client needs only a name, date of birth and mobile number', () => {
+  assert.deepEqual(problems(last(born(35)), { returning: true }), []);
+  assert.deepEqual(where(problems({ ...last(''), 'name-a0': '', phoneInput: '' }, { returning: true })), ['name-a0', 'dob-input-a0', 'phoneInput']);
+  assert.ok(problems(last(born(35))).length > 1, 'the shortcut has to be switched on');
+});
+
+test('a returning client is still stopped at the wrong age', () => {
+  assert.deepEqual(where(problems(last(born(86), 's0'), { returning: true, ids: ['s0'] })), ['dob-input-s0']);
+  assert.equal(problems(last(born(71)), { returning: true }).length, 1);
+});
+
+test('a new traveller in a returning group gives an IC or passport number, and traveller 1 the contact details', () => {
+  const ids = ['a0', 'a1'], opts = { returning: true, ids };
+  assert.deepEqual(where(problems({ ...last(born(35)), ...last('', 'a1', '1') }, opts)), ['nric-a1']);
+  assert.deepEqual(where(problems({ ...last(born(35), 'a1'), ...last('', 'a0', '1') }, opts)), ['nric-a0', 'emailInput', 'addressInput', 'occInput']);
 });

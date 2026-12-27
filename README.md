@@ -33,6 +33,8 @@ Only `public/` is published as the website (`pages_build_output_dir` in `wrangle
 - Optional flight, bank, and nominee sections
 - Application, health/eligibility, and PDPA consent declarations required before submission
 - Payment method selection (DuitNow QR, Touch 'n Go, Bank Transfer) with payment slip upload — no card/Billplz payment
+- "Returning client? Use my last details" on the details step: name, date of birth and mobile only. Nothing is looked up online; the email tells Henry what to take from the last application
+- Two ready-written WhatsApp messages in Henry's email (`whatsappMessages` in `functions/_lib/email.ts`): welcome back, and welcome home for single trips
 - Post-submission success screen with the Tokio Marine Travel Assistance emergency hotline and a reminder to keep claim documents
 - Resend email delivery through a Cloudflare Pages Function
 
@@ -113,7 +115,7 @@ npm test
 brochure (`public/assets/Explorer.pdf`, a picture, so its prices are typed into the test). If Tokio Marine
 changes its prices, change the test's tables first: the failures then list every place to update.
 
-`tests/details.test.mjs` checks that nobody reaches payment with a required detail missing, or an age the price doesn't fit.
+`tests/details.test.mjs` checks that nobody reaches payment with a required detail missing, or an age the price doesn't fit. `tests/returning.test.mjs` checks the email and WhatsApp messages for returning clients.
 
 For function typechecking:
 

@@ -49,6 +49,8 @@ export const FORM = [
   // Step 3
   ['>Traveller details<', '>旅客资料<'], ['Fill in details for each traveller below.', '请填写每位旅客的资料。'],
   ['For your privacy, IC and passport numbers are not kept on this device. Please type them again.', '为保护您的隐私，身份证和护照号码不会保留在此设备上，请重新填写。'],
+  ['Returning client?', '老客户？'], ['>Use my last details<', '>使用上次的资料<'],
+  ['+ Something changed since last time', '+ 上次之后有变更'], ['What has changed since last time?', '上次之后有什么变更？'], ['placeholder="e.g. new passport, address, email or nominee"', 'placeholder="例如：新护照、地址、电邮或受益人"'],
   ['Contact & Policy Delivery', '联络资料及保单寄送'], ['Email Address <', '电邮地址 <'], ['placeholder="e.g. name@email.com"', 'placeholder="例如：name@email.com"'],
   ['Mobile Number <', '手机号码 <'], ['placeholder="e.g. 012 345 6789"', 'placeholder="例如：012 345 6789"'], ['Home Address <', '住家地址 <'], ['placeholder="Street, city, postcode, state"', 'placeholder="街道、城市、邮政编码、州属"'],
   ['Occupation <', '职业 <'], ['placeholder="e.g. Engineer, Teacher"', 'placeholder="例如：工程师、教师"'],
@@ -72,6 +74,7 @@ export const FORM = [
   ['Send on WhatsApp', '通过 WhatsApp 发送'], ['Opens WhatsApp with your trip, plan and travellers filled in.', '打开 WhatsApp，已填好您的行程、计划和旅客。'], ['Submit Application', '提交申请'],
   // After sending
   ['Application Submitted', '申请已提交'],
+  ["Thank you for trusting me with another trip. I'll use your details from last time and WhatsApp you if I need to check anything.", '谢谢您再次把旅程交给我。我会使用您上次的资料，如果需要确认，会用 WhatsApp 联系您。'],
   ['Henry will review your details and follow up shortly. Your cover note will be sent once your payment has been received and confirmed, usually within 2 working hours. Your cover, including trip cancellation, begins once your payment is received.',
     'Henry 会核对您的资料，并尽快与您联络。收到并确认付款后，会把保单证明（cover note）发给您，通常在 2 个工作小时内。您的保障（包括取消行程）在收到付款后开始。'],
   ['Opens WhatsApp with your reference and trip filled in.', '打开 WhatsApp，已填好您的参考编号和行程。'],

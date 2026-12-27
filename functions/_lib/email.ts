@@ -148,6 +148,44 @@ function dobFromNric(nric: string): string {
   return `${dd.toString().padStart(2, "0")} ${months[mm - 1]} ${fullYear}`;
 }
 
+// ─── WhatsApp messages, ready to send ────────────────────────────────────────
+// "16 Jan 2027" → "16/01/2027"
+function slashDate(d: unknown): string {
+  const m = String(d ?? "").match(/^(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{4})$/);
+  const month = m ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(m[2]) + 1 : 0;
+  return m && month ? `${m[1].padStart(2, "0")}/${String(month).padStart(2, "0")}/${m[3]}` : String(d ?? "").trim();
+}
+// Henry's own words, confirmed by him in December 2026. Welcome back is for a returning client;
+// welcome home is for any single trip, to send on the return date.
+export function whatsappMessages(payload: Record<string, any>, name: string): { welcomeBack: string; welcomeHome: string } {
+  const p = payload.product, zh = payload.language === "zh", annual = p.insuranceType === "annual";
+  const shown = Array.isArray(p.destinationsShown) ? p.destinationsShown : String(p.destinations || "").split(", ");
+  const places = shown.map((d: unknown) => String(d).trim().slice(0, 60)).filter(Boolean).slice(0, 10);
+  const where = zh ? places.join("、") : places.join(", ").replace(/, ([^,]*)$/, " & $1");
+  const from = slashDate(p.departureDate), to = slashDate(p.returnDate);
+  const changed = Boolean(String(payload.changes || "").trim());
+  if (zh) {
+    const trip = annual ? `您的全年旅游保险申请，开始日期为 ${from}` : `您${where ? `前往${where}` : ""}的旅游保险申请，日期为 ${from} 至 ${to}`;
+    return {
+      welcomeBack: [`👋 Hi ${name}，您好！欢迎回来，谢谢您一直以来的信任与支持。`,
+        `我已收到${trip}。${changed ? "我会使用您上次的资料，并按您填写的变更更新。" : "我会使用您上次的资料，您不需要再发给我。"}`,
+        "确认付款后，我会把承保单发给您。祝您旅途愉快！"].join("\n\n"),
+      welcomeHome: annual ? "" : [`👋 Hi ${name}，您好！欢迎回家，希望您${where ? `在${where}玩得开心` : "旅途愉快"}。`,
+        "如果途中发生了什么事，例如航班延误、行李遗失或看医生，请尽早告诉我，因为回国后 30 天内必须通知 Tokio Marine。请保留所有收据和报告的正本。",
+        "如果一切顺利，就不用回复了。好好休息！"].join("\n\n"),
+    };
+  }
+  const trip = annual ? `your annual travel insurance application, starting ${from}` : `your travel insurance application for ${where ? `${where}, ` : ""}${from} to ${to}`;
+  return {
+    welcomeBack: [`👋 Hi ${name}, good day! Welcome back & thank you for your continued trust and support.`,
+      `I have received ${trip}. ${changed ? "I will use your details from last time, with the changes you have told me." : "I will use your details from last time, so no need to send them again."}`,
+      "Once your payment is confirmed, I will send you the cover note. Have a wonderful trip!"].join("\n\n"),
+    welcomeHome: annual ? "" : [`👋 Hi ${name}, good day! Welcome home, hope you had a wonderful trip${where ? ` to ${where}` : ""}.`,
+      "If anything happened during the trip, such as a flight delay, lost luggage or a clinic visit, please let me know early. This is because Tokio Marine must be informed within 30 days of your return. Kindly keep all original receipts & reports.",
+      "If all went well, no need to reply. Have a good rest!"].join("\n\n"),
+  };
+}
+
 // ─── The email ──────────────────────────────────────────────────────────────
 export function buildEmail(i: EmailInput): { subject: string; html: string; text: string } {
   const { payload, ref, hasSlip } = i;
@@ -169,11 +207,26 @@ export function buildEmail(i: EmailInput): { subject: string; html: string; text
   const waText = payload.language === "zh"
     ? `Hi ${name}，我是 Henry Lee。我收到了您的 TM Explorer 旅游保险申请 ${ref}（${planLabel}，${total}）。`
     : `Hi ${name}, this is Henry Lee. I've received your TM Explorer travel insurance application ${ref} (${planLabel}, ${total}).`;
+  const returning = payload.returning === true;
+  const changes = returning ? String(payload.changes || "").trim().slice(0, 1000) : "";
+  const { welcomeBack, welcomeHome } = whatsappMessages({ ...payload, changes }, name);
+  const waLink = (message: string) => `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+  // Buttons in one row don't wrap on a phone, so the longer ones get a row each
+  const newRow = `</tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>`;
+  const homeDate = String(product.returnDate || "").replace(/ \d{4}$/, "");
   const buttons = [
-    wa ? button(`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`, "WhatsApp", true) : "",
+    wa ? button(waLink(returning ? welcomeBack : waText), returning ? "WhatsApp: welcome back" : "WhatsApp", true) + (returning ? newRow : "") : "",
     wa ? button(`tel:+${wa}`, "Call", false) : "",
     email ? button(`mailto:${email}?subject=${encodeURIComponent(`Your TM Explorer application ${ref}`)}`, "Email", !wa) : "",
+    wa && welcomeHome ? newRow + button(waLink(welcomeHome), `WhatsApp: welcome home${homeDate ? ` (${homeDate})` : ""}`, false) : "",
   ].join("");
+
+  // What to look up for a returning client, and anything they said is different
+  const fromLast = travellers.filter(t => (t as Record<string, unknown>).fromLastTime === true).map(t => String(t.fullName || "").trim());
+  const lookUp = !returning ? [] : [
+    `From the last application: nationality, IC / passport and gender for ${fromLast.join(", ")}${proposer.email ? "" : "; email, address and occupation"}. Search your email for the name or mobile number.`,
+    changes ? `Changed since last time: ${changes}` : "Nothing marked as changed since last time.",
+  ];
 
   const tripRows = [
     row("Trip type", esc(fmt(INSURANCE_TYPE_LABELS, product.insuranceType))),
@@ -210,16 +263,17 @@ export function buildEmail(i: EmailInput): { subject: string; html: string; text
     const dob = (/\d/.test(rawDob) ? rawDob : "")
       || (nationality === "MY" && traveller.idNumber ? dobFromNric(String(traveller.idNumber)) : "");
     const gender = String(traveller.gender || "").toLowerCase();
+    const last = returning && (traveller as Record<string, unknown>).fromLastTime === true;
     const own: [string, string] = [`Traveller ${index + 1}${fullName ? ` · ${fullName}` : ""}`, [
       row("Full name", esc(fullName), true),
-      row("Nationality", esc(formatCountry(nationality, String(traveller.nationalityName || "")))),
-      row("IC / passport", esc(formatIdNumber(String(traveller.idNumber || ""), nationality))),
+      last ? "" : row("Nationality", esc(formatCountry(nationality, String(traveller.nationalityName || "")))),
+      row("IC / passport", last ? soft("From last application") : esc(formatIdNumber(String(traveller.idNumber || ""), nationality))),
       row("Date of birth", esc(dob)),
-      row("Gender", /^(male|female)$/.test(gender) ? titleCase(gender) : "—"),
+      last ? "" : row("Gender", /^(male|female)$/.test(gender) ? titleCase(gender) : "—"),
       row("Age band", esc(fmt(AGE_BAND_LABELS, String(traveller.ageBand || "")))),
       // Traveller 1 is always the proposer/contact, so there's no separate contact section
       index === 0 ? row("Mobile", wa ? link(`https://wa.me/${wa}`, String(proposer.mobile)) : esc(proposer.mobile)) : "",
-      index === 0 ? row("Email", email ? link(`mailto:${email}`, email) : esc(proposer.email)) : "",
+      index === 0 ? row("Email", email ? link(`mailto:${email}`, email) : last ? soft("From last application") : esc(proposer.email)) : "",
       traveller.occupation ? row("Occupation", esc(traveller.occupation)) : "",
       traveller.address ? row("Address", esc(traveller.address)) : "",
     ].join("")];
@@ -243,7 +297,7 @@ export function buildEmail(i: EmailInput): { subject: string; html: string; text
   const next = hasSlip ? "Next: check the payment slip, then issue the policy." : "Next: get the payment slip from the client before issuing.";
 
   const subject = [
-    i.source === "chat" ? "[Chat]" : "", "TM Explorer", ref, name, planLabel, total, `${travellers.length} Pax`, product.departureDate || "",
+    i.source === "chat" ? "[Chat]" : "", "TM Explorer", ref, name, returning ? "Returning client" : "", planLabel, total, `${travellers.length} Pax`, product.departureDate || "",
   ].filter(Boolean).join(" · ");
 
   const html = page({
@@ -251,7 +305,8 @@ export function buildEmail(i: EmailInput): { subject: string; html: string; text
     eyebrow: `New application · ${ref}`, received,
     heading: name, lines: [`${planLabel} · ${pax}${i.source === "chat" ? " · Chat submission" : ""}`, dates],
     amount: total, amountNote: isAnnual ? "a year" : "", underAmount: `Paying by ${method}`,
-    chips: chip(hasSlip ? "✓ Payment slip attached" : "No payment slip yet", hasSlip),
+    chips: (returning ? chip("Returning client", true) : "") + chip(hasSlip ? "✓ Payment slip attached" : "No payment slip yet", hasSlip),
+    flags: lookUp, flagsCalm: true, flagsTitle: "Returning client",
     buttons,
     sections: parts.map(([title, rows]) => section(title, rows)).join(""),
     footer: `${next} Sent from travel.henrylee.cc.${email ? " Reply to this email to write to the client." : ""}`,
@@ -259,6 +314,7 @@ export function buildEmail(i: EmailInput): { subject: string; html: string; text
 
   const text = [
     [`New TM Explorer application ${ref} · ${received}`, name, `${planLabel} · ${pax}${dates ? " · " + dates : ""}`, `${total} · ${method} · ${slip}`, wa ? `WhatsApp: https://wa.me/${wa}` : ""].filter(Boolean).join("\n"),
+    ...(lookUp.length ? [["RETURNING CLIENT", ...lookUp].join("\n")] : []),
     ...parts.map(([title, rows]) => rowsText(title, rows)),
     next,
   ].join("\n\n");
