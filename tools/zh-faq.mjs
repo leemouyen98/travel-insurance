@@ -156,7 +156,7 @@ export const FAQ = [
   ['>Hey, I\'m Henry Lee</h3>', '>嗨，我是 Henry Lee</h3>'],
   ['<p class="advisor-body">Insurance is the family business. I picked up the baton from my parents in 2018. I\'ll check your application, issue your policy, and help you if you ever need to claim.</p>', '<p class="advisor-body">保险是我们家的事业。2018年，我从父母手中接棒。我会亲自审核您的申请、为您出单，日后需要索赔时也会协助您。</p>'],
   ['<span><b>#1</b> Tokio Marine Champion Agent 2025</span>', '<span><b>#1</b> Tokio Marine 2025年度冠军代理</span>'],
-  ['<span><b>8×</b> MDRT qualifier</span>', '<span><b>8×</b> MDRT 资格</span>'],
+  ['<span><b>9×</b> MDRT qualifier</span>', '<span><b>9×</b> MDRT 资格</span>'],
   ['<span>In practice since <b>2018</b></span>', '<span>入行年份 <b>2018</b></span>'],
   ['>More about Henry at henrylee.cc</a>', '>到 henrylee.cc 了解更多</a>'],
   // Close and footer
