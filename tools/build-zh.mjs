@@ -73,8 +73,8 @@ export function buildForm() {
   let html = translate(read('index.html'), FORM, 'index.html');
   html = head(html, '/', {
     title: 'Tokio Marine Explorer 旅游保险 | Henry Lee', source: 'public/index.html',
-    desc: '几分钟就知道旅游保险的保费。比较 Basic、Essential 和 Deluxe 计划，在线向您的 Tokio Marine 顾问 Henry Lee 提交申请。',
-    ogDesc: '几分钟就知道旅游保险的保费。比较计划，在线提交申请。',
+    desc: '几分钟内查看旅游保险的保费。比较 Basic、Essential 和 Deluxe 计划，在线向您的 Tokio Marine 顾问 Henry Lee 提交申请。',
+    ogDesc: '几分钟内查看旅游保险的保费。比较计划，在线提交申请。',
   });
   html = once(button(links(html), '/'), 'const PLACE_ZH={};', 'const PLACE_ZH=' + JSON.stringify(PLACES) + ';');
   leftovers(html, 'zh/index.html');
@@ -85,7 +85,7 @@ export function buildFaq() {
   let html = translate(read('faq.html'), FAQ, 'faq.html');
   html = head(html, '/faq', {
     title: 'Explorer 旅游保险：计划、保费与常见问题 | Henry Lee', ogTitle: 'Tokio Marine Explorer：计划、保费与常见问题', source: 'public/faq.html',
-    desc: 'Tokio Marine Explorer 各计划保什么、您的行程要多少保费，以及关于海外医药费、CFAR、航班延误、家庭计划和索赔的解答。',
+    desc: 'Tokio Marine Explorer 各计划的保障内容和行程保费，以及关于海外医药费、CFAR、航班延误、家庭计划和索赔的解答。',
   });
   html = button(links(html), '/faq');
   // The copy of the questions that search engines read is made from the Chinese answers on the page

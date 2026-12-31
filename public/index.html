@@ -2209,7 +2209,7 @@ function renderDest(){
   const abroad=S.destinations.filter(p=>p!=='Malaysia').map(place);
   res.className='dest-result';
   res.textContent=!area?''
-    :area==='D'?say('✓ Trips within Malaysia use the Domestic plan.','✓ 马来西亚国内旅行用国内计划。')
+    :area==='D'?say('✓ Trips within Malaysia use the Domestic plan.','✓ 马来西亚国内旅行适用国内计划。')
     :abroad.length===1?say(`✓ ${abroad[0]} is in ${AREA_NAME[area]}.`,`✓ ${abroad[0]}属于 ${AREA_NAME[area]}。`)
     :abroad.length<=3?say(`✓ ${AREA_NAME[area]} covers ${list(abroad)}.`,`✓ ${AREA_NAME[area]} 涵盖${list(abroad)}。`)
     :say(`✓ ${AREA_NAME[area]} covers all ${abroad.length} places.`,`✓ ${AREA_NAME[area]} 涵盖全部 ${abroad.length} 个目的地。`);
@@ -2621,10 +2621,10 @@ function featText(f){
 const CFAR_TERMS=say('cancel for any reason (75% of flights and hotels back, up to RM5,000, if you buy within 14 days of booking)','任何原因取消的保障（订购后 14 天内投保，可取回 75% 的机票和酒店费用，最高 RM5,000）');
 function recommendPlan(){
   if(S.area==='D')return null;
-  if(S.area==='3')return{key:'deluxe',reason:say(`Long-haul trips usually mean a lot paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`,`长途旅行通常要先付一大笔钱。Deluxe 的限额与 Essential 相同，再加上${CFAR_TERMS}。`)};
+  if(S.area==='3')return{key:'deluxe',reason:say(`Long-haul trips usually mean a lot paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`,`长途旅行的预付费用通常较高。Deluxe 的限额与 Essential 相同，再加上${CFAR_TERMS}。`)};
   if(S.tripType==='annual')return{key:'deluxe',reason:say(`Deluxe has the same limits as Essential and adds extreme activities and ${CFAR_TERMS}.`,`Deluxe 的限额与 Essential 相同，再加上极限活动，以及${CFAR_TERMS}。`)};
-  if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:say(`Longer trips usually mean more paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`,`行程较长，先付的钱通常也较多。Deluxe 的限额与 Essential 相同，再加上${CFAR_TERMS}。`)};
-  return{key:'essential',reason:say('Great everyday value: higher limits than Basic, with lounge access included.','一般旅行最划算：限额比 Basic 高，还包括机场贵宾室。')};
+  if(S.tripType==='single'&&S.days>=14)return{key:'deluxe',reason:say(`Longer trips usually mean more paid upfront. Deluxe has the same limits as Essential and adds ${CFAR_TERMS}.`,`行程较长，预付费用通常也较高。Deluxe 的限额与 Essential 相同，再加上${CFAR_TERMS}。`)};
+  return{key:'essential',reason:say('Great everyday value: higher limits than Basic, with lounge access included.','适合一般旅行，性价比高：限额比 Basic 高，还包括机场贵宾室。')};
 }
 
 // Extreme activities are covered only up to age 70, so say so when a senior is on the policy
@@ -2648,7 +2648,7 @@ function renderPlans(){
   const priceNote = planPriceNote;
 
   if(S.area==='D'){
-    document.getElementById('planSubnote').textContent=say('Domestic trips are covered by a single plan — no tiers to pick between.','国内旅行只有一个计划，不用选择。');
+    document.getElementById('planSubnote').textContent=say('Domestic trips are covered by a single plan — no tiers to pick between.','国内旅行只有一个计划，无需选择。');
     document.getElementById('plansGrid').className='plans-grid single';
     document.getElementById('plansGrid').innerHTML=`
       <div class="plan-card sel" style="cursor:default">
@@ -2807,12 +2807,12 @@ function badDayLines(day,planKey){
   if(day==='delay'){
     const blocks=Math.floor(d.hours/6);
     lines.push({what:say(`${d.hours} hours late`,`延误 ${d.hours} 小时`),loss:null,pays:Math.min(blocks*L.delay,L.delayMax),note:say(`${bdRm(L.delay)} for every full 6 hours, so ${bdRm(L.delay)} × ${blocks}`,`每满 6 小时 ${bdRm(L.delay)}，所以是 ${bdRm(L.delay)} × ${blocks}`)});
-    lines.push({what:say('Airport hotel room and meals','机场附近的酒店和餐费'),loss:d.spent,pays:0,note:say('Use the delay money for this','用延误赔款来付'),state:say('From the above','由上面支付')});
+    lines.push({what:say('Airport hotel room and meals','机场附近的酒店和餐费'),loss:d.spent,pays:0,note:say('Use the delay money for this','可用延误赔款支付'),state:say('From the above','由上述赔款支付')});
     if(planKey!=='domestic')lines.push({what:say('Airport lounge pass','机场贵宾室'),loss:null,pays:0,note:say('For delays of 2 hours or more','延误 2 小时或以上'),state:L.lounge?say('Included','包括'):'',ok:L.lounge});
   }else if(day==='bag'){
     bill(say('Suitcase','行李箱'),d.suitcase,L.bag,say(`Up to ${bdRm(L.bag)} for the bag itself`,`行李箱本身最高 ${bdRm(L.bag)}`));
     d.items.forEach(([what,n,each])=>lines.push({what,loss:n*each,pays:n*Math.min(each,L.item),note:L.item?say(`Up to ${bdRm(L.item)} ${n>1?'each':'an item'}`,`每件最高 ${bdRm(L.item)}`):''}));
-    lines.push({what:d.never[0],loss:d.never[1],pays:0,note:L.item?say("Things that get used up aren't covered",'会用完的东西不受保'):''});
+    lines.push({what:d.never[0],loss:d.never[1],pays:0,note:L.item?say("Things that get used up aren't covered",'消耗品不受保'):''});
   }else{
     bill(say('Hospital bill','医院账单'),d.bill,L.medical,say(`Medical expenses, up to ${bdRm(L.medical)}`,`医药费，最高 ${bdRm(L.medical)}`));
     bill(say('Check-ups back home','回家后复诊'),d.followUp,L.followUp,say(`Follow-up in Malaysia within 60 days, up to ${bdRm(L.followUp)}`,`60 天内在马来西亚的后续治疗，最高 ${bdRm(L.followUp)}`));
@@ -2827,15 +2827,15 @@ function badDayLines(day,planKey){
 }
 
 const BD_STORIES={
-  delay:{btn:say('Delayed flight','航班延误'),h:say('Friday, 9 pm. Your flight now leaves tomorrow morning.','星期五晚上 9 点，您的航班改到明天早上才起飞。'),p:say('A technical fault makes it 13 hours late. You pay RM340 for a room near the airport and something to eat.','飞机出了故障，延误 13 小时。您花 RM340 在机场附近住一晚、吃点东西。'),
+  delay:{btn:say('Delayed flight','航班延误'),h:say('Friday, 9 pm. Your flight now leaves tomorrow morning.','星期五晚上 9 点，您的航班改到明天早上才起飞。'),p:say('A technical fault makes it 13 hours late. You pay RM340 for a room near the airport and something to eat.','飞机出了故障，延误 13 小时。您花 RM340 支付机场附近的住宿和餐费。'),
     tip:k=>say(`Ask the airline to confirm the hours and the reason in writing.${BD_LIMITS[k].lounge?' For the lounge pass, register your flight at least 24 hours before departure.':''}`,
       `请航空公司以书面证明延误的时间和原因。${BD_LIMITS[k].lounge?'要使用贵宾室，须在出发前至少 24 小时登记航班。':''}`)},
   bag:{btn:say('Lost bag','行李遗失'),h:say('Day one. The carousel stops, and your bag isn\'t on it.','第一天，行李输送带停了，却没有您的行李。'),p:say('After a long search, the airline says it\'s gone for good.','航空公司找了很久，最后说找不回来了。'),
     tip:k=>k==='domestic'?say('The Domestic Plan pays only if a checked-in bag arrives late: RM50 for every full 6 hours, up to RM200, and not on the flight home. Ask the airline what it will pay for a lost one.',
-        '国内计划只赔迟到的托运行李：每满 6 小时 RM50，最高 RM200，回程航班除外。行李遗失能赔多少，请问航空公司。')
+        '国内计划只赔偿托运行李延误：每满 6 小时 RM50，最高 RM200，回程航班除外。行李遗失的赔偿，请向航空公司查询。')
       :say('Report it to the airline within 24 hours and get a written report. Without receipts, it\'s up to RM200 for the bag and RM100 an item, for 5 items at most. Anything the airline pays you comes off the claim.',
-        '请在 24 小时内向航空公司报失，并拿到书面报告。没有收据时，行李箱最高赔 RM200，物品每件最高 RM100，最多 5 件。航空公司赔给您的钱会从索赔中扣除。')},
-  hospital:{btn:say('Hospital overseas','海外住院'),h:say('Day three, 2 am. The stomach pain won\'t stop.','第三天凌晨 2 点，肚子痛个不停。'),p:say('It\'s appendicitis. You have surgery that night and spend 5 full days in a hospital abroad.','原来是盲肠炎。您当晚动手术，在国外住院 5 整天。'),
+        '请在 24 小时内向航空公司报失，并拿到书面报告。没有收据时，行李箱最高赔 RM200，物品每件最高 RM100，最多 5 件。航空公司的赔偿会从索赔额中扣除。')},
+  hospital:{btn:say('Hospital overseas','海外住院'),h:say('Day three, 2 am. The stomach pain won\'t stop.','第三天凌晨 2 点，腹痛不止。'),p:say('It\'s appendicitis. You have surgery that night and spend 5 full days in a hospital abroad.','原来是盲肠炎。您当晚动手术，在国外住院 5 整天。'),
     tip:()=>say('Call Tokio Marine Travel Assistance on +603 7628 3877 before you\'re admitted, so they can arrange a guarantee with the hospital. Conditions you had before the trip aren\'t covered.',
       '入院前请先拨打 Tokio Marine Travel Assistance +603 7628 3877，让他们向医院安排担保。出发前已有的病症不受保。')},
   fall:{btn:say('Hospital stay','住院'),h:say('Day two, 10 am. Your rented bicycle hits a pothole.','第二天早上 10 点，您租的脚车撞上路洞。'),p:say('You break your wrist. You have surgery and spend 2 full days in hospital.','您的手腕骨折，要动手术，住院 2 整天。'),
@@ -2861,17 +2861,17 @@ function renderBadDay(){
     const cls=l.pays||l.ok?'':l.state?' plain':' gap';
     return `<div class="bd-line${cls}"><span>${esc(l.what)}</span><b>${l.loss===null?'':bdRm(l.loss)}</b><span class="bd-note">${esc(l.note)}</span><span class="bd-state">${l.pays?say('Pays ','赔 ')+bdRm(l.pays):l.state||(l.loss===null?say('Not included','不包括'):say('Not covered','不受保'))}</span></div>`;
   }).join('');
-  const cashBit=badDay==='delay'?(r.spare?say(`${bdRm(r.spare)} more than you spent.`,`比您花的多 ${bdRm(r.spare)}。`):''):r.inCash&&!r.left?say(`${bdRm(r.inCash)} of it in cash, to use as you like.`,`其中 ${bdRm(r.inCash)} 是现金，由您自由使用。`):'';
-  const leftBit=!r.left?say('Nothing left to pay in this example.','在这个例子中，不必再付。'):badDay!=='delay'&&r.inCash?say(`The ${bdRm(r.inCash)} paid in cash can go towards this.`,`赔给您的现金 ${bdRm(r.inCash)} 可以用来付这笔钱。`):'';
+  const cashBit=badDay==='delay'?(r.spare?say(`${bdRm(r.spare)} more than you spent.`,`比您的开支多 ${bdRm(r.spare)}。`):''):r.inCash&&!r.left?say(`${bdRm(r.inCash)} of it in cash, to use as you like.`,`其中 ${bdRm(r.inCash)} 是现金，由您自由使用。`):'';
+  const leftBit=!r.left?say('Nothing left to pay in this example.','在这个例子中，您无需自付。'):badDay!=='delay'&&r.inCash?say(`The ${bdRm(r.inCash)} paid in cash can go towards this.`,`赔给您的现金 ${bdRm(r.inCash)} 可用来支付这笔费用。`):'';
   const fam=S.policyType==='family'?say(' On a family policy, everyone\'s claims together can reach 3 times the limits for one person.','家庭保单全家的索赔合计，最高是一人限额的 3 倍。'):'';
   const more=document.querySelector('.bd-more')?.open; // stays open when another day or plan is picked
   document.getElementById('bdCard').innerHTML=
     `<div class="bd-story"><h4>${st.h}</h4><p>${st.p}</p></div>`
     +`<div class="bd-sum"><div class="${r.pays?'pays':''}"><span>${say(`${name} pays`,tight(`${name} 赔偿`))}</span><b>${bdRm(r.pays)}</b><small>${cashBit}</small></div>`
-    +`<div class="${r.left?'some':''}"><span>${badDay==='bag'?say("You'd still lose",'您仍损失'):say("You'd still pay",'您还要自己付')}</span><b>${bdRm(r.left)}</b><small>${leftBit}</small></div></div>`
+    +`<div class="${r.left?'some':''}"><span>${badDay==='bag'?say("You'd still lose",'您仍须承担'):say("You'd still pay",'您须自付')}</span><b>${bdRm(r.left)}</b><small>${leftBit}</small></div></div>`
     +`<details class="bd-more"${more?' open':''}><summary>${say('See the details','查看明细')}</summary>${lines}<p class="bd-tip">${st.tip(key)}</p></details>`
     +`<p class="bd-foot">${say(`Examples only, for one traveller. The amounts are made up${badDay==='bag'&&!dom?', and Tokio Marine pays what your things are worth today, not what you paid':''}. A real claim depends on what happened and the policy wording.`,
-      `以上只是例子，以一位旅客计算，金额为假设。${badDay==='bag'&&!dom?'Tokio Marine 按物品现在的价值赔偿，不是按您当初买的价钱。':''}实际赔偿视事发情况及保单条款而定。`)}${fam}</p>`;
+      `以上只是例子，以一位旅客计算，金额为假设。${badDay==='bag'&&!dom?'Tokio Marine 按物品目前的价值赔偿，而非当初的买价。':''}实际赔偿视事发情况及保单条款而定。`)}${fam}</p>`;
 }
 
 // ═══════════ TRAVELLER BLOCKS ═══════════
@@ -4173,7 +4173,7 @@ async function doSubmit(){
       ?say('The security check did not go through. Please complete it again and press Submit.','安全检查没有通过。请再做一次，然后按“提交申请”。')
       :say(data.error,ERROR_ZH[data.code])||(res.status===413
       ?say('Your payment slip is too large. Please upload a file under 5MB.',ERROR_ZH['slip-size'])
-      :say("Sorry, your application didn't go through. The problem is on our side, not anything you did.",'抱歉，申请未能提交。问题出在我们这边，与您无关。')),payload,fixable?'fix':'server');
+      :say("Sorry, your application didn't go through. The problem is on our side, not anything you did.",'抱歉，申请未能提交。系统出现问题，并非您操作有误。')),payload,fixable?'fix':'server');
     return;
   }
   // Success
@@ -4198,11 +4198,11 @@ async function doSubmit(){
 // kind: 'offline' (no connection), 'fix' (the customer can put it right now) or 'server' (ours)
 const FAIL_NEXT={
   offline:say("Everything you've filled in is still here, including your payment slip. Try again once you're back online, or send your application to Henry on WhatsApp now:",
-    '您填写的资料和付款收据都还在。恢复上网后可再试一次，或现在就通过 WhatsApp 把申请发给 Henry：'),
+    '您填写的资料和付款收据仍然保留。恢复上网后可再试一次，或现在就通过 WhatsApp 把申请发给 Henry：'),
   fix:say("Everything else you've filled in is still here, including your payment slip. Put that right and press Submit again, or send your application to Henry on WhatsApp now:",
-    '其他资料和付款收据都还在。请改好后再按“提交申请”，或现在就通过 WhatsApp 把申请发给 Henry：'),
+    '其他资料和付款收据仍然保留。请更正后再按“提交申请”，或现在就通过 WhatsApp 把申请发给 Henry：'),
   server:say("Everything you've filled in is still here, so you can try again in a few minutes. Or send your application to Henry on WhatsApp now:",
-    '您填写的资料都还在，可以过几分钟再试。或现在就通过 WhatsApp 把申请发给 Henry：'),
+    '您填写的资料仍然保留，可以过几分钟再试，或现在就通过 WhatsApp 把申请发给 Henry：'),
   check:say("Refresh the page to try again: your details stay saved, but you'll need to add your payment slip again. Or send your application to Henry on WhatsApp now:",
     '请刷新页面再试：您填写的资料会保留，但付款收据需要重新上传。或现在就通过 WhatsApp 把申请发给 Henry：')
 };
